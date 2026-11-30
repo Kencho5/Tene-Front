@@ -4,7 +4,7 @@ import { AuthService } from '@core/services/auth/auth-service.service';
 import { LoadingService } from '@core/services/loading.service';
 import { AdminThemeService } from '@core/services/admin/admin-theme.service';
 import { SpinnerComponent } from '@shared/components/ui/spinner/spinner.component';
-import { ADMIN_NAV_SECTIONS, AdminNavSection, OPERATOR_ROUTES } from './admin-nav';
+import { ADMIN_NAV_SECTIONS, AdminNavSection, LOGISTICS_ROUTES, OPERATOR_ROUTES } from './admin-nav';
 import { AdminSidebarComponent } from './admin-sidebar.component';
 import { AdminHeaderComponent } from './admin-header.component';
 
@@ -31,9 +31,10 @@ export class AdminLayoutComponent {
     if (this.authService.isAdmin()) {
       return ADMIN_NAV_SECTIONS;
     }
+    const allowed = this.authService.isLogistics() ? LOGISTICS_ROUTES : OPERATOR_ROUTES;
     return ADMIN_NAV_SECTIONS.map((section) => ({
       ...section,
-      items: section.items.filter((item) => OPERATOR_ROUTES.has(item.route)),
+      items: section.items.filter((item) => allowed.has(item.route)),
     })).filter((section) => section.items.length > 0);
   });
   protected logout(): void {

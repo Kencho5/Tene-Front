@@ -76,3 +76,4 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
 ];
 
 export const OPERATOR_ROUTES: ReadonlySet<string> = new Set(['/admin/orders', '/admin/payment-link']);
+export const LOGISTICS_ROUTES: ReadonlySet<string> = new Set(['/admin/pickups']);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField, required } from '@angular/forms/signals';
 import { ActivatedRoute, Params, Router } from '@angular/router';
@@ -6,16 +6,18 @@ import { ComboboxItems } from '@core/interfaces/combobox.interface';
 import {
   CompanyPickup,
   PickupConfirmResponse,
+  PickupPhoto,
   PickupStatus,
   WasteType,
 } from '@core/interfaces/admin/companies.interface';
 import { CompaniesService } from '@core/services/admin/companies.service';
+import { AuthService } from '@core/services/auth/auth-service.service';
 import { ToastService } from '@core/services/toast.service';
 import { AdminDialogComponent } from '@shared/components/admin/admin-dialog/admin-dialog.component';
 import { DropdownComponent } from '@shared/components/ui/dropdown/dropdown.component';
 import { PaginationComponent } from '@shared/components/ui/pagination/pagination.component';
 import { SharedModule } from '@shared/shared.module';
-import { of } from 'rxjs';
+import { catchError, map, of, switchMap } from 'rxjs';
 import {
   PICKUP_BADGE,
   PICKUP_STATUS_ITEMS,
@@ -31,6 +33,12 @@ import {
 } from '@utils/companies';
 
 const DEFAULT_LIMIT = 20;
+const MAX_PHOTOS_PER_UPLOAD = 10;
+
+interface NewPhoto {
+  file: File;
+  preview: string;
+}
 
 interface PickupFormModel {
   company_id: string;
@@ -54,7 +62,10 @@ export class AdminPickupsComponent {
   private readonly router = inject(Router);
   private readonly companiesService = inject(CompaniesService);
   private readonly toastService = inject(ToastService);
+  private readonly authService = inject(AuthService);
 
+  readonly isAdmin = this.authService.isAdmin;
+  readonly columnCount = computed(() => (this.isAdmin() ? 8 : 7));
   readonly wasteItems = WASTE_TYPE_ITEMS;
   readonly statusItems = PICKUP_STATUS_ITEMS;
   readonly wasteLabels = WASTE_TYPE_LABELS;
@@ -80,10 +91,10 @@ export class AdminPickupsComponent {
   );
 
   readonly companiesResource = rxResource({
-    stream: () => this.companiesService.listCompanies({ limit: 100 }),
+    stream: () => this.companiesService.listPickupCompanies(),
   });
   readonly companyItems = computed<ComboboxItems[]>(() =>
-    (this.companiesResource.value()?.companies ?? []).map((c) => ({
+    (this.companiesResource.value() ?? []).map((c) => ({
       value: String(c.id),
       label: c.name,
     })),
@@ -114,6 +125,11 @@ export class AdminPickupsComponent {
   readonly dialog = signal<{ id?: number } | null>(null);
   readonly deleteTarget = signal<CompanyPickup | null>(null);
 
+  readonly newPhotos = signal<NewPhoto[]>([]);
+  readonly photoPickupId = signal<number | null>(null);
+  readonly photoPickup = computed(() => this.pickups().find((p) => p.id === this.photoPickupId()) ?? null);
+  readonly photoBusy = signal(false);
+
   readonly model = signal<PickupFormModel>(this.emptyModel());
   readonly pickupForm = form(this.model, (path) => {
     required(path.company_id, { message: 'აირჩიეთ კომპანია' });
@@ -123,13 +139,16 @@ export class AdminPickupsComponent {
   });
 
   private readonly selectedCompanyId = computed(() => Number(this.model().company_id) || null);
+  readonly selectedCompany = computed(
+    () => this.companiesResource.value()?.find((c) => c.id === this.selectedCompanyId()) ?? null,
+  );
 
   readonly selectedCompanyResource = rxResource({
-    params: () => this.selectedCompanyId() ?? undefined,
+    params: () => (this.isAdmin() ? (this.selectedCompanyId() ?? undefined) : undefined),
     stream: ({ params }) => (params ? this.companiesService.getCompany(params) : of(undefined)),
   });
 
-  readonly addressItems = computed(() => this.selectedCompanyResource.value()?.addresses ?? []);
+  readonly addressItems = computed(() => this.selectedCompany()?.addresses ?? []);
   readonly addressOptions = computed<ComboboxItems[]>(() =>
     this.addressItems().map((a) => ({
       value: String(a.id),
@@ -148,14 +167,9 @@ export class AdminPickupsComponent {
     );
   });
 
-  readonly estimatedAmount = computed(() => {
-    const tariff = this.applicableTariff();
-    const qty = Number(this.model().quantity_kg);
-    if (!tariff || !Number.isFinite(qty) || qty <= 0) return null;
-    return Number(tariff.fixed_fee) + qty * Number(tariff.price_per_kg);
-  });
-
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.clearNewPhotos());
+
     const snapshot = this.route.snapshot.queryParams;
     if (snapshot['new']) {
       this.openCreate(snapshot['company_id']);
@@ -214,11 +228,89 @@ export class AdminPickupsComponent {
   }
 
   openCreate(companyId?: string): void {
+    this.clearNewPhotos();
     this.model.set(this.emptyModel(companyId ?? this.companyFilter()));
     this.dialog.set({});
   }
 
+  closeDialog(): void {
+    this.clearNewPhotos();
+    this.dialog.set(null);
+  }
+
+  onPhotosSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []).filter((f) => f.type.startsWith('image/'));
+    input.value = '';
+    const room = MAX_PHOTOS_PER_UPLOAD - this.newPhotos().length;
+    if (files.length > room) {
+      this.toastService.add('შეცდომა', `მაქსიმუმ ${MAX_PHOTOS_PER_UPLOAD} ფოტო ერთდროულად`, 4000, 'error');
+    }
+    const added = files.slice(0, Math.max(room, 0)).map((file) => ({ file, preview: URL.createObjectURL(file) }));
+    this.newPhotos.update((list) => [...list, ...added]);
+  }
+
+  removeNewPhoto(photo: NewPhoto): void {
+    URL.revokeObjectURL(photo.preview);
+    this.newPhotos.update((list) => list.filter((p) => p !== photo));
+  }
+
+  private clearNewPhotos(): void {
+    this.newPhotos().forEach((p) => URL.revokeObjectURL(p.preview));
+    this.newPhotos.set([]);
+  }
+
+  openPhotos(pickup: CompanyPickup): void {
+    this.clearNewPhotos();
+    this.photoPickupId.set(pickup.id);
+  }
+
+  closePhotos(): void {
+    this.clearNewPhotos();
+    this.photoPickupId.set(null);
+  }
+
+  canDeletePhoto(pickup: CompanyPickup): boolean {
+    return this.isAdmin() || pickup.status === 'pending';
+  }
+
+  uploadPhotos(): void {
+    const pickup = this.photoPickup();
+    const files = this.newPhotos().map((p) => p.file);
+    if (!pickup || files.length === 0 || this.photoBusy()) return;
+    this.photoBusy.set(true);
+    this.companiesService.uploadPickupPhotos(pickup.id, files).subscribe({
+      next: () => {
+        this.photoBusy.set(false);
+        this.clearNewPhotos();
+        this.pickupsResource.reload();
+        this.toastService.add('წარმატება', 'ფოტოები აიტვირთა', 3000, 'success');
+      },
+      error: (e) => {
+        this.photoBusy.set(false);
+        this.pickupsResource.reload();
+        this.toastService.add('შეცდომა', errorMessage(e, 'ფოტოს ატვირთვა ვერ მოხერხდა'), 5000, 'error');
+      },
+    });
+  }
+
+  deletePhoto(pickup: CompanyPickup, photo: PickupPhoto): void {
+    if (this.photoBusy()) return;
+    this.photoBusy.set(true);
+    this.companiesService.deletePickupPhoto(pickup.id, photo.id).subscribe({
+      next: () => {
+        this.photoBusy.set(false);
+        this.pickupsResource.reload();
+      },
+      error: (e) => {
+        this.photoBusy.set(false);
+        this.toastService.add('შეცდომა', errorMessage(e, 'ფოტოს წაშლა ვერ მოხერხდა'), 5000, 'error');
+      },
+    });
+  }
+
   openEdit(pickup: CompanyPickup): void {
+    this.clearNewPhotos();
     this.model.set({
       company_id: String(pickup.company_id),
       address_id: pickup.address_id ? String(pickup.address_id) : '',
@@ -246,7 +338,7 @@ export class AdminPickupsComponent {
       this.toastService.add('შეცდომა', 'რაოდენობა 0-ზე მეტი უნდა იყოს', 4000, 'error');
       return;
     }
-    const amount = value.manual_amount ? Number(value.amount) : null;
+    const amount = this.isAdmin() && value.manual_amount ? Number(value.amount) : null;
     if (amount !== null && (!Number.isFinite(amount) || amount < 0 || value.amount.trim() === '')) {
       this.toastService.add('შეცდომა', 'მიუთითეთ სწორი ღირებულება', 4000, 'error');
       return;
@@ -266,10 +358,28 @@ export class AdminPickupsComponent {
         },
         dialog.id,
       )
+      .pipe(
+        switchMap((response) => {
+          const files = this.newPhotos().map((p) => p.file);
+          if (files.length === 0) return of(response);
+          return this.companiesService.uploadPickupPhotos(response.pickup.id, files).pipe(
+            map(() => response),
+            catchError((e) => {
+              this.toastService.add(
+                'ფოტო ვერ აიტვირთა',
+                errorMessage(e, 'გატანა შენახულია, ფოტო ხელახლა ატვირთეთ'),
+                6000,
+                'error',
+              );
+              return of(response);
+            }),
+          );
+        }),
+      )
       .subscribe({
         next: (response) => {
           this.isSaving.set(false);
-          this.dialog.set(null);
+          this.closeDialog();
           this.pickupsResource.reload();
           if (response.invoice) {
             this.notifyConfirmed(response);

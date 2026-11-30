@@ -59,7 +59,9 @@
   @if (total() > 0) {
     <div class="text-platinum-60 flex flex-wrap gap-x-6 gap-y-1 text-sm">
       <span>სულ: <strong class="text-platinum-100 tabular-nums">{{ formatKg(pickupsResource.value()?.total_quantity_kg) }}</strong></span>
-      <span>ღირებულება: <strong class="text-platinum-100 tabular-nums">{{ formatMoney(pickupsResource.value()?.total_amount) }}</strong></span>
+      @if (isAdmin()) {
+        <span>ღირებულება: <strong class="text-platinum-100 tabular-nums">{{ formatMoney(pickupsResource.value()?.total_amount) }}</strong></span>
+      }
     </div>
   }
 
@@ -71,8 +73,11 @@
           <th scope="col" class="text-platinum-50 px-3 py-2 text-left text-[13px] font-medium">კომპანია</th>
           <th scope="col" class="text-platinum-50 px-3 py-2 text-left text-[13px] font-medium">ნარჩენი</th>
           <th scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px] font-medium">რაოდენობა</th>
-          <th scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px] font-medium">ღირებულება</th>
+          @if (isAdmin()) {
+            <th scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px] font-medium">ღირებულება</th>
+          }
           <th scope="col" class="text-platinum-50 px-3 py-2 text-left text-[13px] font-medium">სტატუსი</th>
+          <th scope="col" class="text-platinum-50 px-3 py-2 text-left text-[13px] font-medium">ფოტო</th>
           <th scope="col" class="w-[180px] py-2 pr-2"><span class="sr-only">მოქმედებები</span></th>
         </tr>
       </thead>
@@ -80,57 +85,81 @@
         @if (pickupsResource.isLoading() && pickups().length === 0) {
           @for (row of [1, 2, 3, 4, 5]; track row) {
             <tr>
-              <td colspan="7" class="py-4 pl-2"><div class="h-4 w-full animate-pulse rounded-sm bg-neutral-100"></div></td>
+              <td [attr.colspan]="columnCount()" class="py-4 pl-2"><div class="h-4 w-full animate-pulse rounded-sm bg-neutral-100"></div></td>
             </tr>
           }
         } @else if (pickupsResource.error()) {
           <tr>
-            <td colspan="7" class="px-4 py-16 text-center">
+            <td [attr.colspan]="columnCount()" class="px-4 py-16 text-center">
               <p class="text-platinum-90 text-sm font-medium">გატანების ჩატვირთვა ვერ მოხერხდა</p>
               <button type="button" (click)="pickupsResource.reload()" class="text-green-70 mt-2 text-sm font-medium">თავიდან ცდა</button>
             </td>
           </tr>
         } @else if (pickups().length === 0) {
           <tr>
-            <td colspan="7" class="text-platinum-60 px-4 py-16 text-center text-sm">გატანები ვერ მოიძებნა</td>
+            <td [attr.colspan]="columnCount()" class="text-platinum-60 px-4 py-16 text-center text-sm">გატანები ვერ მოიძებნა</td>
           </tr>
         } @else {
           @for (pickup of pickups(); track pickup.id) {
             <tr class="hover:bg-neutral-50">
               <td class="text-platinum-80 py-3 pr-3 pl-2 text-sm tabular-nums">{{ formatDate(pickup.pickup_date) }}</td>
               <td class="px-3 py-3">
-                <a [routerLink]="['/admin/companies', pickup.company_id]" class="text-platinum-90 hover:text-green-70 text-sm font-medium">{{ pickup.company_name }}</a>
+                @if (isAdmin()) {
+                  <a [routerLink]="['/admin/companies', pickup.company_id]" class="text-platinum-90 hover:text-green-70 text-sm font-medium">{{ pickup.company_name }}</a>
+                } @else {
+                  <span class="text-platinum-90 text-sm font-medium">{{ pickup.company_name }}</span>
+                }
                 @if (pickup.address_snapshot) {
                   <p class="text-platinum-50 mt-0.5 max-w-[260px] truncate text-[13px]" [title]="pickup.address_snapshot">{{ pickup.address_snapshot }}</p>
                 }
               </td>
               <td class="text-platinum-80 px-3 py-3 text-sm">{{ wasteLabels[pickup.waste_type] }}</td>
               <td class="text-platinum-100 px-3 py-3 text-right text-sm tabular-nums">{{ formatKg(pickup.quantity_kg) }}</td>
-              <td class="px-3 py-3 text-right text-sm tabular-nums">
-                <span class="text-platinum-100">{{ formatMoney(pickup.amount) }}</span>
-                @if (pickup.amount_overridden) {
-                  <span class="text-platinum-50 block text-xs">ხელით</span>
-                } @else if (pickup.unit_price) {
-                  <span class="text-platinum-50 block text-xs">{{ formatMoney(pickup.unit_price) }}/კგ</span>
+              @if (isAdmin()) {
+                <td class="px-3 py-3 text-right text-sm tabular-nums">
+                  <span class="text-platinum-100">{{ formatMoney(pickup.amount) }}</span>
+                  @if (pickup.amount_overridden) {
+                    <span class="text-platinum-50 block text-xs">ხელით</span>
+                  }
+                </td>
+              }
+              <td class="px-3 py-3">
+                <span [class]="statusBadge[pickup.status]">{{ statusLabels[pickup.status] }}</span>
+                @if (pickup.invoice_number && isAdmin()) {
+                  <a routerLink="/admin/invoices" [queryParams]="{ open: pickup.invoice_id }" class="text-platinum-50 hover:text-green-70 mt-0.5 block text-[13px]">{{ pickup.invoice_number }}</a>
                 }
               </td>
               <td class="px-3 py-3">
-                <span [class]="statusBadge[pickup.status]">{{ statusLabels[pickup.status] }}</span>
-                @if (pickup.invoice_number) {
-                  <a routerLink="/admin/invoices" [queryParams]="{ open: pickup.invoice_id }" class="text-platinum-50 hover:text-green-70 mt-0.5 block text-[13px]">{{ pickup.invoice_number }}</a>
-                }
+                <button
+                  type="button"
+                  (click)="openPhotos(pickup)"
+                  [attr.aria-label]="'მიღება-ჩაბარების ფოტოები: ' + pickup.photos.length"
+                  class="text-platinum-60 hover:text-platinum-100 inline-flex h-9 items-center gap-1.5 rounded-md px-2 text-sm tabular-nums hover:bg-neutral-100 sm:h-8"
+                >
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M2 5.33c0-.73.6-1.33 1.33-1.33h1.34l1-1.33h4.66l1 1.33h1.34c.73 0 1.33.6 1.33 1.33v6.67c0 .74-.6 1.33-1.33 1.33H3.33C2.6 13.33 2 12.74 2 12V5.33Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                    <circle cx="8" cy="8.33" r="2.33" stroke="currentColor" stroke-width="1.3" />
+                  </svg>
+                  @if (pickup.photos.length > 0) {
+                    {{ pickup.photos.length }}
+                  } @else {
+                    <span class="text-green-70 font-medium">დამატება</span>
+                  }
+                </button>
               </td>
               <td class="py-3 pr-2">
                 @if (pickup.status === 'pending') {
                   <div class="flex items-center justify-end gap-1">
-                    <button
-                      type="button"
-                      (click)="confirm(pickup)"
-                      [disabled]="busyPickupId() === pickup.id"
-                      class="bg-green-60 hover:bg-green-70 inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-white disabled:opacity-60 sm:h-8"
-                    >
-                      {{ busyPickupId() === pickup.id ? '...' : 'დადასტურება' }}
-                    </button>
+                    @if (isAdmin()) {
+                      <button
+                        type="button"
+                        (click)="confirm(pickup)"
+                        [disabled]="busyPickupId() === pickup.id"
+                        class="bg-green-60 hover:bg-green-70 inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-white disabled:opacity-60 sm:h-8"
+                      >
+                        {{ busyPickupId() === pickup.id ? '...' : 'დადასტურება' }}
+                      </button>
+                    }
                     <button type="button" (click)="openEdit(pickup)" aria-label="რედაქტირება" class="text-platinum-50 hover:text-platinum-90 inline-flex size-9 items-center justify-center rounded-md hover:bg-neutral-100 sm:size-8">
                       <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                         <path d="M11.33 2A1.88 1.88 0 0 1 14 4.67l-9 9-3.67 1 1-3.67 9-9Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
@@ -173,7 +202,7 @@
   [submitText]="dialog()?.id ? 'შენახვა' : 'დაფიქსირება'"
   [busy]="isSaving()"
   widthClass="sm:max-w-[560px]"
-  (closed)="dialog.set(null)"
+  (closed)="closeDialog()"
   (submitted)="save()"
 >
   <div class="grid gap-4 sm:grid-cols-2">
@@ -221,44 +250,44 @@
       <span class="text-platinum-70 mb-1.5 block text-sm font-medium">რაოდენობა (კგ) <span class="text-valencia-60">*</span></span>
       <input type="number" step="0.01" inputmode="decimal" [formField]="pickupForm.quantity_kg" class="border-hairline-strong/70 text-platinum-100 focus:border-green-60 focus:ring-green-60/15 h-11 w-full rounded-lg border bg-white px-3 text-[15px] tabular-nums outline-hidden focus:ring-3 sm:h-10 sm:text-sm" />
     </label>
-    <div>
-      <span class="text-platinum-70 mb-1.5 block text-sm font-medium">მომსახურების ღირებულება</span>
-      @if (model().manual_amount) {
-        <input type="number" step="0.01" inputmode="decimal" aria-label="ღირებულება (₾)" [formField]="pickupForm.amount" placeholder="₾" class="border-hairline-strong/70 text-platinum-100 focus:border-green-60 focus:ring-green-60/15 h-11 w-full rounded-lg border bg-white px-3 text-[15px] tabular-nums outline-hidden focus:ring-3 sm:h-10 sm:text-sm" />
-      } @else {
-        <div class="flex h-11 items-center rounded-lg bg-neutral-50 px-3 text-[15px] tabular-nums sm:h-10 sm:text-sm">
-          @if (estimatedAmount() !== null) {
-            <span class="text-platinum-100 font-medium">{{ formatMoney(estimatedAmount()) }}</span>
-          } @else if (applicableTariff()) {
-            <span class="text-platinum-50">{{ formatMoney(applicableTariff()!.price_per_kg) }}/კგ</span>
-          } @else {
-            <span class="text-valencia-70 text-[13px]">ტარიფი არ არის</span>
-          }
-        </div>
-      }
-    </div>
-    <label class="flex items-start gap-3 sm:col-span-2">
-      <input type="checkbox" [formField]="pickupForm.manual_amount" class="accent-green-60 mt-0.5 size-4" />
-      <span>
-        <span class="text-platinum-90 block text-sm font-medium">ღირებულების ხელით მითითება</span>
-        <span class="text-platinum-50 block text-[13px]">
-          @if (applicableTariff(); as tariff) {
-            ავტომატურად: {{ formatMoney(tariff.price_per_kg) }}/კგ
-            @if (+tariff.fixed_fee > 0) {
-              + {{ formatMoney(tariff.fixed_fee) }}
+    @if (isAdmin()) {
+      <div>
+        <span class="text-platinum-70 mb-1.5 block text-sm font-medium">მომსახურების ღირებულება</span>
+        @if (model().manual_amount) {
+          <input type="number" step="0.01" inputmode="decimal" aria-label="ღირებულება (₾)" [formField]="pickupForm.amount" placeholder="₾" class="border-hairline-strong/70 text-platinum-100 focus:border-green-60 focus:ring-green-60/15 h-11 w-full rounded-lg border bg-white px-3 text-[15px] tabular-nums outline-hidden focus:ring-3 sm:h-10 sm:text-sm" />
+        } @else {
+          <div class="flex h-11 items-center rounded-lg bg-neutral-50 px-3 text-[15px] tabular-nums sm:h-10 sm:text-sm">
+            @if (applicableTariff(); as tariff) {
+              <span class="text-platinum-100 font-medium">{{ formatMoney(tariff.fixed_fee) }}</span>
+            } @else {
+              <span class="text-valencia-70 text-[13px]">ტარიფი არ არის</span>
             }
-            ({{ formatDate(tariff.effective_from) }}-ის ტარიფი)
-          } @else {
-            ამ ნარჩენზე და თარიღზე ტარიფი განსაზღვრული არ არის
-          }
+          </div>
+        }
+      </div>
+      <label class="flex items-start gap-3 sm:col-span-2">
+        <input type="checkbox" [formField]="pickupForm.manual_amount" class="accent-green-60 mt-0.5 size-4" />
+        <span>
+          <span class="text-platinum-90 block text-sm font-medium">ღირებულების ხელით მითითება</span>
+          <span class="text-platinum-50 block text-[13px]">
+            @if (applicableTariff(); as tariff) {
+              ავტომატურად: {{ formatMoney(tariff.fixed_fee) }} ({{ formatDate(tariff.effective_from) }}-ის ტარიფი)
+            } @else {
+              ამ ნარჩენზე და თარიღზე ტარიფი განსაზღვრული არ არის
+            }
+          </span>
         </span>
-      </span>
-    </label>
+      </label>
+    }
     <label class="block sm:col-span-2">
       <span class="text-platinum-70 mb-1.5 block text-sm font-medium">შენიშვნა</span>
       <textarea rows="2" [formField]="pickupForm.notes" class="border-hairline-strong/70 text-platinum-100 focus:border-green-60 focus:ring-green-60/15 w-full resize-y rounded-lg border bg-white px-3 py-2.5 text-[15px] outline-hidden focus:ring-3 sm:text-sm"></textarea>
     </label>
-    @if (selectedCompanyResource.value(); as company) {
+    <div class="sm:col-span-2">
+      <span class="text-platinum-70 mb-1.5 block text-sm font-medium">მიღება-ჩაბარების ფოტო</span>
+      <ng-container *ngTemplateOutlet="photoPicker" />
+    </div>
+    @if (selectedCompany(); as company) {
       @if (!company.requires_confirmation && !dialog()?.id) {
         <p class="rounded-lg bg-amber-50 px-3 py-2 text-[13px] text-amber-800 sm:col-span-2">
           ამ კომპანიაზე დადასტურება არ არის საჭირო. ინვოისი დაფიქსირებისთანავე შეიქმნება და გაიგზავნება.
@@ -266,6 +295,92 @@
       }
     }
   </div>
+</app-admin-dialog>
+
+<ng-template #photoPicker>
+  <div class="flex flex-wrap gap-2">
+    @for (photo of newPhotos(); track photo.preview) {
+      <div class="relative size-20 overflow-hidden rounded-lg bg-neutral-100">
+        <img [src]="photo.preview" alt="" class="size-full object-cover" />
+        <button
+          type="button"
+          (click)="removeNewPhoto(photo)"
+          aria-label="ფოტოს მოშორება"
+          class="bg-platinum-100/70 absolute top-1 right-1 inline-flex size-6 items-center justify-center rounded-full text-white hover:bg-platinum-100"
+        >
+          <svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M12 4 4 12M4 4l8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    }
+    <label class="border-hairline-strong text-platinum-50 hover:border-green-60 hover:text-green-70 flex size-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-xs">
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M8 3.33v9.34M3.33 8h9.34" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      ფოტო
+      <input type="file" accept="image/*" multiple class="sr-only" (change)="onPhotosSelected($event)" />
+    </label>
+  </div>
+</ng-template>
+
+<app-admin-dialog
+  [open]="!!photoPickup()"
+  title="მიღება-ჩაბარების ფოტოები"
+  [description]="(photoPickup()?.company_name ?? '') + ' · ' + formatDate(photoPickup()?.pickup_date)"
+  submitText=""
+  widthClass="sm:max-w-[560px]"
+  (closed)="closePhotos()"
+>
+  @if (photoPickup(); as pickup) {
+    <div class="flex flex-col gap-4">
+      @if (pickup.photos.length === 0) {
+        <p class="text-platinum-50 rounded-lg bg-neutral-50 px-4 py-6 text-center text-sm">ფოტო ჯერ არ არის ატვირთული</p>
+      } @else {
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          @for (photo of pickup.photos; track photo.id) {
+            <div class="relative aspect-square overflow-hidden rounded-lg bg-neutral-100">
+              @if (photo.url) {
+                <a [href]="photo.url" target="_blank" rel="noopener">
+                  <img [src]="photo.url" alt="მიღება-ჩაბარების ფოტო" loading="lazy" class="size-full object-cover" />
+                </a>
+              }
+              <div class="from-platinum-100/70 absolute inset-x-0 bottom-0 bg-linear-to-t to-transparent px-2 pt-4 pb-1.5 text-[11px] text-white">
+                {{ photo.uploaded_by_name }}
+              </div>
+              @if (canDeletePhoto(pickup)) {
+                <button
+                  type="button"
+                  (click)="deletePhoto(pickup, photo)"
+                  [disabled]="photoBusy()"
+                  aria-label="ფოტოს წაშლა"
+                  class="bg-platinum-100/70 hover:bg-valencia-60 absolute top-1.5 right-1.5 inline-flex size-7 items-center justify-center rounded-full text-white disabled:opacity-60"
+                >
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M2.67 4h10.66M6.33 4V2.67h3.34V4M4 4l.67 9.33h6.66L12 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+      <div>
+        <span class="text-platinum-70 mb-1.5 block text-sm font-medium">ახალი ფოტოს დამატება</span>
+        <ng-container *ngTemplateOutlet="photoPicker" />
+      </div>
+      @if (newPhotos().length > 0) {
+        <button
+          type="button"
+          (click)="uploadPhotos()"
+          [disabled]="photoBusy()"
+          class="bg-green-60 hover:bg-green-70 inline-flex h-11 items-center justify-center rounded-lg px-4 text-[15px] font-medium text-white disabled:opacity-60 sm:h-9 sm:text-sm"
+        >
+          {{ photoBusy() ? 'იტვირთება...' : 'ატვირთვა (' + newPhotos().length + ')' }}
+        </button>
+      }
+    </div>
+  }
 </app-admin-dialog>
 
 <app-admin-dialog

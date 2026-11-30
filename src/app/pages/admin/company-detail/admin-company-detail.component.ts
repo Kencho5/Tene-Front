@@ -153,14 +153,13 @@ export class AdminCompanyDetailComponent {
   readonly tariffDialogOpen = signal(false);
   readonly tariffModel = signal({
     waste_type: 'plastic',
-    price_per_kg: '',
-    fixed_fee: '0',
+    fixed_fee: '',
     effective_from: '',
     note: '',
   });
   readonly tariffForm = form(this.tariffModel, (path) => {
     required(path.waste_type, { message: 'ნარჩენის ტიპი აუცილებელია' });
-    required(path.price_per_kg, { message: 'ფასი აუცილებელია' });
+    required(path.fixed_fee, { message: 'ფასი აუცილებელია' });
     required(path.effective_from, { message: 'თარიღი აუცილებელია' });
   });
 
@@ -354,8 +353,7 @@ export class AdminCompanyDetailComponent {
   openTariff(wasteType?: string): void {
     this.tariffModel.set({
       waste_type: wasteType ?? 'plastic',
-      price_per_kg: '',
-      fixed_fee: '0',
+      fixed_fee: '',
       effective_from: todayInput(),
       note: '',
     });
@@ -369,9 +367,8 @@ export class AdminCompanyDetailComponent {
       return;
     }
     const value = this.tariffModel();
-    const price = Number(value.price_per_kg);
-    const fee = Number(value.fixed_fee || 0);
-    if (!Number.isFinite(price) || price < 0 || !Number.isFinite(fee) || fee < 0) {
+    const fee = Number(value.fixed_fee);
+    if (!Number.isFinite(fee) || fee < 0) {
       this.toastService.add('შეცდომა', 'ფასი უნდა იყოს დადებითი რიცხვი', 4000, 'error');
       return;
     }
@@ -379,7 +376,6 @@ export class AdminCompanyDetailComponent {
     this.companiesService
       .createTariff(this.companyId, {
         waste_type: value.waste_type as WasteType,
-        price_per_kg: price,
         fixed_fee: fee,
         effective_from: value.effective_from,
         note: blankToNull(value.note),

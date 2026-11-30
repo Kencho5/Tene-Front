@@ -42,6 +42,7 @@ export class AdminUserFormComponent {
   readonly roleOptions: ComboboxItems[] = [
     { label: 'მომხმარებელი', value: 'user' },
     { label: 'ოპერატორი', value: 'operator' },
+    { label: 'ლოჯისტიკა', value: 'logistics' },
     { label: 'ადმინი', value: 'admin' },
   ];
 

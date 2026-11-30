@@ -22,6 +22,6 @@ export interface User {
   user_id: number;
   email: string;
   name: string;
-  role: 'user' | 'admin' | 'operator';
+  role: 'user' | 'admin' | 'operator' | 'logistics';
   exp: number;
 }

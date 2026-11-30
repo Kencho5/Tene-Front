@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable, switchMap } from 'rxjs';
+import { forkJoin, Observable, switchMap } from 'rxjs';
 import {
   CompanyAddress,
   CompanyAddressRequest,
@@ -22,6 +22,7 @@ import {
   InvoiceDelivery,
   InvoiceListParams,
   InvoiceSearchResponse,
+  PickupCompanyOption,
   PickupConfirmResponse,
   PickupListParams,
   PickupRequest,
@@ -155,6 +156,35 @@ export class CompaniesService {
 
   deletePickup(id: number): Observable<void> {
     return this.http.delete<void>(`/admin/pickups/${id}`);
+  }
+
+  listPickupCompanies(): Observable<PickupCompanyOption[]> {
+    return this.http.get<PickupCompanyOption[]>('/admin/pickups/companies');
+  }
+
+  uploadPickupPhotos(pickupId: number, files: File[]): Observable<unknown> {
+    return this.http
+      .put<{ photos: { id: number; upload_url: string }[] }>(`/admin/pickups/${pickupId}/photos`, {
+        content_types: files.map((f) => f.type),
+      })
+      .pipe(
+        switchMap(({ photos }) =>
+          forkJoin(
+            photos.map((photo, i) =>
+              this.http.put(photo.upload_url, files[i], {
+                headers: {
+                  'Content-Type': files[i].type,
+                  'Cache-Control': 'private, max-age=0',
+                },
+              }),
+            ),
+          ),
+        ),
+      );
+  }
+
+  deletePickupPhoto(pickupId: number, photoId: number): Observable<void> {
+    return this.http.delete<void>(`/admin/pickups/${pickupId}/photos/${photoId}`);
   }
 
   confirmPickup(id: number): Observable<PickupConfirmResponse> {

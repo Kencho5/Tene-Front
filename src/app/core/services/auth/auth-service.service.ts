@@ -42,7 +42,11 @@ export class AuthService {
     const user = this.userSignal();
     return user?.role === 'operator' && this.isAuthenticated();
   });
-  readonly hasAdminAccess = computed(() => this.isAdmin() || this.isOperator());
+  readonly isLogistics = computed(() => {
+    const user = this.userSignal();
+    return user?.role === 'logistics' && this.isAuthenticated();
+  });
+  readonly hasAdminAccess = computed(() => this.isAdmin() || this.isOperator() || this.isLogistics());
 
   constructor() {
     this.initializeAuth();
@@ -84,7 +88,9 @@ export class AuthService {
 
     this.clarity.identify(String(user.user_id), user.name);
 
-    if (user.role === 'admin' || user.role === 'operator') {
+    if (user.role === 'logistics') {
+      this.router.navigate(['/admin/pickups']);
+    } else if (user.role === 'admin' || user.role === 'operator') {
       this.router.navigate(['/admin']);
     } else {
       this.router.navigate(['/profile']);

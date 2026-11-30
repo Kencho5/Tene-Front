@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminGuard } from '@core/guards/admin.guard';
-import { adminOnlyGuard } from '@core/guards/operator.guard';
+import { adminOnlyGuard, pickupsGuard } from '@core/guards/operator.guard';
 import { MainLayoutComponent } from '@shared/layouts/main-layout/main-layout.component';
 import { authGuard } from '@core/guards/auth.guard';
 
@@ -420,7 +420,7 @@ export const routes: Routes = [
       },
       {
         path: 'pickups',
-        canActivate: [adminOnlyGuard],
+        canActivate: [pickupsGuard],
         loadComponent: () =>
           import('./pages/admin/pickups/admin-pickups.component').then(
             (m) => m.AdminPickupsComponent,

@@ -1,43 +1,380 @@
-<div class="container px-4 py-12 xl:px-0">
-  <h1 class="text-2xl sm:text-4xl">სად იყიდება ტენე</h1>
-  <p class="text-platinum-50 mt-2">
-    ტენეს პროდუქცია იყიდება მთელი საქართველოს მასშტაბით 2500 სავაჭრო ობიექტში. თქვენგან უახლოესი
-    ობიექტის ნახვა შეგიძლიათ მოცემულ
-    <a
-      href="https://goo.gl/maps/y7v4dUFkGnUc6iuH7"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="text-green-80 hover:text-green-90 underline underline-offset-2"
-      >ბმულზე</a
-    >, ან მიმართეთ შემდეგ ქსელებს:
-  </p>
-
-  <div class="border-hairline mt-6 h-[360px] overflow-hidden rounded-2xl border md:h-[480px]">
-    <iframe
-      src="https://www.google.com/maps/d/embed?mid=1qdWMbRqQLJQZdnRm-b7KbqXHob5bNZg"
-      title="ტენეს სავაჭრო ობიექტები"
-      class="h-full w-full"
-      style="border: 0"
-      allowfullscreen=""
-      loading="lazy"
-      referrerpolicy="no-referrer-when-downgrade"
-    ></iframe>
+<section class="bg-green-60 relative overflow-hidden text-green-100">
+  <div
+    class="absolute inset-y-0 right-0 w-full sm:w-2/3"
+    style="
+      background-image: radial-gradient(var(--color-green-80) 1.25px, transparent 1.5px);
+      background-size: 16px 16px;
+      mask-image: linear-gradient(to left, rgb(0 0 0 / 0.55), transparent 85%);
+      -webkit-mask-image: linear-gradient(to left, rgb(0 0 0 / 0.55), transparent 85%);
+    "
+    aria-hidden="true"
+  ></div>
+  <div
+    class="relative container flex flex-col gap-4 px-4 pt-7 pb-6 sm:flex-row sm:items-end sm:justify-between sm:pt-14 sm:pb-28 xl:px-0"
+  >
+    <h1 class="text-[30px] leading-[1.1] sm:text-[56px]">სად იყიდება ტენე</h1>
+    <p
+      class="border-green-100/20 flex items-center gap-3 border-t pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5"
+    >
+      <span class="font-heading text-4xl leading-none tabular-nums sm:text-5xl">2500</span>
+      <span class="text-[13px] leading-snug sm:text-sm">სავაჭრო ობიექტი<br />მთელ საქართველოში</span>
+    </p>
   </div>
+</section>
 
-  <ul class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6">
-    @for (retailer of retailers; track retailer.name) {
-    <li class="border-hairline overflow-hidden rounded-2xl border">
-      <img
-        [src]="retailer.logo"
-        [alt]="retailer.name"
-        loading="lazy"
-        class="border-hairline aspect-[5/4] w-full border-b"
-        [style.background]="retailer.background"
-        [class.object-cover]="retailer.fit === 'cover'"
-        [class.object-contain]="retailer.fit === 'contain'"
-      />
-      <p class="p-4 font-medium">{{ retailer.name }}</p>
-    </li>
-    }
-  </ul>
-</div>
+<section aria-labelledby="store-search-label">
+  <div class="relative container pb-10 sm:-mt-20 sm:px-4 sm:pb-14 xl:px-0">
+    <div
+      class="grid overflow-hidden bg-white sm:shadow-low sm:rounded-2xl lg:h-[600px] lg:grid-cols-[400px_minmax(0,1fr)]"
+    >
+      <div class="border-hairline-strong flex min-h-0 flex-col lg:border-r">
+        <div class="border-hairline-strong border-b p-4 sm:p-5">
+          <label id="store-search-label" for="store-search" class="sr-only">
+            მისამართით ძიება
+          </label>
+          <div class="relative overflow-hidden rounded-xl">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 16 16"
+              fill="none"
+              class="text-platinum-40 pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2"
+              aria-hidden="true"
+            >
+              <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4" />
+              <path
+                d="m10.5 10.5 3 3"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+              />
+            </svg>
+            <input
+              id="store-search"
+              type="search"
+              enterkeyhint="search"
+              autocomplete="off"
+              [value]="searchQuery()"
+              (input)="onSearchInput($event)"
+              placeholder="მოძებნეთ ქუჩით"
+              class="text-platinum-100 placeholder:text-platinum-50 focus:border-green-60 bg-platinum-10 h-12 w-full rounded-xl border border-transparent pr-11 pl-10 text-base outline-hidden transition-[border-color,background-color] duration-200 focus:bg-white [&::-webkit-search-cancel-button]:hidden"
+            />
+            @if (searchQuery()) {
+            <button
+              type="button"
+              (click)="clearSearch()"
+              aria-label="ძიების გასუფთავება"
+              class="text-platinum-50 hover:text-platinum-100 hover:bg-platinum-20 absolute top-1/2 right-1.5 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full transition-colors"
+            >
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M12 4 4 12M4 4l8 8"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+            } @if (isSearching() && !isNearbyMode()) {
+            <div
+              class="search-progress absolute inset-x-0 bottom-0 rounded-full"
+              style="background: var(--color-green-60)"
+            ></div>
+            }
+          </div>
+
+          <button
+            type="button"
+            (click)="findNearMe()"
+            [disabled]="isLocating()"
+            [attr.aria-pressed]="isNearbyMode()"
+            class="text-green-80 hover:text-green-90 aria-pressed:text-green-90 focus-visible:outline-green-80 mt-3 inline-flex items-center gap-2 rounded-md text-[15px] font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait aria-pressed:underline"
+          >
+            @if (isLocating()) {
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              class="animate-spin"
+              aria-hidden="true"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-opacity="0.25"
+              />
+              <path
+                d="M21 12a9 9 0 0 0-9-9"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+            } @else {
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M20.5 3.5 3.5 10.6l7.1 2.8 2.8 7.1 7.1-17Z"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linejoin="round"
+              />
+            </svg>
+            }
+            {{ isLocating() ? 'მდებარეობა დგინდება...' : 'მაჩვენე ჩემთან ახლოს' }}
+          </button>
+
+          @if (locationError(); as error) {
+          <p class="text-valencia-70 result-rise mt-2 text-sm" role="alert">{{ error }}</p>
+          }
+        </div>
+
+        <div
+          class="min-h-0 flex-1 lg:overflow-y-auto lg:overscroll-contain"
+          aria-live="polite"
+          [attr.aria-busy]="isSearching()"
+        >
+          @if (!isActive() && !isLocating()) {
+          <div class="px-4 py-5 sm:px-5">
+            <h2 class="text-platinum-100 text-base">სავაჭრო ქსელები</h2>
+            <ul role="list" class="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-1">
+              @for (retailer of retailers; track retailer.name) {
+              <li class="bg-platinum-10 flex items-center gap-3 rounded-xl p-2 pr-3">
+                <img
+                  [src]="retailer.logo"
+                  alt=""
+                  loading="lazy"
+                  class="size-11 shrink-0 rounded-lg lg:size-12"
+                  [style.background]="retailer.background"
+                  [class.object-cover]="retailer.fit === 'cover'"
+                  [class.object-contain]="retailer.fit === 'contain'"
+                />
+                <span class="text-platinum-100 min-w-0 text-sm font-medium">
+                  {{ retailer.name }}
+                </span>
+              </li>
+              }
+            </ul>
+          </div>
+          } @else if (showSkeleton()) {
+          <div class="divide-hairline-strong divide-y">
+            @for (row of skeletonRows; track row) {
+            <div class="space-y-2.5 px-4 py-5 sm:px-5">
+              <div
+                class="bg-platinum-10 h-4 animate-pulse rounded"
+                [style.width.%]="row % 2 ? 62 : 48"
+              ></div>
+              <div
+                class="bg-platinum-10 h-3.5 animate-pulse rounded"
+                [style.width.%]="row % 2 ? 80 : 70"
+              ></div>
+              <div class="bg-platinum-10 h-3.5 w-1/3 animate-pulse rounded"></div>
+            </div>
+            }
+          </div>
+          } @else if (results().length === 0) {
+          <div class="result-rise px-5 py-10 sm:px-8">
+            <p class="font-heading text-platinum-100 text-xl">ობიექტი ვერ მოიძებნა</p>
+            <p class="text-platinum-50 mt-1 text-sm">სცადეთ ქუჩის ან ქალაქის სხვა დასახელება</p>
+          </div>
+          } @else {
+          <div class="results-dim" [class.is-searching]="isSearching()">
+            <p
+              class="text-platinum-50 bg-platinum-10 border-hairline-strong sticky top-0 z-10 border-b px-4 py-2.5 text-xs tabular-nums sm:px-5"
+            >
+              @if (isNearbyMode()) { უახლოესი {{ results().length }} ობიექტი } @else { ნაპოვნია
+              {{ results().length }}{{ isLimitReached() ? '+' : '' }} ობიექტი }
+            </p>
+            <ul
+              role="list"
+              class="divide-hairline-strong max-h-[480px] divide-y overflow-y-auto overscroll-contain lg:max-h-none lg:overflow-visible"
+            >
+              @for (location of results(); track location.id; let i = $index) {
+              <li class="result-rise" [style.animation-delay.ms]="staggerDelay(i)">
+                <a
+                  [href]="mapUrl(location)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group hover:bg-green-10 active:bg-green-20 block px-4 py-4 transition-colors duration-150 sm:px-5"
+                >
+                  <span class="flex items-baseline justify-between gap-3">
+                    <span class="text-platinum-100 text-[15px] leading-snug font-semibold">
+                      {{ location.title }}
+                    </span>
+                    @if (location.distance_km !== null) {
+                    <span class="text-green-80 shrink-0 text-sm font-medium tabular-nums">
+                      {{ formatDistance(location.distance_km) }}
+                    </span>
+                    }
+                  </span>
+
+                  @if (location.address) {
+                  <span class="text-platinum-60 mt-2 flex gap-2 text-sm leading-snug">
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      class="text-platinum-40 mt-px shrink-0"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M12 21s-7-5.6-7-11.5A7 7 0 0 1 19 9.5C19 15.4 12 21 12 21Z"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linejoin="round"
+                      />
+                      <circle cx="12" cy="9.5" r="2.25" stroke="currentColor" stroke-width="1.6" />
+                    </svg>
+                    {{ location.address }}
+                  </span>
+                  } @if (location.working_hours) {
+                  <span class="text-platinum-60 mt-1.5 flex gap-2 text-sm tabular-nums">
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      class="text-platinum-40 mt-px shrink-0"
+                      aria-hidden="true"
+                    >
+                      <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3" />
+                      <path
+                        d="M8 5v3l2 1.25"
+                        stroke="currentColor"
+                        stroke-width="1.3"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                    {{ location.working_hours }}
+                  </span>
+                  } @if (location.assortment) {
+                  <span
+                    class="text-platinum-50 mt-1.5 block truncate pl-6 text-xs"
+                    [title]="location.assortment"
+                  >
+                    {{ location.assortment }}
+                  </span>
+                  }
+
+                  <span
+                    class="text-green-80 mt-3 inline-flex items-center gap-1 text-sm font-medium group-hover:underline group-hover:underline-offset-4"
+                  >
+                    მარშრუტი რუკაზე
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      class="transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M6 4l4 4-4 4"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </a>
+              </li>
+              }
+            </ul>
+          </div>
+          }
+        </div>
+      </div>
+
+      <div
+        class="bg-platinum-10 border-hairline-strong relative h-[360px] border-t sm:h-[440px] lg:h-full lg:border-t-0"
+      >
+        @defer (on viewport) {
+        <iframe
+          src="https://www.google.com/maps/d/embed?mid=1qdWMbRqQLJQZdnRm-b7KbqXHob5bNZg"
+          title="ტენეს სავაჭრო ობიექტები"
+          class="h-full w-full transition-opacity duration-500 ease-out"
+          [class.opacity-0]="!mapLoaded()"
+          style="border: 0"
+          allowfullscreen=""
+          referrerpolicy="no-referrer-when-downgrade"
+          (load)="mapLoaded.set(true)"
+        ></iframe>
+        @if (!mapLoaded()) {
+        <ng-container *ngTemplateOutlet="mapLoading" />
+        } } @placeholder {
+        <div class="absolute inset-0">
+          <ng-container *ngTemplateOutlet="mapLoading" />
+        </div>
+        }
+        <a
+          href="https://goo.gl/maps/y7v4dUFkGnUc6iuH7"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="bg-dolly-50 text-platinum-100 hover:bg-dolly-40 shadow-low absolute bottom-10 left-1/2 inline-flex h-9 -translate-x-1/2 items-center gap-1.5 rounded-full px-3.5 text-[13px] sm:h-11 sm:gap-2 sm:px-5 sm:text-[15px] font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-100"
+        >
+          ყველა ობიექტი
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M5.5 10.5 10.5 5.5M6 5.5h4.5V10"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<ng-template #mapLoading>
+  <div class="bg-platinum-10 absolute inset-0 overflow-hidden" aria-hidden="true">
+    <div
+      class="absolute inset-0 motion-reduce:hidden"
+      style="
+        background: linear-gradient(
+            100deg,
+            transparent 35%,
+            rgb(255 255 255 / 0.6) 50%,
+            transparent 65%
+          )
+          0 0 / 200% 100%;
+        animation: ring-sheen 1.6s linear infinite;
+      "
+    ></div>
+  </div>
+  <div class="absolute inset-0 flex items-center justify-center" role="status">
+    <span class="text-platinum-50 inline-flex items-center gap-2 text-sm">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        class="animate-spin"
+        aria-hidden="true"
+      >
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-opacity="0.25"
+        />
+        <path
+          d="M21 12a9 9 0 0 0-9-9"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+      რუკა იტვირთება
+    </span>
+  </div>
+</ng-template>

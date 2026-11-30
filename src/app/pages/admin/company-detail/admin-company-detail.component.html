@@ -282,10 +282,7 @@
               @for (tariff of c.current_tariffs; track tariff.id) {
                 <div class="border-hairline-strong/70 rounded-lg border px-4 py-3">
                   <p class="text-platinum-50 text-[13px]">{{ wasteLabels[tariff.waste_type] }}</p>
-                  <p class="text-platinum-100 mt-1 text-lg font-semibold tabular-nums">{{ formatMoney(tariff.price_per_kg) }}<span class="text-platinum-50 text-sm font-normal"> / კგ</span></p>
-                  @if (+tariff.fixed_fee > 0) {
-                    <p class="text-platinum-60 text-[13px]">+ {{ formatMoney(tariff.fixed_fee) }} თითო გატანაზე</p>
-                  }
+                  <p class="text-platinum-100 mt-1 text-lg font-semibold tabular-nums">{{ formatMoney(tariff.fixed_fee) }}<span class="text-platinum-50 text-sm font-normal"> / გატანა</span></p>
                   <p class="text-platinum-50 mt-1 text-xs">{{ formatDate(tariff.effective_from) }}-დან</p>
                 </div>
               }
@@ -316,8 +313,7 @@
                     <tr class="border-hairline-strong/70 border-b">
                       <th class="text-platinum-50 py-2 pr-3 text-left text-[13px] font-medium">მოქმედებს</th>
                       <th class="text-platinum-50 px-3 py-2 text-left text-[13px] font-medium">ნარჩენი</th>
-                      <th class="text-platinum-50 px-3 py-2 text-right text-[13px] font-medium">ფასი / კგ</th>
-                      <th class="text-platinum-50 px-3 py-2 text-right text-[13px] font-medium">ფიქს. საფასური</th>
+                      <th class="text-platinum-50 px-3 py-2 text-right text-[13px] font-medium">ფიქს. ფასი</th>
                       <th class="text-platinum-50 px-3 py-2 text-left text-[13px] font-medium">შენიშვნა</th>
                       <th class="w-10"></th>
                     </tr>
@@ -327,8 +323,7 @@
                       <tr>
                         <td class="text-platinum-80 py-2.5 pr-3 tabular-nums">{{ formatDate(tariff.effective_from) }}</td>
                         <td class="text-platinum-80 px-3 py-2.5">{{ wasteLabels[tariff.waste_type] }}</td>
-                        <td class="text-platinum-100 px-3 py-2.5 text-right tabular-nums">{{ formatMoney(tariff.price_per_kg) }}</td>
-                        <td class="text-platinum-70 px-3 py-2.5 text-right tabular-nums">{{ formatMoney(tariff.fixed_fee) }}</td>
+                        <td class="text-platinum-100 px-3 py-2.5 text-right tabular-nums">{{ formatMoney(tariff.fixed_fee) }}</td>
                         <td class="text-platinum-60 px-3 py-2.5 text-[13px]">
                           {{ tariff.note || '' }}
                           @if (tariff.created_by_name) {
@@ -558,12 +553,8 @@
       <span class="text-platinum-70 mb-1.5 block text-sm font-medium">მოქმედებს <span class="text-valencia-60">*</span></span>
       <input type="date" [formField]="tariffForm.effective_from" class="border-hairline-strong/70 text-platinum-100 focus:border-green-60 focus:ring-green-60/15 h-11 w-full rounded-lg border bg-white px-3 text-[15px] outline-hidden focus:ring-3 sm:h-10 sm:text-sm" />
     </label>
-    <label class="block">
-      <span class="text-platinum-70 mb-1.5 block text-sm font-medium">ფასი 1 კგ (₾) <span class="text-valencia-60">*</span></span>
-      <input type="number" step="0.01" inputmode="decimal" [formField]="tariffForm.price_per_kg" class="border-hairline-strong/70 text-platinum-100 focus:border-green-60 focus:ring-green-60/15 h-11 w-full rounded-lg border bg-white px-3 text-[15px] tabular-nums outline-hidden focus:ring-3 sm:h-10 sm:text-sm" />
-    </label>
-    <label class="block">
-      <span class="text-platinum-70 mb-1.5 block text-sm font-medium">ფიქს. საფასური გატანაზე (₾)</span>
+    <label class="block sm:col-span-2">
+      <span class="text-platinum-70 mb-1.5 block text-sm font-medium">ფიქსირებული ფასი გატანაზე (₾) <span class="text-valencia-60">*</span></span>
       <input type="number" step="0.01" inputmode="decimal" [formField]="tariffForm.fixed_fee" class="border-hairline-strong/70 text-platinum-100 focus:border-green-60 focus:ring-green-60/15 h-11 w-full rounded-lg border bg-white px-3 text-[15px] tabular-nums outline-hidden focus:ring-3 sm:h-10 sm:text-sm" />
     </label>
     <label class="block sm:col-span-2">

@@ -80,7 +80,6 @@ export interface CompanyTariff {
   id: number;
   company_id: number;
   waste_type: WasteType;
-  price_per_kg: Money;
   fixed_fee: Money;
   effective_from: string;
   note: string | null;
@@ -144,7 +143,6 @@ export interface CompanyContractRequest {
 
 export interface CompanyTariffRequest {
   waste_type: WasteType;
-  price_per_kg: number;
   fixed_fee: number;
   effective_from: string;
   note: string | null;
@@ -166,7 +164,6 @@ export interface CompanyPickup {
   waste_type: WasteType;
   quantity_kg: Money;
   tariff_id: number | null;
-  unit_price: Money | null;
   fixed_fee: Money;
   amount: Money;
   amount_overridden: boolean;
@@ -179,6 +176,21 @@ export interface CompanyPickup {
   invoice_number: string | null;
   created_at: string;
   updated_at: string;
+  photos: PickupPhoto[];
+}
+
+export interface PickupPhoto {
+  id: number;
+  url: string | null;
+  uploaded_by_name: string | null;
+  created_at: string;
+}
+
+export interface PickupCompanyOption {
+  id: number;
+  name: string;
+  requires_confirmation: boolean;
+  addresses: CompanyAddress[];
 }
 
 export interface PickupRequest {
