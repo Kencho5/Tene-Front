@@ -1,6 +1,28 @@
 <div class="container px-4 py-12 xl:px-0">
   <h1 class="text-2xl sm:text-4xl">სად იყიდება ტენე</h1>
-  <p class="text-platinum-50 mt-2">ტენეს პროდუქცია იყიდება ქვემოთ ჩამოთვლილი ქსელების ყველა ფილიალში</p>
+  <p class="text-platinum-50 mt-2">
+    ტენეს პროდუქცია იყიდება მთელი საქართველოს მასშტაბით 2500 სავაჭრო ობიექტში. თქვენგან უახლოესი
+    ობიექტის ნახვა შეგიძლიათ მოცემულ
+    <a
+      href="https://goo.gl/maps/y7v4dUFkGnUc6iuH7"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="text-green-80 hover:text-green-90 underline underline-offset-2"
+      >ბმულზე</a
+    >, ან მიმართეთ შემდეგ ქსელებს:
+  </p>
+
+  <div class="border-hairline mt-6 h-[360px] overflow-hidden rounded-2xl border md:h-[480px]">
+    <iframe
+      src="https://www.google.com/maps/d/embed?mid=1qdWMbRqQLJQZdnRm-b7KbqXHob5bNZg"
+      title="ტენეს სავაჭრო ობიექტები"
+      class="h-full w-full"
+      style="border: 0"
+      allowfullscreen=""
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+    ></iframe>
+  </div>
 
   <ul class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6">
     @for (retailer of retailers; track retailer.name) {
