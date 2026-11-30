@@ -179,7 +179,25 @@
     </div>
 
     <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-      <div class="sm:w-[150px]">
+      <div
+        class="grid grid-cols-3 gap-1 rounded-lg bg-neutral-100 p-1 sm:hidden"
+        role="radiogroup"
+        aria-label="შეკვეთის ტიპი"
+      >
+        @for (option of sourceOptions; track option.value) {
+        <button
+          type="button"
+          role="radio"
+          [attr.aria-checked]="source() === option.value"
+          (click)="onSourceChange(option.value)"
+          class="text-platinum-60 aria-checked:text-platinum-100 focus-visible:outline-green-60 h-9 rounded-md text-[15px] font-medium focus-visible:outline-2 aria-checked:bg-white aria-checked:shadow-[0_1px_2px_rgba(33,33,33,0.1)]"
+        >
+          {{ option.label }}
+        </button>
+        }
+      </div>
+
+      <div class="hidden sm:block sm:w-[150px]">
         <app-dropdown
           [selectedValue]="source()"
           (selectedValueChange)="onSourceChange($event)"
