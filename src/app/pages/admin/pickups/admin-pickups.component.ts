@@ -344,6 +344,7 @@ export class AdminPickupsComponent {
       return;
     }
 
+    const files = this.newPhotos().map((p) => p.file);
     this.isSaving.set(true);
     this.companiesService
       .savePickup(
@@ -355,12 +356,12 @@ export class AdminPickupsComponent {
           quantity_kg: quantity,
           amount,
           notes: blankToNull(value.notes),
+          defer_invoice_email: files.length > 0,
         },
         dialog.id,
       )
       .pipe(
         switchMap((response) => {
-          const files = this.newPhotos().map((p) => p.file);
           if (files.length === 0) return of(response);
           return this.companiesService.uploadPickupPhotos(response.pickup.id, files).pipe(
             map(() => response),
@@ -373,6 +374,13 @@ export class AdminPickupsComponent {
               );
               return of(response);
             }),
+          );
+        }),
+        switchMap((response) => {
+          if (files.length === 0 || !response.invoice) return of(response);
+          return this.companiesService.sendDeferredInvoice(response.pickup.id).pipe(
+            map((delivery) => ({ ...response, delivery })),
+            catchError(() => of(response)),
           );
         }),
       )

@@ -6,6 +6,7 @@ import {
   CompanyAddress,
   CompanyContact,
   CompanyContract,
+  ContractType,
   WasteType,
 } from '@core/interfaces/admin/companies.interface';
 import { CompaniesService } from '@core/services/admin/companies.service';
@@ -21,6 +22,8 @@ import {
   COMPANY_TYPE_LABELS,
   CONTRACT_BADGE,
   CONTRACT_STATUS_LABELS,
+  CONTRACT_TYPE_ITEMS,
+  CONTRACT_TYPE_LABELS,
   EXPIRY_WARNING_DAYS,
   INVOICE_BADGE,
   INVOICE_STATUS_LABELS,
@@ -75,6 +78,8 @@ export class AdminCompanyDetailComponent {
   readonly typeLabels = COMPANY_TYPE_LABELS;
   readonly contractBadge = CONTRACT_BADGE;
   readonly contractLabels = CONTRACT_STATUS_LABELS;
+  readonly contractTypeLabels = CONTRACT_TYPE_LABELS;
+  readonly contractTypeItems = CONTRACT_TYPE_ITEMS;
   readonly pickupBadge = PICKUP_BADGE;
   readonly pickupLabels = PICKUP_STATUS_LABELS;
   readonly invoiceBadge = INVOICE_BADGE;
@@ -143,7 +148,13 @@ export class AdminCompanyDetailComponent {
   });
 
   readonly contractDialog = signal<{ id?: number } | null>(null);
-  readonly contractModel = signal({ contract_number: '', start_date: '', end_date: '', terms: '' });
+  readonly contractModel = signal({
+    contract_number: '',
+    contract_type: 'standard',
+    start_date: '',
+    end_date: '',
+    terms: '',
+  });
   readonly contractForm = form(this.contractModel, (path) => {
     required(path.start_date, { message: 'დაწყების თარიღი აუცილებელია' });
     required(path.end_date, { message: 'დასრულების თარიღი აუცილებელია' });
@@ -289,6 +300,7 @@ export class AdminCompanyDetailComponent {
     const today = todayInput();
     this.contractModel.set({
       contract_number: contract?.contract_number ?? '',
+      contract_type: contract?.contract_type ?? 'standard',
       start_date: contract?.start_date ?? today,
       end_date: contract?.end_date ?? '',
       terms: contract?.terms ?? '',
@@ -327,6 +339,7 @@ export class AdminCompanyDetailComponent {
         this.companyId,
         {
           contract_number: blankToNull(value.contract_number),
+          contract_type: value.contract_type as ContractType,
           start_date: value.start_date,
           end_date: value.end_date,
           terms: blankToNull(value.terms),

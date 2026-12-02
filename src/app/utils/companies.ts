@@ -3,6 +3,7 @@ import {
   ActivityStatus,
   CompanyType,
   ContractStatus,
+  ContractType,
   InvoiceStatus,
   PickupStatus,
   WasteType,
@@ -32,6 +33,11 @@ export const CONTRACT_STATUS_LABELS: Record<ContractStatus, string> = {
   expired: 'ვადაგასული',
 };
 
+export const CONTRACT_TYPE_LABELS: Record<ContractType, string> = {
+  standard: 'სტანდარტული ხელშეკრულება',
+  free: 'უსასყიდლო ხელშეკრულება',
+};
+
 export const PICKUP_STATUS_LABELS: Record<PickupStatus, string> = {
   pending: 'დასადასტურებელი',
   confirmed: 'დადასტურებული',
@@ -51,7 +57,8 @@ export const COMPANY_TYPE_ITEMS = toItems(COMPANY_TYPE_LABELS);
 export const WASTE_TYPE_ITEMS = toItems(WASTE_TYPE_LABELS);
 export const ACTIVITY_ITEMS = toItems(ACTIVITY_LABELS);
 export const CONTRACT_STATUS_ITEMS = toItems(CONTRACT_STATUS_LABELS);
-export const PICKUP_STATUS_ITEMS = toItems(PICKUP_STATUS_LABELS);
+export const CONTRACT_TYPE_ITEMS = toItems(CONTRACT_TYPE_LABELS);
+export const PICKUP_STATUS_ITEMS= toItems(PICKUP_STATUS_LABELS);
 export const INVOICE_STATUS_ITEMS = toItems(INVOICE_STATUS_LABELS);
 
 const BADGE_BASE = 'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap';

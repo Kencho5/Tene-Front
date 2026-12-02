@@ -241,6 +241,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                       <p class="text-platinum-90 text-sm font-medium">{{ contract.contract_number || 'ხელშეკრულება #' + contract.id }}</p>
                       <span [class]="contractBadge[contract.status]">{{ contractLabels[contract.status] }}</span>
+                      <span [class]="neutralBadge">{{ contractTypeLabels[contract.contract_type] }}</span>
                     </div>
                     <p class="text-platinum-60 mt-1 text-[13px] tabular-nums">
                       {{ formatDate(contract.start_date) }} – {{ formatDate(contract.end_date) }}
@@ -501,8 +502,20 @@
       <span class="text-platinum-70 mb-1.5 block text-sm font-medium">ხელშეკრულების ნომერი</span>
       <input type="text" [formField]="contractForm.contract_number" class="border-hairline-strong/70 text-platinum-100 focus:border-green-60 focus:ring-green-60/15 h-11 w-full rounded-lg border bg-white px-3 text-[15px] outline-hidden focus:ring-3 sm:h-10 sm:text-sm" />
     </label>
+    <div class="sm:col-span-2">
+      <span class="text-platinum-70 mb-1.5 block text-sm font-medium">ხელშეკრულების სტატუსი</span>
+      <app-dropdown
+        [selectedValue]="contractModel().contract_type"
+        (selectedValueChange)="contractForm.contract_type().value.set($event ?? 'standard')"
+        [items]="contractTypeItems"
+        [clearable]="false"
+        [fixedPanel]="true"
+        placeholder="აირჩიეთ სტატუსი"
+        customClass="!h-11 sm:!h-10 !text-[15px] sm:!text-sm !rounded-lg !border-hairline-strong/70 !px-3"
+      />
+    </div>
     <label class="block">
-      <span class="text-platinum-70 mb-1.5 block text-sm font-medium">დაწყება <span class="text-valencia-60">*</span></span>
+      <span class="text-platinum-70 mb-1.5 block text-sm font-medium">დაწყება<span class="text-valencia-60">*</span></span>
       <input type="date" [formField]="contractForm.start_date" class="border-hairline-strong/70 text-platinum-100 focus:border-green-60 focus:ring-green-60/15 h-11 w-full rounded-lg border bg-white px-3 text-[15px] outline-hidden focus:ring-3 sm:h-10 sm:text-sm" />
     </label>
     <label class="block">

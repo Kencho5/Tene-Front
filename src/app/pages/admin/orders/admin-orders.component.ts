@@ -359,7 +359,16 @@ export class AdminOrdersComponent {
   readonly adminAmount = computed(() => this.searchResponse.value().admin_amount);
   readonly webCount = computed(() => this.searchResponse.value().web_count);
   readonly adminCount = computed(() => this.searchResponse.value().admin_count);
-  readonly totalAmount = computed(() => this.searchResponse.value().total_amount);
+  readonly totalAmount = computed(() => {
+    switch (this.source()) {
+      case 'web':
+        return this.webAmount();
+      case 'admin':
+        return this.adminAmount();
+      default:
+        return this.searchResponse.value().total_amount;
+    }
+  });
   readonly revenueOpen = signal(false);
   readonly fromDate = signal(
     this.toDateInput(this.route.snapshot.queryParams['from_date'] as string),

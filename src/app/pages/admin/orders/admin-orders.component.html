@@ -190,7 +190,7 @@
           role="radio"
           [attr.aria-checked]="source() === option.value"
           (click)="onSourceChange(option.value)"
-          class="text-platinum-60 aria-checked:text-platinum-100 focus-visible:outline-green-60 h-9 rounded-md text-[15px] font-medium focus-visible:outline-2 aria-checked:bg-white aria-checked:shadow-[0_1px_2px_rgba(33,33,33,0.1)]"
+          class="text-platinum-60 aria-checked:bg-green-60 focus-visible:outline-green-60 h-9 rounded-md text-[15px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 aria-checked:text-white aria-checked:shadow-[0_1px_2px_rgba(33,33,33,0.1)]"
         >
           {{ option.label }}
         </button>

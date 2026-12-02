@@ -187,6 +187,10 @@ export class CompaniesService {
     return this.http.delete<void>(`/admin/pickups/${pickupId}/photos/${photoId}`);
   }
 
+  sendDeferredInvoice(pickupId: number): Observable<InvoiceDelivery> {
+    return this.http.post<InvoiceDelivery>(`/admin/pickups/${pickupId}/invoice/send`, {});
+  }
+
   confirmPickup(id: number): Observable<PickupConfirmResponse> {
     return this.http.post<PickupConfirmResponse>(`/admin/pickups/${id}/confirm`, {});
   }

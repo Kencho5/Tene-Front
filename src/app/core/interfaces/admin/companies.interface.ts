@@ -2,6 +2,7 @@ export type CompanyType = 'legal' | 'individual';
 export type WasteType = 'plastic' | 'paper' | 'aluminum';
 export type ActivityStatus = 'active' | 'less_active' | 'inactive';
 export type ContractStatus = 'upcoming' | 'active' | 'expiring' | 'expired';
+export type ContractType = 'standard' | 'free';
 export type PickupStatus = 'pending' | 'confirmed';
 export type InvoiceStatus = 'unpaid' | 'sent' | 'paid' | 'overdue';
 export type ExportDataset =
@@ -65,6 +66,7 @@ export interface CompanyContract {
   company_id: number;
   company_name: string;
   contract_number: string | null;
+  contract_type: ContractType;
   start_date: string;
   end_date: string;
   terms: string | null;
@@ -136,6 +138,7 @@ export interface CompanyContactRequest {
 
 export interface CompanyContractRequest {
   contract_number: string | null;
+  contract_type: ContractType;
   start_date: string;
   end_date: string;
   terms: string | null;
@@ -201,6 +204,7 @@ export interface PickupRequest {
   quantity_kg: number;
   amount: number | null;
   notes: string | null;
+  defer_invoice_email: boolean;
 }
 
 export interface PickupListParams {
