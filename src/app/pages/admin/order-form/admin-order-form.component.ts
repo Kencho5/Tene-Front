@@ -83,6 +83,10 @@ export class AdminOrderFormComponent {
     { label: 'no', value: 'no' },
   ];
 
+  readonly exchangePaymentMethodOptions: ComboboxItems[] = this.paymentMethodOptions.filter(
+    (option) => option.value === 'cash_on_delivery',
+  );
+
   readonly fulfillmentMethodOptions: ComboboxItems[] = [
     { label: 'ადგილიდან გაყიდვა', value: 'store_pickup' },
     { label: 'საკურიერო მომსახურება', value: 'courier' },

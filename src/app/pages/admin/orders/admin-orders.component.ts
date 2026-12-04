@@ -683,7 +683,11 @@ export class AdminOrdersComponent {
   }
 
   paymentSummaryLabel(order: Order): string {
-    if (order.is_product_exchange) return 'პროდუქტის შეცვლა';
+    if (order.is_product_exchange) {
+      return order.payment_method === 'cash_on_delivery'
+        ? 'პროდუქტის შეცვლა · გადახდა: კურიერთან'
+        : 'პროდუქტის შეცვლა';
+    }
     return `გადახდა: ${this.paymentMethodShortLabel(this.orderPaymentMethod(order))}`;
   }
 

@@ -361,7 +361,7 @@
               />
               <span class="min-w-0">
                 <span class="text-platinum-90 block text-[15px] sm:text-sm">ხდება პროდუქტის შეცვლა</span>
-                <span class="text-platinum-50 block text-sm sm:text-[13px]">თანხა 0 ₾, გადახდის ფორმა არ არის საჭირო</span>
+                <span class="text-platinum-50 block text-sm sm:text-[13px]">თანხა 0 ₾, გადახდის ფორმა საჭიროა მხოლოდ კურიერთან გადახდისას</span>
               </span>
             </label>
           </div>
@@ -389,9 +389,8 @@
               </span>
               <app-dropdown
                 [(selectedValue)]="orderForm.payment_method().value"
-                [items]="paymentMethodOptions"
+                [items]="orderModel().is_product_exchange ? exchangePaymentMethodOptions : paymentMethodOptions"
                 customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm"
-                [disabled]="orderModel().is_product_exchange"
                 [error]="submitted() && orderForm.payment_method().invalid()"
                 [placeholder]="orderModel().is_product_exchange ? 'არ არის საჭირო' : 'აირჩიეთ'"
               />
