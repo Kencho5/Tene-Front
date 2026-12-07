@@ -661,13 +661,15 @@
                   aria-hidden="true"
                 ></span>
                 <div class="w-[190px]" (click)="$event.stopPropagation()">
-                  <app-dropdown
+                  <app-combobox
                     [selectedValue]="order.status"
                     (selectedValueChange)="onOrderStatusChange(order, $event)"
                     [items]="orderStatusOptions"
                     [disabled]="isUpdatingStatus(order.id) || isStatusLocked(order)"
                     [fixedPanel]="true"
                     placeholder="სტატუსი"
+                    searchPlaceholder="ძებნა..."
+                    notFoundText="ვერ მოიძებნა"
                     customClass="!h-9 !gap-1.5 !rounded-lg !border-transparent !bg-transparent !px-2 !py-0 !text-[15px] !text-platinum-70 hover:!border-hairline-strong/70 hover:!bg-white"
                   />
                 </div>
@@ -870,12 +872,14 @@
 
     @if (mobile) {
     <div class="flex flex-col gap-2.5 max-sm:order-4">
-      <app-dropdown
+      <app-combobox
         [selectedValue]="order.status"
         (selectedValueChange)="onOrderStatusChange(order, $event)"
         [items]="orderStatusOptions"
         [disabled]="isUpdatingStatus(order.id) || isStatusLocked(order)"
         placeholder="სტატუსი"
+        searchPlaceholder="ძებნა..."
+        notFoundText="ვერ მოიძებნა"
         customClass="!h-11 !rounded-lg !border-hairline-strong/70 !px-3.5 !text-[15px]"
       />
       <label

@@ -6,6 +6,10 @@ import {
   input,
   output,
   model,
+  inject,
+  ElementRef,
+  HostListener,
+  DestroyRef,
 } from '@angular/core';
 import { SharedModule } from '@shared/shared.module';
 import { FormsModule } from '@angular/forms';
@@ -26,11 +30,54 @@ export class ComboboxComponent {
   readonly error = input<boolean>(false);
   readonly customClass = input<string>('');
   readonly items = input.required<ComboboxItems[]>();
+  readonly disabled = input<boolean>(false);
 
   readonly selectedValueChange = output<string>();
 
+  readonly fixedPanel = input<boolean>(false);
+
+  private readonly host = inject(ElementRef<HTMLElement>);
+
   readonly opened = signal<boolean>(false);
   readonly searchValue = signal<string>('');
+  readonly panelTop = signal<number | null>(null);
+  readonly panelBottom = signal<number | null>(null);
+  readonly panelLeft = signal<number>(0);
+  readonly panelWidth = signal<number>(0);
+
+  toggle(): void {
+    const next = !this.opened();
+    if (next && this.fixedPanel()) this.updatePanelPosition();
+    this.opened.set(next);
+  }
+
+  constructor() {
+    const onScroll = (event: Event) => {
+      if (!this.opened() || !this.fixedPanel()) return;
+      if (this.host.nativeElement.contains(event.target as Node)) return;
+      this.updatePanelPosition();
+    };
+    document.addEventListener('scroll', onScroll, true);
+    inject(DestroyRef).onDestroy(() => document.removeEventListener('scroll', onScroll, true));
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    if (this.opened() && this.fixedPanel()) this.updatePanelPosition();
+  }
+
+  private updatePanelPosition(): void {
+    const trigger = this.host.nativeElement.querySelector('button');
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const panelHeight = 320;
+    const openUp =
+      window.innerHeight - rect.bottom < panelHeight && rect.top > window.innerHeight - rect.bottom;
+    this.panelTop.set(openUp ? null : rect.bottom + 4);
+    this.panelBottom.set(openUp ? window.innerHeight - rect.top + 4 : null);
+    this.panelLeft.set(rect.left);
+    this.panelWidth.set(Math.max(rect.width, 200));
+  }
 
   getIndentLevel(value: string): number {
     const parts = value.split(':');

@@ -9,6 +9,7 @@ import {
   OrderItem,
   OrderStatus,
 } from '@core/interfaces/products.interface';
+import { ComboboxComponent } from '@shared/components/ui/combobox/combobox.component';
 import { DropdownComponent } from '@shared/components/ui/dropdown/dropdown.component';
 import { MultiDropdownComponent } from '@shared/components/ui/multi-dropdown/multi-dropdown.component';
 import { PaginationComponent } from '@shared/components/ui/pagination/pagination.component';
@@ -50,6 +51,7 @@ interface FilterChip {
   imports: [
     SharedModule,
     OutsideClickDirective,
+    ComboboxComponent,
     DropdownComponent,
     MultiDropdownComponent,
     PaginationComponent,

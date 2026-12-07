@@ -2,13 +2,14 @@
   <button
     [class]="customClass()"
     type="button"
-    class="flex h-[44px] w-full items-center justify-between rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-platinum-100 transition-colors focus:outline-hidden"
+    class="flex h-[44px] w-full items-center justify-between rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-platinum-100 transition-colors focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
     [ngClass]="{
       'border-valencia-50 hover:border-valencia-50 focus:border-valencia-50 focus:ring-1 focus:ring-valencia-50':
         error(),
       'focus:border-platinum-30 focus:ring-1 focus:ring-platinum-30': !error(),
     }"
-    (click)="opened.set(!opened())"
+    [disabled]="disabled()"
+    (click)="toggle()"
   >
     <span
       [ngClass]="{
@@ -36,7 +37,18 @@
   @if (opened()) {
     <div
       (outsideClick)="opened.set(false)"
-      class="absolute z-10 mt-1 w-full min-w-[100px] max-w-full rounded-2xl border border-hairline bg-white text-sm shadow-md"
+      [class.absolute]="!fixedPanel()"
+      [class.fixed]="fixedPanel()"
+      [class.mt-1]="!fixedPanel()"
+      [class.w-full]="!fixedPanel()"
+      [class.max-w-full]="!fixedPanel()"
+      [class.z-10]="!fixedPanel()"
+      [class.z-50]="fixedPanel()"
+      [style.top.px]="fixedPanel() ? panelTop() : null"
+      [style.bottom.px]="fixedPanel() ? panelBottom() : null"
+      [style.left.px]="fixedPanel() ? panelLeft() : null"
+      [style.width.px]="fixedPanel() ? panelWidth() : null"
+      class="min-w-[100px] rounded-2xl border border-hairline bg-white text-sm shadow-md"
     >
       <!-- Search input -->
       <div class="flex items-center border-b border-hairline px-3 py-2">

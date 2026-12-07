@@ -372,12 +372,14 @@
           <div class="mt-4 grid gap-4 *:min-w-0 sm:grid-cols-2">
             <div>
               <span class="text-platinum-70 mb-1.5 block text-sm font-medium">სტატუსი <span class="text-valencia-60">*</span></span>
-              <app-dropdown
+              <app-combobox
                 [(selectedValue)]="orderForm.status().value"
                 [items]="statusOptions"
                 customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm"
                 [error]="submitted() && orderForm.status().invalid()"
                 placeholder="აირჩიეთ"
+                searchPlaceholder="ძებნა..."
+                notFoundText="ვერ მოიძებნა"
               />
             </div>
             <div>
