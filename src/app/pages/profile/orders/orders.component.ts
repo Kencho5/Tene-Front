@@ -58,6 +58,8 @@ export class OrdersComponent {
         return 'მომზადებულია';
       case 'shipped':
       case 'shipped_location':
+      case 'shipped_location_same_day':
+      case 'shipped_location_next_day':
       case 'shipped_onway':
       case 'shipped_same_day':
       case 'shipped_one_hour':

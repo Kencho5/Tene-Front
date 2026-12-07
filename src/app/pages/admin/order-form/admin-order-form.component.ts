@@ -59,6 +59,8 @@ export class AdminOrderFormComponent {
     { label: 'მომზადებულია', value: 'prepared' },
     { label: 'გაგზავნილია', value: 'shipped' },
     { label: 'გაგზავნილია (ლოკაცია)', value: 'shipped_location' },
+    { label: 'გაგზავნილია (ლოკაცია) - დღესვე', value: 'shipped_location_same_day' },
+    { label: 'გაგზავნილია (ლოკაცია) - მომდევნო სამუშაო დღე', value: 'shipped_location_next_day' },
     { label: 'გაგზავნილია (ონვეი)', value: 'shipped_onway' },
     { label: 'გაგზავნილია-იმავე დღე', value: 'shipped_same_day' },
     { label: 'გაგზავნილია-1 საათში', value: 'shipped_one_hour' },

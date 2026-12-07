@@ -79,6 +79,8 @@ export class AdminOrdersComponent {
     { label: 'მომზადებულია', value: 'prepared' },
     { label: 'გაგზავნილია', value: 'shipped' },
     { label: 'გაგზავნილია (ლოკაცია)', value: 'shipped_location' },
+    { label: 'გაგზავნილია (ლოკაცია) - დღესვე', value: 'shipped_location_same_day' },
+    { label: 'გაგზავნილია (ლოკაცია) - მომდევნო სამუშაო დღე', value: 'shipped_location_next_day' },
     { label: 'გაგზავნილია (ონვეი)', value: 'shipped_onway' },
     { label: 'გაგზავნილია-იმავე დღე', value: 'shipped_same_day' },
     { label: 'გაგზავნილია-1 საათში', value: 'shipped_one_hour' },
@@ -447,6 +449,10 @@ export class AdminOrdersComponent {
         return 'FINA-ში გატარებულია';
       case 'shipped_location':
         return 'გაგზავნილია (ლოკაცია)';
+      case 'shipped_location_same_day':
+        return 'გაგზავნილია (ლოკაცია) - დღესვე';
+      case 'shipped_location_next_day':
+        return 'გაგზავნილია (ლოკაცია) - მომდევნო სამუშაო დღე';
       case 'shipped_onway':
         return 'გაგზავნილია (ონვეი)';
       case 'shipped_same_day':
