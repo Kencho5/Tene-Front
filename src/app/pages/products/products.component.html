@@ -30,8 +30,7 @@
       <div class="grid grid-cols-2 gap-3">
         @for (category of topLevelCategories().slice(0, 6); track category.id) {
         <a
-          [routerLink]="['/search']"
-          [queryParams]="{ parent_category_id: category.id }"
+          [routerLink]="['/', category.slug]"
           class="group flex flex-col items-center gap-3"
         >
           <div
@@ -91,8 +90,7 @@
       >
         @for (category of topLevelCategories(); track category.id) {
         <a
-          [routerLink]="['/search']"
-          [queryParams]="{ parent_category_id: category.id }"
+          [routerLink]="['/', category.slug]"
           class="group flex w-[130px] shrink-0 flex-col items-center gap-3 sm:w-[150px]"
         >
           <div

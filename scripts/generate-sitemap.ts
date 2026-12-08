@@ -114,7 +114,7 @@ async function main() {
     const categoriesRes = await fetch(`${API_BASE_URL}/categories/tree`).then((r) => r.json());
     const categories = flattenCategories(categoriesRes.categories || []);
     for (const cat of categories) {
-      entries.push({ url: `/category/${cat.slug}`, priority: '0.8', changefreq: 'daily' });
+      entries.push({ url: `/${cat.slug}`, priority: '0.8', changefreq: 'daily' });
     }
     console.log(`  ${categories.length} categories`);
 

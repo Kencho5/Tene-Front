@@ -74,7 +74,7 @@ export class ProductsComponent implements OnInit {
       title: 'სუპერსწრაფი დამტენები 1 საათში დატენიან შენ ტელეფონს',
       description:
         'სრული კატალოგი: USB Type-C, Lightning და Micro-USB კაბელები, სწრაფი დამტენები, ყურსასმენები, მობილურები და აქსესუარები. ოფიციალური გარანტია, მიწოდება საქართველოს მასშტაბით.',
-      url: 'https://tene.ge',
+      url: 'https://tene.ge/',
       type: 'website',
       keywords:
         'USB კაბელი ფასი, Type-C კაბელი ყიდვა, Lightning კაბელი, სწრაფი დამტენი, ყურსასმენი, მობილური აქსესუარები, ტექნიკის კატალოგი, Tene',

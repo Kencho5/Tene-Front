@@ -4,99 +4,6 @@ import { authGuard } from '@core/guards/auth.guard';
 
 export const routes: Routes = [
   {
-    path: '',
-    component: MainLayoutComponent,
-    children: [
-      {
-        path: '',
-        loadComponent: () =>
-          import('./pages/products/products.component').then((m) => m.ProductsComponent),
-      },
-      {
-        path: 'bins',
-        loadComponent: () => import('./pages/bins/bins.component').then((m) => m.BinsComponent),
-      },
-      {
-        path: 'cart',
-        loadComponent: () => import('./pages/cart/cart.component').then((m) => m.CartComponent),
-      },
-      {
-        path: 'checkout',
-        loadComponent: () =>
-          import('./pages/checkout/checkout.component').then((m) => m.CheckoutComponent),
-      },
-      {
-        path: 'checkout/result',
-        loadComponent: () =>
-          import('./pages/checkout-result/checkout-result.component').then(
-            (m) => m.CheckoutResultComponent,
-          ),
-      },
-      {
-        path: 'products',
-        redirectTo: '',
-        pathMatch: 'full',
-      },
-      {
-        path: 'products/:slug/:product_id',
-        loadComponent: () =>
-          import('./pages/product/product.component').then((m) => m.ProductComponent),
-      },
-      {
-        path: 'search',
-        loadComponent: () =>
-          import('./pages/search/search.component').then((m) => m.SearchComponent),
-      },
-      {
-        path: 'category/:slug',
-        loadComponent: () =>
-          import('./pages/category/category.component').then((m) => m.CategoryComponent),
-      },
-      {
-        path: 'brand/:slug',
-        loadComponent: () => import('./pages/brand/brand.component').then((m) => m.BrandComponent),
-      },
-      {
-        path: 'store/:city',
-        loadComponent: () => import('./pages/store/store.component').then((m) => m.StoreComponent),
-      },
-      {
-        path: '404',
-        loadComponent: () =>
-          import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent),
-      },
-      {
-        path: 'contact',
-        loadComponent: () =>
-          import('./pages/contact/contact.component').then((m) => m.ContactComponent),
-      },
-      {
-        path: 'where-to-buy',
-        loadComponent: () =>
-          import('./pages/where-to-buy/where-to-buy.component').then((m) => m.WhereToBuyComponent),
-      },
-      {
-        path: 'about',
-        loadComponent: () => import('./pages/about/about.component').then((m) => m.AboutComponent),
-      },
-      {
-        path: 'blog',
-        loadComponent: () => import('./pages/blog/blog.component').then((m) => m.BlogComponent),
-      },
-      {
-        path: 'blog/:slug',
-        loadComponent: () =>
-          import('./pages/blog-post/blog-post.component').then((m) => m.BlogPostComponent),
-      },
-      {
-        path: 'coming-soon',
-        loadComponent: () =>
-          import('./pages/coming-soon/coming-soon.component').then((m) => m.ComingSoonComponent),
-      },
-    ],
-  },
-
-  {
     path: 'auth',
     loadComponent: () =>
       import('./shared/layouts/auth-layout/auth-layout.component').then(
@@ -158,6 +65,103 @@ export const routes: Routes = [
   {
     path: 'admin',
     loadChildren: () => import('./pages/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
+  },
+
+  {
+    path: '',
+    component: MainLayoutComponent,
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./pages/products/products.component').then((m) => m.ProductsComponent),
+      },
+      {
+        path: 'bins',
+        loadComponent: () => import('./pages/bins/bins.component').then((m) => m.BinsComponent),
+      },
+      {
+        path: 'cart',
+        loadComponent: () => import('./pages/cart/cart.component').then((m) => m.CartComponent),
+      },
+      {
+        path: 'checkout',
+        loadComponent: () =>
+          import('./pages/checkout/checkout.component').then((m) => m.CheckoutComponent),
+      },
+      {
+        path: 'checkout/result',
+        loadComponent: () =>
+          import('./pages/checkout-result/checkout-result.component').then(
+            (m) => m.CheckoutResultComponent,
+          ),
+      },
+      {
+        path: 'products',
+        redirectTo: '',
+        pathMatch: 'full',
+      },
+      {
+        path: 'products/:slug/:product_id',
+        loadComponent: () =>
+          import('./pages/product/product.component').then((m) => m.ProductComponent),
+      },
+      {
+        path: 'search',
+        loadComponent: () =>
+          import('./pages/search/search.component').then((m) => m.SearchComponent),
+      },
+      {
+        path: 'category/:slug',
+        redirectTo: '/:slug',
+      },
+      {
+        path: 'brand/:slug',
+        loadComponent: () => import('./pages/brand/brand.component').then((m) => m.BrandComponent),
+      },
+      {
+        path: 'store/:city',
+        loadComponent: () => import('./pages/store/store.component').then((m) => m.StoreComponent),
+      },
+      {
+        path: '404',
+        loadComponent: () =>
+          import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent),
+      },
+      {
+        path: 'contact',
+        loadComponent: () =>
+          import('./pages/contact/contact.component').then((m) => m.ContactComponent),
+      },
+      {
+        path: 'where-to-buy',
+        loadComponent: () =>
+          import('./pages/where-to-buy/where-to-buy.component').then((m) => m.WhereToBuyComponent),
+      },
+      {
+        path: 'about',
+        loadComponent: () => import('./pages/about/about.component').then((m) => m.AboutComponent),
+      },
+      {
+        path: 'blog',
+        loadComponent: () => import('./pages/blog/blog.component').then((m) => m.BlogComponent),
+      },
+      {
+        path: 'blog/:slug',
+        loadComponent: () =>
+          import('./pages/blog-post/blog-post.component').then((m) => m.BlogPostComponent),
+      },
+      {
+        path: 'coming-soon',
+        loadComponent: () =>
+          import('./pages/coming-soon/coming-soon.component').then((m) => m.ComingSoonComponent),
+      },
+      {
+        path: ':category_slug',
+        loadComponent: () =>
+          import('./pages/search/search.component').then((m) => m.SearchComponent),
+      },
+    ],
   },
 
   { path: '**', redirectTo: '/404' },

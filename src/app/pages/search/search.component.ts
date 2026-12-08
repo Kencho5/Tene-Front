@@ -6,6 +6,7 @@ import {
   inject,
   linkedSignal,
   signal,
+  untracked,
 } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router } from '@angular/router';
@@ -24,6 +25,10 @@ import { getColorLabel } from '@utils/colors';
 import { map } from 'rxjs';
 import { CableType } from '@core/interfaces/admin/cable-types.interface';
 import { SeoService } from '@core/services/seo/seo.service';
+import { SchemaService } from '@core/services/seo/schema.service';
+import { findCategoryBySlug, resolveCategoryRoute } from '@utils/category';
+
+const SITE_ORIGIN = 'https://tene.ge';
 
 @Component({
   selector: 'app-search',
@@ -136,6 +141,7 @@ export class SearchComponent {
   private readonly productsService = inject(ProductsService);
   private readonly categoriesService = inject(CategoriesService);
   private readonly seoService = inject(SeoService);
+  private readonly schemaService = inject(SchemaService);
   private debounceTimer?: number;
 
   readonly seoTitle = computed(() => {
@@ -153,19 +159,95 @@ export class SearchComponent {
     effect(() => {
       const title = this.seoTitle();
       const total = this.totalProducts();
+      const slug = this.categorySlug();
       const countLabel = total > 0 ? `${total}+ პროდუქტი` : 'ფართო არჩევანი';
-      this.seoService.setMetaTags({
-        title,
-        description: `${title.split(' — ')[0]}: ${countLabel}, ოფიციალური გარანტია, სწრაფი მიწოდება საქართველოს მასშტაბით. შეადარეთ ფასები Tene.ge-ზე.`,
-        type: 'website',
-      });
+      const description = `${title.split(' — ')[0]}: ${countLabel}, ოფიციალური გარანტია, სწრაფი მიწოდება საქართველოს მასშტაბით. შეადარეთ ფასები Tene.ge-ზე.`;
+      const url = slug ? `${SITE_ORIGIN}/${slug}` : `${SITE_ORIGIN}/search`;
+
+      this.seoService.setMetaTags({ title, description, url, type: 'website' });
+
+      this.schemaService.clearSchemas();
+      const match = this.slugCategory();
+      if (!match) return;
+
+      const crumbs = [{ name: 'მთავარი', url: `${SITE_ORIGIN}/` }];
+      if (match.parent) {
+        crumbs.push({ name: match.parent.name, url: `${SITE_ORIGIN}/${match.parent.slug}` });
+      }
+      crumbs.push({ name: match.node.name, url });
+      this.schemaService.addBreadcrumbSchema(crumbs);
+
+      const products = this.products().slice(0, 10);
+      if (products.length > 0) {
+        this.schemaService.addCollectionSchema({
+          name: match.node.name,
+          description,
+          url,
+          total,
+          items: products.map((p) => ({
+            name: p.data.name,
+            url: `${SITE_ORIGIN}/products/${p.data.id}`,
+          })),
+        });
+      }
+    });
+
+    effect(() => {
+      const tree = this.categoryTree.value();
+      if (tree.length === 0) return;
+
+      if (this.categorySlug()) {
+        if (!this.slugCategory()) {
+          this.router.navigate(['/404'], { replaceUrl: true });
+        }
+        return;
+      }
+
+      const query = this.queryParams();
+      const target = resolveCategoryRoute(
+        tree,
+        query['parent_category_id'],
+        query['child_category_id'],
+      );
+      if (target) {
+        this.router.navigate(['/', target.slug], {
+          queryParams: {
+            ...query,
+            parent_category_id: undefined,
+            child_category_id: target.childIds ?? undefined,
+          },
+          replaceUrl: true,
+        });
+      }
     });
   }
 
   readonly getColorLabel = getColorLabel;
 
-  readonly params = toSignal(this.route.queryParams, {
+  readonly categorySlug = toSignal(
+    this.route.paramMap.pipe(map((p) => p.get('category_slug'))),
+    { initialValue: this.route.snapshot.paramMap.get('category_slug') },
+  );
+
+  readonly slugCategory = computed(() => {
+    const slug = this.categorySlug();
+    return slug ? findCategoryBySlug(this.categoryTree.value(), slug) : null;
+  });
+
+  readonly categoryReady = computed(() => !this.categorySlug() || !!this.slugCategory());
+
+  readonly queryParams = toSignal(this.route.queryParams, {
     initialValue: {} as Params,
+  });
+
+  readonly params = computed<Params>(() => {
+    const query = this.queryParams();
+    const match = this.slugCategory();
+    if (!match) return query;
+    const base = match.parent
+      ? { child_category_id: '' + match.node.id }
+      : { parent_category_id: '' + match.node.id };
+    return { ...base, ...query };
   });
   readonly isFilterOpen = signal<boolean>(false);
   readonly categoryPanelPointerMoved = signal(false);
@@ -179,8 +261,8 @@ export class SearchComponent {
     },
   );
   readonly expandedParentId = linkedSignal(() => {
-    const paramId = this.route.snapshot.queryParamMap.get('parent_category_id');
     const tree = this.categoryTree.value();
+    const paramId = untracked(this.selectedParentId);
     if (paramId) {
       const match = tree.find((c) => '' + c.id === paramId);
       if (match) return match.id;
@@ -210,6 +292,7 @@ export class SearchComponent {
   readonly searchResponse = rxResource({
     defaultValue: { products: [], total: 0, limit: 0, offset: 0 } as ProductSearchResponse,
     params: () => {
+      if (!this.categoryReady()) return undefined;
       const urlParams = new URLSearchParams(this.params());
       if (urlParams.has('child_category_id')) {
         urlParams.delete('parent_category_id');
@@ -255,6 +338,7 @@ export class SearchComponent {
   readonly facets = rxResource({
     defaultValue: { brands: [], colors: [], categories: [] } as ProductFacets,
     params: () => {
+      if (!this.categoryReady()) return undefined;
       const urlParams = new URLSearchParams(this.params());
 
       urlParams.delete('sort_by');
@@ -378,6 +462,11 @@ export class SearchComponent {
   private readonly paginationKeys = new Set(['offset', 'limit', 'sort_by']);
 
   private updateParam(key: string, value: string | undefined): void {
+    if (key === 'parent_category_id' || key === 'child_category_id') {
+      this.navigateToCategory(key, value);
+      return;
+    }
+
     const queryParams: Record<string, string | number | undefined> = {
       [key]: value,
       expand_categories: undefined,
@@ -387,14 +476,29 @@ export class SearchComponent {
       queryParams['offset'] = undefined;
     }
 
-    if (key === 'parent_category_id') {
-      queryParams['child_category_id'] = undefined;
-    }
-
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams,
       queryParamsHandling: 'merge',
+    });
+  }
+
+  private navigateToCategory(key: string, value: string | undefined): void {
+    const tree = this.categoryTree.value();
+    const target =
+      key === 'parent_category_id'
+        ? resolveCategoryRoute(tree, value, null)
+        : (resolveCategoryRoute(tree, null, value) ??
+          resolveCategoryRoute(tree, this.selectedParentId(), null));
+
+    this.router.navigate(target ? ['/', target.slug] : ['/search'], {
+      queryParams: {
+        ...this.queryParams(),
+        parent_category_id: undefined,
+        child_category_id: target?.childIds ?? undefined,
+        offset: undefined,
+        expand_categories: undefined,
+      },
     });
   }
 
@@ -415,8 +519,7 @@ export class SearchComponent {
     const { query } = this.params();
     const preserved: Record<string, string> = {};
     if (query) preserved['query'] = query;
-    this.router.navigate([], {
-      relativeTo: this.route,
+    this.router.navigate(['/search'], {
       queryParams: Object.keys(preserved).length ? preserved : undefined,
     });
   }

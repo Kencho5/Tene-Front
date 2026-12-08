@@ -68,16 +68,12 @@ export class CategoryMenuComponent {
 
   goToParent(category: CategoryTreeNode): void {
     this.close();
-    this.router.navigate(['/search'], {
-      queryParams: { parent_category_id: category.id },
-    });
+    this.router.navigate(['/', category.slug]);
   }
 
-  goToChild(childId: number): void {
+  goToChild(child: CategoryTreeNode): void {
     this.close();
-    this.router.navigate(['/search'], {
-      queryParams: { child_category_id: '' + childId },
-    });
+    this.router.navigate(['/', child.slug]);
   }
 
   goToDiscounts(): void {

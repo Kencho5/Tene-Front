@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { form, FormField, required } from '@angular/forms/signals';
+import { form, FormField, required, validate } from '@angular/forms/signals';
 import { ToastService } from '@core/services/toast.service';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
@@ -27,7 +27,7 @@ import {
   CategoryRequest,
 } from '@core/interfaces/admin/categories.interface';
 import { CategoryTreeNode } from '@core/interfaces/categories.interface';
-import { generateSlug } from '@utils/slug';
+import { generateCategorySlug, isValidCategorySlug } from '@utils/slug';
 import { flattenCategoryTree } from '@utils/category';
 
 interface CategoryFormData {
@@ -91,6 +91,14 @@ export class AdminCategoryFormComponent {
   readonly categoryForm = form(this.categoryModel, (fieldPath) => {
     required(fieldPath.name, { message: 'სახელი აუცილებელია' });
     required(fieldPath.slug, { message: 'სლაგი აუცილებელია' });
+    validate(fieldPath.slug, ({ value }) =>
+      !value() || isValidCategorySlug(value())
+        ? undefined
+        : {
+            kind: 'slug',
+            message: 'მხოლოდ ლათინური პატარა ასოები, ციფრები და "-" (დარეზერვებული სიტყვები დაუშვებელია)',
+          },
+    );
   });
 
   // Load category tree once and reuse it
@@ -174,7 +182,7 @@ export class AdminCategoryFormComponent {
   generateSlugFromName(): void {
     const name = this.categoryForm.name().value();
     if (name) {
-      const slug = generateSlug(name);
+      const slug = generateCategorySlug(name);
       this.categoryModel.update((model) => ({ ...model, slug }));
     }
   }
@@ -205,7 +213,7 @@ export class AdminCategoryFormComponent {
     const name = input.value;
 
     if (!this.isEditMode() || !this.categoryForm.slug().value()) {
-      const slug = generateSlug(name);
+      const slug = generateCategorySlug(name);
       this.categoryModel.update((model) => ({ ...model, slug }));
     }
   }

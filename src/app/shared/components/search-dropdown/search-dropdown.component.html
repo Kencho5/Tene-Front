@@ -162,8 +162,7 @@
                 track category.id
               ) {
                 <a
-                  routerLink="/search"
-                  [queryParams]="{ parent_category_id: category.id }"
+                  [routerLink]="['/', category.slug]"
                   (click)="toggle()"
                   class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-platinum-10"
                 >

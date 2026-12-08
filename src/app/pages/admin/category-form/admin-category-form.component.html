@@ -36,7 +36,7 @@
             class="font-mono"
           />
           @if (submitted() && categoryForm.slug().invalid()) {
-            <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">სლაგი აუცილებელია</p>
+            <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">{{ categoryForm.slug().errors()[0]?.message }}</p>
           }
         </div>
         <div>

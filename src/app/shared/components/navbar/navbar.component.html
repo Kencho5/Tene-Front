@@ -132,8 +132,7 @@
         <div class="bg-platinum-10 mx-2 h-3.5 w-20 shrink-0 animate-pulse rounded-full"></div>
         } } @else { @for (category of sortedCategories(); track category.id) {
         <a
-          routerLink="/search"
-          [queryParams]="{ parent_category_id: category.id }"
+          [routerLink]="['/', category.slug]"
           class="hover:text-green-70 hover:bg-green-10 shrink-0 rounded-full px-3 py-1.5 transition-colors"
         >
           {{ category.name }}

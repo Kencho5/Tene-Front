@@ -27,7 +27,7 @@ export class FooterComponent {
   readonly categoryLinks = computed(() =>
     this.categoryTree.value().slice(0, 8).map((cat) => ({
       label: cat.name,
-      route: `/category/${cat.slug}`,
+      route: `/${cat.slug}`,
     })),
   );
 

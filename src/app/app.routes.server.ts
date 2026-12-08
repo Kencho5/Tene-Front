@@ -22,10 +22,6 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Server,
   },
   {
-    path: 'category/:slug',
-    renderMode: RenderMode.Server,
-  },
-  {
     path: 'brand/:slug',
     renderMode: RenderMode.Server,
   },
@@ -61,6 +57,10 @@ export const serverRoutes: ServerRoute[] = [
   {
     path: 'coming-soon',
     renderMode: RenderMode.Prerender,
+  },
+  {
+    path: ':category_slug',
+    renderMode: RenderMode.Server,
   },
   {
     path: '**',
