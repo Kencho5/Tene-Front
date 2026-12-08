@@ -1,10 +1,7 @@
-<nav
-  aria-label="გვერდები"
-  class="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between"
->
+<nav aria-label="გვერდები" class="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
   <div class="flex items-center justify-between gap-3 sm:justify-start">
-    <p class="text-platinum-60 text-[15px] tabular-nums">
-      {{ showingFrom() }}-{{ showingTo() }} / {{ totalItems() }}
+    <p class="text-platinum-60 text-sm tabular-nums">
+      {{ showingFrom() }}–{{ showingTo() }} / {{ totalItems() }}
     </p>
 
     <div class="w-[88px]">
@@ -12,59 +9,31 @@
         [selectedValue]="limit().toString()"
         (selectedValueChange)="onLimitChange($event)"
         [items]="limitOptions"
-        customClass="!h-11 sm:!h-10 !gap-1 !rounded-lg !border-hairline-strong/70 !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)]"
+        [clearable]="false"
+        customClass="!h-10 !gap-1 !rounded-lg !border-hairline-strong/70 !px-3 !text-sm tabular-nums"
       />
     </div>
   </div>
 
   @if (totalPages() > 1) {
-    <div class="flex items-center justify-center gap-1.5 sm:justify-end">
+    <div class="flex w-full items-center gap-1 rounded-xl border border-hairline-strong/70 bg-white p-1 sm:w-auto sm:justify-end sm:border-0 sm:bg-transparent sm:p-0">
       <button
         type="button"
         (click)="previousPage()"
         [disabled]="currentPage() === 1"
         aria-label="წინა გვერდი"
-        class="border-hairline-strong/70 text-platinum-70 hover:text-platinum-100 inline-flex size-11 shrink-0 items-center justify-center rounded-lg border bg-white shadow-[0_1px_1px_rgba(33,33,33,0.04)] hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white sm:size-10"
+        [class]="navClass"
       >
         <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M10 12 6 8l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </button>
 
-      <div class="flex items-center gap-1.5 sm:hidden">
-        @for (pageNum of mobilePageNumbers(); track $index) {
-          @if (pageNum === -1) {
-            <span class="text-platinum-40 flex size-11 items-center justify-center text-[15px]" aria-hidden="true">…</span>
-          } @else {
-            <button
-              type="button"
-              (click)="goToPage(pageNum)"
-              [attr.aria-current]="currentPage() === pageNum ? 'page' : null"
-              [attr.aria-label]="'გვერდი ' + pageNum"
-              class="border-hairline-strong/70 text-platinum-70 hover:text-platinum-100 aria-[current=page]:border-green-60 aria-[current=page]:bg-green-60 inline-flex size-11 items-center justify-center rounded-lg border bg-white text-[15px] font-medium tabular-nums shadow-[0_1px_1px_rgba(33,33,33,0.04)] hover:bg-neutral-50 aria-[current=page]:text-white aria-[current=page]:hover:bg-green-70"
-            >
-              {{ pageNum }}
-            </button>
-          }
-        }
+      <div class="flex min-w-0 flex-1 items-center justify-around gap-1 sm:hidden">
+        <ng-container *ngTemplateOutlet="pages; context: { $implicit: mobilePageNumbers() }" />
       </div>
-
-      <div class="hidden items-center gap-1.5 sm:flex">
-        @for (pageNum of pageNumbers(); track $index) {
-          @if (pageNum === -1) {
-            <span class="text-platinum-40 flex size-10 items-center justify-center text-[15px]" aria-hidden="true">…</span>
-          } @else {
-            <button
-              type="button"
-              (click)="goToPage(pageNum)"
-              [attr.aria-current]="currentPage() === pageNum ? 'page' : null"
-              [attr.aria-label]="'გვერდი ' + pageNum"
-              class="border-hairline-strong/70 text-platinum-70 hover:text-platinum-100 aria-[current=page]:border-green-60 aria-[current=page]:bg-green-60 inline-flex h-10 min-w-10 items-center justify-center rounded-lg border bg-white px-2 text-[15px] font-medium tabular-nums shadow-[0_1px_1px_rgba(33,33,33,0.04)] hover:bg-neutral-50 aria-[current=page]:text-white aria-[current=page]:hover:bg-green-70"
-            >
-              {{ pageNum }}
-            </button>
-          }
-        }
+      <div class="hidden items-center gap-1 sm:flex">
+        <ng-container *ngTemplateOutlet="pages; context: { $implicit: pageNumbers() }" />
       </div>
 
       <button
@@ -72,7 +41,7 @@
         (click)="nextPage()"
         [disabled]="currentPage() === totalPages()"
         aria-label="შემდეგი გვერდი"
-        class="border-hairline-strong/70 text-platinum-70 hover:text-platinum-100 inline-flex size-11 shrink-0 items-center justify-center rounded-lg border bg-white shadow-[0_1px_1px_rgba(33,33,33,0.04)] hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white sm:size-10"
+        [class]="navClass"
       >
         <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="m6 12 4-4-4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -81,3 +50,21 @@
     </div>
   }
 </nav>
+
+<ng-template #pages let-numbers>
+  @for (pageNum of numbers; track $index) {
+    @if (pageNum === -1) {
+      <span class="text-platinum-40 flex size-10 items-center justify-center text-sm" aria-hidden="true">…</span>
+    } @else {
+      <button
+        type="button"
+        (click)="goToPage(pageNum)"
+        [attr.aria-current]="currentPage() === pageNum ? 'page' : null"
+        [attr.aria-label]="'გვერდი ' + pageNum"
+        class="text-platinum-70 hover:text-platinum-100 aria-[current=page]:bg-dolly-20 aria-[current=page]:text-platinum-100 aria-[current=page]:border-dolly-50 focus-visible:ring-green-60/30 inline-flex h-10 min-w-10 items-center justify-center rounded-lg border border-transparent px-2 text-sm font-medium tabular-nums outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-3 aria-[current=page]:hover:bg-dolly-20"
+      >
+        {{ pageNum }}
+      </button>
+    }
+  }
+</ng-template>

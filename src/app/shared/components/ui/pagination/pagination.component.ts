@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ComboboxItems } from '@core/interfaces/combobox.interface';
 import { DropdownComponent } from '../dropdown/dropdown.component';
 
 @Component({
   selector: 'app-pagination',
-  imports: [DropdownComponent],
+  imports: [NgTemplateOutlet, DropdownComponent],
   templateUrl: './pagination.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -26,6 +27,9 @@ export class PaginationComponent {
     { label: '45', value: '45' },
     { label: '60', value: '60' },
   ];
+
+  readonly navClass =
+    'text-platinum-70 hover:text-platinum-100 focus-visible:ring-green-60/30 inline-flex size-10 shrink-0 items-center justify-center rounded-lg outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-40';
 
   readonly pageNumbers = computed(() => {
     const total = this.totalPages();
