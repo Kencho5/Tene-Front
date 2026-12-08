@@ -2,59 +2,59 @@
   <h1 class="text-platinum-100 mb-6 text-xl font-semibold tracking-tight sm:mb-8 sm:text-2xl">{{ pageTitle() }}</h1>
 
   <form (submit)="onSubmit($event)" novalidate>
-    <section class="border-hairline-strong/50 border-b pb-8">
-      <h2 class="text-platinum-100 text-base font-semibold">ძირითადი</h2>
-      <div class="mt-4 grid gap-4 *:min-w-0 sm:grid-cols-2">
-        <label class="block sm:col-span-2">
-          <span class="text-platinum-70 mb-1.5 block text-sm font-medium">სათაური <span class="text-valencia-60">*</span></span>
+    <section class="border-border border-b pb-8">
+      <h2 class="text-platinum-100 font-body text-base font-semibold">ძირითადი</h2>
+      <div class="mt-5 grid gap-x-4 gap-y-5 *:min-w-0 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label hlmLabel for="blog-title" class="text-platinum-80 mb-2.5">სათაური <span class="text-destructive">*</span></label>
           <input
+            hlmInput
+            id="blog-title"
             type="text"
             [formField]="blogForm.title"
             (input)="onTitleInput()"
             placeholder="სტატიის სათაური"
-            [attr.aria-invalid]="submitted() && blogForm.title().invalid() ? 'true' : null"
-            [class.!border-valencia-60]="submitted() && blogForm.title().invalid()"
-            class="border-hairline-strong/70 text-platinum-100 placeholder:text-platinum-50 focus:border-green-60 focus:ring-green-60/15 h-11 w-full rounded-lg border bg-white px-3 text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] outline-hidden focus:ring-3 sm:h-10 sm:text-sm"
+            [forceInvalid]="submitted() && blogForm.title().invalid()"
           />
           @if (submitted() && blogForm.title().invalid()) {
-            <span class="text-valencia-60 mt-1.5 block text-[13px] sm:text-xs">სათაური აუცილებელია</span>
+            <p class="text-destructive mt-1.5 text-[13px]">სათაური აუცილებელია</p>
           }
-        </label>
-        <label class="block">
-          <span class="text-platinum-70 mb-1.5 block text-sm font-medium">Slug</span>
-          <input
-            type="text"
-            [formField]="blogForm.slug"
-            (input)="onSlugInput()"
-            placeholder="my-post"
-            class="border-hairline-strong/70 text-platinum-100 placeholder:text-platinum-50 focus:border-green-60 focus:ring-green-60/15 h-11 w-full rounded-lg border bg-white px-3 font-mono text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] outline-hidden focus:ring-3 sm:h-10 sm:text-[13px]"
-          />
-          <span class="text-platinum-50 mt-1.5 block text-[13px] sm:text-xs">თუ ცარიელია, შეიქმნება სათაურიდან</span>
-        </label>
-        <div>
-          <span class="text-platinum-70 mb-1.5 block text-sm font-medium">სტატუსი</span>
-          <app-dropdown
-            [items]="statusOptions"
-            [selectedValue]="status()"
-            (selectedValueChange)="onStatusChange($event)"
-            placeholder="აირჩიეთ სტატუსი"
-            customClass="!h-11 sm:!h-10 !text-[15px] sm:!text-sm !rounded-lg !border-hairline-strong/70 !px-3 !shadow-[0_1px_1px_rgba(33,33,33,0.04)]"
-          />
         </div>
-        <label class="block sm:col-span-2">
-          <span class="text-platinum-70 mb-1.5 block text-sm font-medium">მოკლე აღწერა</span>
-          <textarea
-            [formField]="blogForm.excerpt"
-            rows="2"
-            placeholder="მოკლე შეჯამება"
-            class="border-hairline-strong/70 text-platinum-100 placeholder:text-platinum-50 focus:border-green-60 focus:ring-green-60/15 block w-full resize-y rounded-lg border bg-white px-3 py-2.5 text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] outline-hidden focus:ring-3 sm:text-sm"
-          ></textarea>
-        </label>
+
+        <div>
+          <label hlmLabel for="blog-slug" class="text-platinum-80 mb-2.5">Slug</label>
+          <input hlmInput id="blog-slug" type="text" [formField]="blogForm.slug" (input)="onSlugInput()" placeholder="my-post" class="font-mono text-[13px]" />
+          <p class="text-muted-foreground mt-1.5 text-[13px]">თუ ცარიელია, შეიქმნება სათაურიდან</p>
+        </div>
+
+        <div>
+          <span id="blog-status-label" class="text-platinum-80 mb-2.5 block text-sm font-medium">სტატუსი</span>
+          <hlm-toggle-group
+            type="single"
+            spacing="1"
+            [nullable]="false"
+            [value]="status()"
+            (valueChange)="onStatusChange($event)"
+            aria-labelledby="blog-status-label"
+            class="bg-muted grid w-full auto-cols-fr grid-flow-col rounded-xl p-1"
+          >
+            @for (item of statusOptions; track item.value) {
+              <button hlmToggleGroupItem [value]="item.value" class="text-muted-foreground w-full min-w-0 rounded-lg px-2 hover:bg-transparent">
+                <span class="truncate">{{ item.label }}</span>
+              </button>
+            }
+          </hlm-toggle-group>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label hlmLabel for="blog-excerpt" class="text-platinum-80 mb-2.5">მოკლე აღწერა</label>
+          <textarea hlmTextarea id="blog-excerpt" [formField]="blogForm.excerpt" rows="2" placeholder="მოკლე შეჯამება" class="resize-y"></textarea>
+        </div>
       </div>
     </section>
 
-    <section class="border-hairline-strong/50 border-b py-8">
-      <h2 class="text-platinum-100 text-base font-semibold">შინაარსი <span class="text-valencia-60">*</span></h2>
+    <section class="border-border border-b py-8">
+      <h2 class="text-platinum-100 font-body text-base font-semibold">შინაარსი <span class="text-destructive">*</span></h2>
       <div class="mt-4">
         <app-rich-text-editor
           [value]="blogForm.content().value()"
@@ -65,24 +65,24 @@
           placeholder="ბლოგის სრული ტექსტი..."
         />
         @if (submitted() && blogForm.content().invalid()) {
-          <p role="alert" class="text-valencia-60 mt-1.5 text-[13px] sm:text-xs">შინაარსი აუცილებელია</p>
+          <p role="alert" class="text-destructive mt-1.5 text-[13px]">შინაარსი აუცილებელია</p>
         }
       </div>
     </section>
 
     <section class="py-8">
-      <h2 class="text-platinum-100 text-base font-semibold">მთავარი სურათი</h2>
+      <h2 class="text-platinum-100 font-body text-base font-semibold">მთავარი სურათი</h2>
 
       <label
-        class="border-hairline-strong hover:border-green-60 mt-4 flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed bg-neutral-50 px-6 py-8 text-center hover:bg-white"
+        class="border-border bg-input/10 hover:border-primary hover:bg-input/25 focus-within:ring-ring/50 mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-6 py-8 text-center transition-colors focus-within:ring-3"
       >
-        <span class="border-hairline-strong/70 text-platinum-60 flex size-10 items-center justify-center rounded-full border bg-white shadow-[0_1px_1px_rgba(33,33,33,0.04)]">
+        <span class="bg-card text-muted-foreground flex size-10 items-center justify-center rounded-full shadow-[0_0_0_1px_var(--color-border)]">
           <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M8 10.5V3m0 0L5 6m3-3 3 3M3 10.5v1A1.5 1.5 0 0 0 4.5 13h7a1.5 1.5 0 0 0 1.5-1.5v-1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </span>
-        <span class="text-platinum-90 mt-3 text-[15px] font-medium sm:text-sm">აირჩიეთ სურათები</span>
-        <span class="text-platinum-50 mt-0.5 text-sm sm:text-[13px]">პირველი სურათი ხდება მთავარი</span>
+        <span class="text-platinum-90 mt-3 text-sm font-medium">აირჩიეთ სურათები</span>
+        <span class="text-muted-foreground mt-0.5 text-[13px]">პირველი სურათი ხდება მთავარი</span>
         <input type="file" multiple [accept]="acceptList" (change)="onFilesPicked($event)" class="sr-only" />
       </label>
 
@@ -92,8 +92,8 @@
             @let isMain = media.is_thumbnail && !pendingThumbnailChosen();
             <li class="group min-w-0">
               <div
-                class="relative aspect-square overflow-hidden rounded-lg border bg-neutral-50"
-                [class]="isMain ? 'border-green-60 ring-green-60 ring-1' : 'border-hairline-strong/50'"
+                [attr.data-main]="isMain"
+                class="bg-muted data-[main=true]:ring-primary relative aspect-square overflow-hidden rounded-lg shadow-[0_0_0_1px_var(--color-border)] data-[main=true]:ring-2"
               >
                 @if (media.media_type === 'video') {
                   <video [src]="media.url" class="size-full object-cover" muted></video>
@@ -101,13 +101,17 @@
                   <img [src]="media.url" alt="" class="size-full object-cover" />
                 }
                 @if (isMain) {
-                  <span class="bg-green-60 absolute top-2 left-2 rounded px-1.5 py-0.5 text-xs font-medium text-white">მთავარი</span>
+                  <span class="bg-primary text-primary-foreground absolute top-2 left-2 rounded-md px-1.5 py-0.5 text-xs font-medium">მთავარი</span>
                 }
                 <button
+                  hlmBtn
+                  variant="outline"
+                  size="icon-sm"
                   type="button"
                   (click)="markSavedForDelete(media)"
+                  hlmTooltip="წაშლა"
                   aria-label="სურათის წაშლა"
-                  class="text-platinum-70 hover:text-valencia-60 absolute top-1.5 right-1.5 flex size-9 items-center justify-center rounded-md bg-white/90 shadow-[0_0_0_1px_rgba(33,33,33,0.08)] sm:size-7 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                  class="bg-card/90 hover:bg-card hover:text-destructive absolute top-1.5 right-1.5 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
                 >
                   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="M2.67 4h10.66M6.33 4V2.67h3.34V4M4 4l.67 9.33h6.66L12 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
@@ -116,15 +120,16 @@
               </div>
               @if (media.media_type === 'image' && !isMain) {
                 <button
+                  hlmBtn
+                  variant="ghost"
+                  size="sm"
                   type="button"
                   (click)="setSavedThumbnail(media)"
                   [disabled]="thumbnailUpdating() !== null"
-                  class="text-platinum-70 hover:text-green-70 mt-1 inline-flex h-10 items-center gap-1.5 text-sm disabled:opacity-50 sm:h-7 sm:text-[13px]"
+                  class="text-platinum-70 hover:text-green-70 mt-1 -ms-2"
                 >
                   @if (thumbnailUpdating() === media.media_uuid) {
-                    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" class="animate-spin" aria-hidden="true">
-                      <path d="M8 2a6 6 0 1 1-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                    </svg>
+                    <hlm-spinner class="size-3.5" />
                   }
                   მთავარად დაყენება
                 </button>
@@ -134,18 +139,22 @@
           @for (item of pending(); track item.id) {
             <li class="group min-w-0">
               <div
-                class="relative aspect-square overflow-hidden rounded-lg border bg-neutral-50"
-                [class]="item.isThumbnail ? 'border-green-60 ring-green-60 ring-1' : 'border-hairline-strong/50'"
+                [attr.data-main]="item.isThumbnail"
+                class="bg-muted data-[main=true]:ring-primary relative aspect-square overflow-hidden rounded-lg shadow-[0_0_0_1px_var(--color-border)] data-[main=true]:ring-2"
               >
                 <img [src]="item.previewUrl" alt="" class="size-full object-cover" />
                 @if (item.isThumbnail) {
-                  <span class="bg-green-60 absolute top-2 left-2 rounded px-1.5 py-0.5 text-xs font-medium text-white">მთავარი</span>
+                  <span class="bg-primary text-primary-foreground absolute top-2 left-2 rounded-md px-1.5 py-0.5 text-xs font-medium">მთავარი</span>
                 }
                 <button
+                  hlmBtn
+                  variant="outline"
+                  size="icon-sm"
                   type="button"
                   (click)="removePending(item.id)"
+                  hlmTooltip="წაშლა"
                   aria-label="სურათის წაშლა"
-                  class="text-platinum-70 hover:text-valencia-60 absolute top-1.5 right-1.5 flex size-9 items-center justify-center rounded-md bg-white/90 shadow-[0_0_0_1px_rgba(33,33,33,0.08)] sm:size-7 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                  class="bg-card/90 hover:bg-card hover:text-destructive absolute top-1.5 right-1.5 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
                 >
                   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="M2.67 4h10.66M6.33 4V2.67h3.34V4M4 4l.67 9.33h6.66L12 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
@@ -154,9 +163,12 @@
               </div>
               @if (!item.isThumbnail) {
                 <button
+                  hlmBtn
+                  variant="ghost"
+                  size="sm"
                   type="button"
                   (click)="setPendingThumbnail(item.id)"
-                  class="text-platinum-70 hover:text-green-70 mt-1 h-10 text-sm sm:h-7 sm:text-[13px]"
+                  class="text-platinum-70 hover:text-green-70 mt-1 -ms-2"
                 >
                   მთავარად დაყენება
                 </button>
@@ -167,23 +179,11 @@
       }
     </section>
 
-    <div class="border-hairline-strong/50 flex flex-col-reverse gap-2 border-t pt-6 sm:flex-row sm:justify-end">
-      <button
-        type="button"
-        (click)="cancel()"
-        class="text-platinum-80 border-hairline-strong/70 inline-flex h-11 w-full items-center justify-center rounded-lg border bg-white px-4 text-[15px] font-medium shadow-[0_1px_1px_rgba(33,33,33,0.04)] hover:bg-neutral-50 sm:h-10 sm:w-auto sm:text-sm"
-      >
-        გაუქმება
-      </button>
-      <button
-        type="submit"
-        [disabled]="isLoading()"
-        class="bg-green-60 hover:bg-green-70 focus-visible:outline-green-60 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium text-white shadow-[0_1px_1px_rgba(33,33,33,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:h-10 sm:w-auto sm:text-sm"
-      >
+    <div class="border-border flex flex-col-reverse gap-2 border-t pt-6 sm:flex-row sm:justify-end">
+      <button hlmBtn variant="outline" type="button" (click)="cancel()" class="w-full sm:w-auto">გაუქმება</button>
+      <button hlmBtn type="submit" [disabled]="isLoading()" class="w-full sm:w-auto">
         @if (isLoading()) {
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" class="animate-spin" aria-hidden="true">
-            <path d="M8 2a6 6 0 1 1-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-          </svg>
+          <hlm-spinner class="size-4" />
           ინახება...
         } @else {
           {{ isEditMode() ? 'შენახვა' : 'დამატება' }}

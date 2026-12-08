@@ -1,10 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Router } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { PaginationComponent } from '@shared/components/ui/pagination/pagination.component';
-import { DropdownComponent } from '@shared/components/ui/dropdown/dropdown.component';
 import { ComboboxItems } from '@core/interfaces/combobox.interface';
-import { SharedModule } from '@shared/shared.module';
+import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmTableImports } from '@spartan-ng/helm/table';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { catchError, finalize, of, tap } from 'rxjs';
 import { AdminService } from '@core/services/admin/admin.service';
 import { ToastService } from '@core/services/toast.service';
@@ -12,7 +18,18 @@ import { BlogListResponse, BlogStatus } from '@core/interfaces/admin/blogs.inter
 
 @Component({
   selector: 'app-admin-blogs',
-  imports: [SharedModule, PaginationComponent, DropdownComponent],
+  imports: [
+    NgTemplateOutlet,
+    RouterLink,
+    PaginationComponent,
+    HlmAlertDialogImports,
+    HlmButtonImports,
+    HlmSelectImports,
+    HlmSkeletonImports,
+    HlmSpinnerImports,
+    HlmTableImports,
+    HlmTooltipImports,
+  ],
   templateUrl: './admin-blogs.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -24,6 +41,7 @@ export class AdminBlogsComponent {
 
   readonly isDeleteModalOpen = signal<boolean>(false);
   readonly blogToDelete = signal<number | null>(null);
+  readonly isDeleting = signal(false);
 
   readonly params = toSignal(this.route.queryParams, {
     initialValue: {} as Params,
@@ -62,6 +80,7 @@ export class AdminBlogsComponent {
     { label: 'დრაფტი', value: 'draft' },
     { label: 'გამოქვეყნებული', value: 'published' },
   ];
+  readonly statusToString = (value: string) => this.statusOptions.find((o) => o.value === value)?.label ?? '';
 
   setStatusFilter(value: string | undefined): void {
     const status = value === 'draft' || value === 'published' ? value : undefined;
@@ -82,13 +101,15 @@ export class AdminBlogsComponent {
   }
 
   closeDeleteModal(): void {
+    if (this.isDeleting()) return;
     this.isDeleteModalOpen.set(false);
     this.blogToDelete.set(null);
   }
 
   confirmDelete(): void {
     const blogId = this.blogToDelete();
-    if (blogId === null) return;
+    if (blogId === null || this.isDeleting()) return;
+    this.isDeleting.set(true);
 
     let toastParams: [string, string, number, 'success' | 'error'] | null = null;
 
@@ -112,6 +133,7 @@ export class AdminBlogsComponent {
           if (toastParams) {
             this.toastService.add(...toastParams);
           }
+          this.isDeleting.set(false);
           this.closeDeleteModal();
         }),
       )

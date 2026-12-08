@@ -7,9 +7,14 @@ import { CompanyInvoice, InvoiceStatus } from '@core/interfaces/admin/companies.
 import { CompaniesService } from '@core/services/admin/companies.service';
 import { ToastService } from '@core/services/toast.service';
 import { AdminDialogComponent } from '@shared/components/admin/admin-dialog/admin-dialog.component';
-import { DropdownComponent } from '@shared/components/ui/dropdown/dropdown.component';
 import { PaginationComponent } from '@shared/components/ui/pagination/pagination.component';
-import { SharedModule } from '@shared/shared.module';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmTableImports } from '@spartan-ng/helm/table';
 import { of } from 'rxjs';
 import {
   INVOICE_BADGE,
@@ -27,7 +32,17 @@ const DEFAULT_LIMIT = 20;
 
 @Component({
   selector: 'app-admin-invoices',
-  imports: [SharedModule, DropdownComponent, PaginationComponent, AdminDialogComponent],
+  imports: [
+    PaginationComponent,
+    AdminDialogComponent,
+    HlmButtonImports,
+    HlmComboboxImports,
+    HlmInputImports,
+    HlmSelectImports,
+    HlmSkeletonImports,
+    HlmSpinnerImports,
+    HlmTableImports,
+  ],
   templateUrl: './admin-invoices.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -38,7 +53,9 @@ export class AdminInvoicesComponent {
   private readonly toastService = inject(ToastService);
   private readonly sanitizer = inject(DomSanitizer);
 
-  readonly statusItems = INVOICE_STATUS_ITEMS;
+  readonly statusOptions: ComboboxItems[] = [{ label: 'ყველა სტატუსი', value: 'all' }, ...INVOICE_STATUS_ITEMS];
+  readonly statusToString = (value: string) => this.statusOptions.find((i) => i.value === value)?.label ?? '';
+  readonly companyToString = (value: string) => this.companyItems().find((i) => i.value === value)?.label ?? '';
   readonly statusLabels = INVOICE_STATUS_LABELS;
   readonly statusBadge = INVOICE_BADGE;
   readonly wasteLabels = WASTE_TYPE_LABELS;
@@ -46,8 +63,6 @@ export class AdminInvoicesComponent {
   readonly formatDateTime = formatDateTime;
   readonly formatMoney = formatMoney;
   readonly formatKg = formatKg;
-  readonly dropdownClass =
-    '!h-11 sm:!h-9 !text-[15px] sm:!text-sm !rounded-lg !border-hairline-strong/70 !px-3 shadow-[0_1px_1px_rgba(33,33,33,0.04)]';
 
   readonly params = toSignal(this.route.queryParams, { initialValue: {} as Params });
   readonly limit = computed(() => Number(this.params()['limit']) || DEFAULT_LIMIT);

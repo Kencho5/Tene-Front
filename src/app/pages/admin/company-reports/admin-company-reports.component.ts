@@ -1,12 +1,19 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { ComboboxItems } from '@core/interfaces/combobox.interface';
 import { ExportDataset } from '@core/interfaces/admin/companies.interface';
 import { CompaniesService } from '@core/services/admin/companies.service';
 import { ToastService } from '@core/services/toast.service';
-import { DropdownComponent } from '@shared/components/ui/dropdown/dropdown.component';
-import { SharedModule } from '@shared/shared.module';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmCalendarImports } from '@spartan-ng/helm/calendar';
+import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
+import { HlmPopoverImports } from '@spartan-ng/helm/popover';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmTableImports } from '@spartan-ng/helm/table';
 import {
   CONTRACT_BADGE,
   CONTRACT_STATUS_LABELS,
@@ -17,6 +24,8 @@ import {
   formatMoney,
   toDateInput,
 } from '@utils/companies';
+import { formatShortGeorgianDate, provideGeorgianCalendar } from '@utils/georgian-calendar';
+import { map } from 'rxjs';
 
 const PERIOD_PRESETS: ComboboxItems[] = [
   { label: 'ამ თვის', value: 'this_month' },
@@ -40,8 +49,19 @@ const EXPORT_ITEMS: ComboboxItems[] = [
 
 @Component({
   selector: 'app-admin-company-reports',
-  imports: [SharedModule, DropdownComponent],
+  imports: [
+    RouterLink,
+    HlmButtonImports,
+    HlmCalendarImports,
+    HlmComboboxImports,
+    HlmPopoverImports,
+    HlmSelectImports,
+    HlmSkeletonImports,
+    HlmSpinnerImports,
+    HlmTableImports,
+  ],
   templateUrl: './admin-company-reports.component.html',
+  providers: [provideGeorgianCalendar()],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminCompanyReportsComponent {
@@ -58,8 +78,12 @@ export class AdminCompanyReportsComponent {
   readonly formatDate = formatDate;
   readonly formatKg = formatKg;
   readonly formatMoney = formatMoney;
-  readonly dropdownClass =
-    '!h-11 sm:!h-9 !text-[15px] sm:!text-sm !rounded-lg !border-hairline-strong/70 !px-3 shadow-[0_1px_1px_rgba(33,33,33,0.04)]';
+  readonly exportToString = (value: string) =>
+    EXPORT_ITEMS.find((i) => i.value === value)?.label ?? '';
+  readonly presetToString = (value: string) =>
+    PERIOD_PRESETS.find((i) => i.value === value)?.label ?? '';
+  readonly companyToString = (value: string) =>
+    this.companyItems().find((i) => i.value === value)?.label ?? '';
 
   readonly params = toSignal(this.route.queryParams, { initialValue: {} as Params });
   readonly companyFilter = computed(() => this.params()['company_id'] ?? '');
@@ -68,6 +92,30 @@ export class AdminCompanyReportsComponent {
   readonly selectedPreset = signal('');
   readonly exportDataset = signal('all');
   readonly isExporting = signal(false);
+
+  readonly today = new Date();
+  readonly rangeOpen = signal(false);
+  readonly rangeMonths = toSignal(
+    inject(BreakpointObserver)
+      .observe('(min-width: 768px)')
+      .pipe(map((state) => (state.matches ? 2 : 1))),
+    { initialValue: 1 },
+  );
+  private readonly draftRangeStart = signal<Date | undefined>(undefined);
+  readonly rangeStart = computed(() => this.draftRangeStart() ?? this.parseDateInput(this.fromFilter()));
+  readonly rangeEnd = computed(() => (this.draftRangeStart() ? undefined : this.parseDateInput(this.toFilter())));
+  readonly rangeLabel = computed(() => {
+    const from = this.parseDateInput(this.fromFilter());
+    const to = this.parseDateInput(this.toFilter());
+    if (from && to) {
+      return from.getTime() === to.getTime()
+        ? formatShortGeorgianDate(from)
+        : `${formatShortGeorgianDate(from)} – ${formatShortGeorgianDate(to)}`;
+    }
+    if (from) return `${formatShortGeorgianDate(from)}-დან`;
+    if (to) return `${formatShortGeorgianDate(to)}-მდე`;
+    return 'თარიღები';
+  });
 
   private readonly filterParams = computed(() => ({
     company_id: Number(this.companyFilter()) || undefined,
@@ -120,9 +168,26 @@ export class AdminCompanyReportsComponent {
     this.updateQueryParams({ company_id: value || undefined });
   }
 
-  onDateChange(key: 'from' | 'to', event: Event): void {
+  onRangeStartChange(date: Date | undefined): void {
+    this.draftRangeStart.set(date);
+  }
+
+  onRangeEndChange(date: Date | undefined): void {
+    const start = this.draftRangeStart();
+    if (!start || !date) return;
+    this.draftRangeStart.set(undefined);
+    this.rangeOpen.set(false);
     this.selectedPreset.set('');
-    this.updateQueryParams({ [key]: (event.target as HTMLInputElement).value || undefined });
+    this.updateQueryParams({ from: toDateInput(start), to: toDateInput(date) });
+  }
+
+  onRangeOpenChange(open: boolean): void {
+    this.rangeOpen.set(open);
+    if (!open) this.draftRangeStart.set(undefined);
+  }
+
+  private parseDateInput(value: string): Date | undefined {
+    return value ? new Date(`${value}T00:00:00`) : undefined;
   }
 
   selectPreset(value: string | undefined): void {

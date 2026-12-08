@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField, required } from '@angular/forms/signals';
-import { ActivatedRoute, Params, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import {
   CompanyAddress,
   CompanyContact,
@@ -12,9 +12,17 @@ import {
 import { CompaniesService } from '@core/services/admin/companies.service';
 import { ToastService } from '@core/services/toast.service';
 import { AdminDialogComponent } from '@shared/components/admin/admin-dialog/admin-dialog.component';
-import { DropdownComponent } from '@shared/components/ui/dropdown/dropdown.component';
-import { SharedModule } from '@shared/shared.module';
-import { Observable, of, switchMap } from 'rxjs';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmTableImports } from '@spartan-ng/helm/table';
+import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { finalize, Observable, of, switchMap } from 'rxjs';
 import {
   ACTIVITY_BADGE,
   ACTIVITY_LABELS,
@@ -61,7 +69,21 @@ const CONTRACT_FILE_TYPES = [
 
 @Component({
   selector: 'app-admin-company-detail',
-  imports: [SharedModule, FormField, AdminDialogComponent, DropdownComponent],
+  imports: [
+    RouterLink,
+    FormField,
+    AdminDialogComponent,
+    HlmButtonImports,
+    HlmCheckboxImports,
+    HlmInputImports,
+    HlmInputGroupImports,
+    HlmLabelImports,
+    HlmSelectImports,
+    HlmSkeletonImports,
+    HlmTableImports,
+    HlmTextareaImports,
+    HlmTooltipImports,
+  ],
   templateUrl: './admin-company-detail.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -93,6 +115,16 @@ export class AdminCompanyDetailComponent {
   readonly formatDateTime = formatDateTime;
   readonly formatMoney = formatMoney;
   readonly formatKg = formatKg;
+  readonly contractTypeToString = (value: string) =>
+    CONTRACT_TYPE_ITEMS.find((i) => i.value === value)?.label ?? '';
+  readonly wasteToString = (value: string) =>
+    WASTE_TYPE_ITEMS.find((i) => i.value === value)?.label ?? '';
+
+  private readonly togglingContacts = signal<ReadonlySet<number>>(new Set());
+
+  isTogglingContact(id: number): boolean {
+    return this.togglingContacts().has(id);
+  }
 
   readonly tabs: { id: Tab; label: string }[] = [
     { id: 'info', label: 'ინფორმაცია' },
@@ -276,9 +308,12 @@ export class AdminCompanyDetailComponent {
 
   toggleInvoiceRecipient(contact: CompanyContact): void {
     if (!contact.email) {
+      this.companyResource.reload();
       this.openContact(contact);
       return;
     }
+    if (this.isTogglingContact(contact.id)) return;
+    this.togglingContacts.update((set) => new Set(set).add(contact.id));
     this.companiesService
       .saveContact(
         this.companyId,
@@ -290,9 +325,21 @@ export class AdminCompanyDetailComponent {
         },
         contact.id,
       )
+      .pipe(
+        finalize(() =>
+          this.togglingContacts.update((set) => {
+            const next = new Set(set);
+            next.delete(contact.id);
+            return next;
+          }),
+        ),
+      )
       .subscribe({
         next: () => this.companyResource.reload(),
-        error: (e) => this.fail(e, 'ცვლილება ვერ შეინახა'),
+        error: (e) => {
+          this.companyResource.reload();
+          this.fail(e, 'ცვლილება ვერ შეინახა');
+        },
       });
   }
 

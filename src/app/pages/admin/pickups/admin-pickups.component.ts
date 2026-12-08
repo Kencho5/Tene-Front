@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField, required } from '@angular/forms/signals';
-import { ActivatedRoute, Params, Router } from '@angular/router';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { NgTemplateOutlet } from '@angular/common';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { ComboboxItems } from '@core/interfaces/combobox.interface';
 import {
   CompanyPickup,
@@ -14,9 +16,21 @@ import { CompaniesService } from '@core/services/admin/companies.service';
 import { AuthService } from '@core/services/auth/auth-service.service';
 import { ToastService } from '@core/services/toast.service';
 import { AdminDialogComponent } from '@shared/components/admin/admin-dialog/admin-dialog.component';
-import { DropdownComponent } from '@shared/components/ui/dropdown/dropdown.component';
 import { PaginationComponent } from '@shared/components/ui/pagination/pagination.component';
-import { SharedModule } from '@shared/shared.module';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmCalendarImports } from '@spartan-ng/helm/calendar';
+import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
+import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmPopoverImports } from '@spartan-ng/helm/popover';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmTableImports } from '@spartan-ng/helm/table';
+import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { catchError, map, of, switchMap } from 'rxjs';
 import {
   PICKUP_BADGE,
@@ -29,8 +43,10 @@ import {
   formatDate,
   formatKg,
   formatMoney,
+  toDateInput,
   todayInput,
 } from '@utils/companies';
+import { formatShortGeorgianDate, provideGeorgianCalendar } from '@utils/georgian-calendar';
 
 const DEFAULT_LIMIT = 20;
 const MAX_PHOTOS_PER_UPLOAD = 10;
@@ -53,8 +69,29 @@ interface PickupFormModel {
 
 @Component({
   selector: 'app-admin-pickups',
-  imports: [SharedModule, FormField, DropdownComponent, PaginationComponent, AdminDialogComponent],
+  imports: [
+    NgTemplateOutlet,
+    RouterLink,
+    FormField,
+    PaginationComponent,
+    AdminDialogComponent,
+    HlmButtonImports,
+    HlmCalendarImports,
+    HlmCheckboxImports,
+    HlmComboboxImports,
+    HlmInputImports,
+    HlmInputGroupImports,
+    HlmLabelImports,
+    HlmPopoverImports,
+    HlmSelectImports,
+    HlmSkeletonImports,
+    HlmSpinnerImports,
+    HlmTableImports,
+    HlmTextareaImports,
+    HlmTooltipImports,
+  ],
   templateUrl: './admin-pickups.component.html',
+  providers: [provideGeorgianCalendar()],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminPickupsComponent {
@@ -74,8 +111,15 @@ export class AdminPickupsComponent {
   readonly formatDate = formatDate;
   readonly formatKg = formatKg;
   readonly formatMoney = formatMoney;
-  readonly dropdownClass =
-    '!h-11 sm:!h-9 !text-[15px] sm:!text-sm !rounded-lg !border-hairline-strong/70 !px-3 shadow-[0_1px_1px_rgba(33,33,33,0.04)]';
+  readonly wasteFilterOptions: ComboboxItems[] = [{ label: 'ყველა ნარჩენი', value: 'all' }, ...WASTE_TYPE_ITEMS];
+  readonly statusFilterOptions: ComboboxItems[] = [{ label: 'ყველა სტატუსი', value: 'all' }, ...PICKUP_STATUS_ITEMS];
+  readonly wasteToString = (value: string) => WASTE_TYPE_ITEMS.find((i) => i.value === value)?.label ?? '';
+  readonly wasteFilterToString = (value: string) =>
+    this.wasteFilterOptions.find((i) => i.value === value)?.label ?? '';
+  readonly statusFilterToString = (value: string) =>
+    this.statusFilterOptions.find((i) => i.value === value)?.label ?? '';
+  readonly companyToString = (value: string) => this.companyItems().find((i) => i.value === value)?.label ?? '';
+  readonly addressToString = (value: string) => this.addressOptions().find((i) => i.value === value)?.label ?? '';
 
   readonly params = toSignal(this.route.queryParams, { initialValue: {} as Params });
   readonly limit = computed(() => Number(this.params()['limit']) || DEFAULT_LIMIT);
@@ -89,6 +133,30 @@ export class AdminPickupsComponent {
     () =>
       !!(this.companyFilter() || this.wasteFilter() || this.statusFilter() || this.fromFilter() || this.toFilter()),
   );
+
+  readonly today = new Date();
+  readonly rangeOpen = signal(false);
+  readonly rangeMonths = toSignal(
+    inject(BreakpointObserver)
+      .observe('(min-width: 768px)')
+      .pipe(map((state) => (state.matches ? 2 : 1))),
+    { initialValue: 1 },
+  );
+  private readonly draftRangeStart = signal<Date | undefined>(undefined);
+  readonly rangeStart = computed(() => this.draftRangeStart() ?? this.parseDateInput(this.fromFilter()));
+  readonly rangeEnd = computed(() => (this.draftRangeStart() ? undefined : this.parseDateInput(this.toFilter())));
+  readonly rangeLabel = computed(() => {
+    const from = this.parseDateInput(this.fromFilter());
+    const to = this.parseDateInput(this.toFilter());
+    if (from && to) {
+      return from.getTime() === to.getTime()
+        ? formatShortGeorgianDate(from)
+        : `${formatShortGeorgianDate(from)} – ${formatShortGeorgianDate(to)}`;
+    }
+    if (from) return `${formatShortGeorgianDate(from)}-დან`;
+    if (to) return `${formatShortGeorgianDate(to)}-მდე`;
+    return 'პერიოდი';
+  });
 
   readonly companiesResource = rxResource({
     stream: () => this.companiesService.listPickupCompanies(),
@@ -138,7 +206,10 @@ export class AdminPickupsComponent {
     required(path.quantity_kg, { message: 'რაოდენობა აუცილებელია' });
   });
 
-  private readonly selectedCompanyId = computed(() => Number(this.model().company_id) || null);
+  readonly pickupDateOpen = signal(false);
+  readonly pickupDate = computed(() => this.parseDateInput(this.model().pickup_date));
+
+  private readonly selectedCompanyId =computed(() => Number(this.model().company_id) || null);
   readonly selectedCompany = computed(
     () => this.companiesResource.value()?.find((c) => c.id === this.selectedCompanyId()) ?? null,
   );
@@ -204,8 +275,30 @@ export class AdminPickupsComponent {
     this.updateQueryParams({ [key]: value || undefined, offset: undefined });
   }
 
-  onDateFilter(key: 'from' | 'to', event: Event): void {
-    this.setFilter(key, (event.target as HTMLInputElement).value);
+  onRangeStartChange(date: Date | undefined): void {
+    this.draftRangeStart.set(date);
+  }
+
+  onRangeEndChange(date: Date | undefined): void {
+    const start = this.draftRangeStart();
+    if (!start || !date) return;
+    this.draftRangeStart.set(undefined);
+    this.rangeOpen.set(false);
+    this.updateQueryParams({ from: toDateInput(start), to: toDateInput(date), offset: undefined });
+  }
+
+  onRangeOpenChange(open: boolean): void {
+    this.rangeOpen.set(open);
+    if (!open) this.draftRangeStart.set(undefined);
+  }
+
+  onPickupDateChange(date: Date | undefined): void {
+    this.pickupDateOpen.set(false);
+    if (date) this.pickupForm.pickup_date().value.set(toDateInput(date));
+  }
+
+  private parseDateInput(value: string): Date | undefined {
+    return value ? new Date(`${value}T00:00:00`) : undefined;
   }
 
   clearFilters(): void {

@@ -1,16 +1,39 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { PaginationComponent } from '@shared/components/ui/pagination/pagination.component';
-import { SharedModule } from '@shared/shared.module';
-import { catchError, finalize, of, tap } from 'rxjs';
+import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmTableImports } from '@spartan-ng/helm/table';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { catchError, finalize, Observable, of, tap } from 'rxjs';
 import { AdminService } from '@core/services/admin/admin.service';
 import { ToastService } from '@core/services/toast.service';
 import { CableType, CableVariant } from '@core/interfaces/admin/cable-types.interface';
 
+interface DeleteTarget {
+  kind: 'type' | 'variant';
+  typeId: number;
+  variantId: number | null;
+  type: CableType | null;
+}
+
 @Component({
   selector: 'app-admin-cable-types',
-  imports: [SharedModule, PaginationComponent],
+  imports: [
+    RouterLink,
+    PaginationComponent,
+    HlmAlertDialogImports,
+    HlmButtonImports,
+    HlmInputImports,
+    HlmSkeletonImports,
+    HlmSpinnerImports,
+    HlmTableImports,
+    HlmTooltipImports,
+  ],
   templateUrl: './admin-cable-types.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -24,11 +47,9 @@ export class AdminCableTypesComponent {
   readonly searchQuery = signal<string>('');
   readonly expandedTypes = signal<Set<number>>(new Set());
 
-  readonly isVariantDeleteModalOpen = signal<boolean>(false);
-  readonly variantToDelete = signal<{ typeId: number; variantId: number } | null>(null);
-
-  readonly isTypeDeleteModalOpen = signal<boolean>(false);
-  readonly typeToDelete = signal<CableType | null>(null);
+  readonly isDeleteOpen = signal(false);
+  readonly isDeleting = signal(false);
+  readonly deleteTarget = signal<DeleteTarget | null>(null);
 
   readonly params = toSignal(this.route.queryParams, {
     initialValue: {} as Params,
@@ -142,34 +163,48 @@ export class AdminCableTypesComponent {
     });
   }
 
-  // Variant delete
   openVariantDeleteModal(typeId: number, variant: CableVariant): void {
-    this.variantToDelete.set({ typeId, variantId: variant.id });
-    this.isVariantDeleteModalOpen.set(true);
+    this.deleteTarget.set({ kind: 'variant', typeId, variantId: variant.id, type: null });
+    this.isDeleteOpen.set(true);
   }
 
-  closeVariantDeleteModal(): void {
-    this.isVariantDeleteModalOpen.set(false);
-    this.variantToDelete.set(null);
+  openTypeDeleteModal(type: CableType): void {
+    this.deleteTarget.set({ kind: 'type', typeId: type.id, variantId: null, type });
+    this.isDeleteOpen.set(true);
   }
 
-  confirmVariantDelete(): void {
-    const target = this.variantToDelete();
-    if (!target) return;
+  closeDeleteModal(): void {
+    if (this.isDeleting()) return;
+    this.isDeleteOpen.set(false);
+  }
+
+  confirmDelete(): void {
+    const target = this.deleteTarget();
+    if (!target || this.isDeleting()) return;
+
+    const isType = target.kind === 'type';
+    const request: Observable<unknown> = isType
+      ? this.adminService.deleteCableType(target.typeId)
+      : this.adminService.deleteCableVariant(target.typeId, target.variantId!);
 
     let toastParams: [string, string, number, 'success' | 'error'] | null = null;
+    this.isDeleting.set(true);
 
-    this.adminService
-      .deleteCableVariant(target.typeId, target.variantId)
+    request
       .pipe(
         tap(() => {
-          toastParams = ['წარმატება', 'ვარიანტი წარმატებით წაიშალა', 3000, 'success'];
+          toastParams = [
+            'წარმატება',
+            isType ? 'კაბელის ტიპი წაიშალა' : 'ვარიანტი წარმატებით წაიშალა',
+            3000,
+            'success',
+          ];
           this.cableTypesResource.reload();
         }),
         catchError((error) => {
           toastParams = [
             'შეცდომა',
-            error.error?.message || 'ვარიანტის წაშლა ვერ მოხერხდა',
+            error.error?.message || (isType ? 'ტიპის წაშლა ვერ მოხერხდა' : 'ვარიანტის წაშლა ვერ მოხერხდა'),
             3000,
             'error',
           ];
@@ -177,49 +212,8 @@ export class AdminCableTypesComponent {
         }),
         finalize(() => {
           if (toastParams) this.toastService.add(...toastParams);
-          this.closeVariantDeleteModal();
-        }),
-      )
-      .subscribe();
-  }
-
-  // Type delete
-  openTypeDeleteModal(type: CableType, event: Event): void {
-    event.stopPropagation();
-    this.typeToDelete.set(type);
-    this.isTypeDeleteModalOpen.set(true);
-  }
-
-  closeTypeDeleteModal(): void {
-    this.isTypeDeleteModalOpen.set(false);
-    this.typeToDelete.set(null);
-  }
-
-  confirmTypeDelete(): void {
-    const type = this.typeToDelete();
-    if (!type) return;
-
-    let toastParams: [string, string, number, 'success' | 'error'] | null = null;
-
-    this.adminService
-      .deleteCableType(type.id)
-      .pipe(
-        tap(() => {
-          toastParams = ['წარმატება', 'კაბელის ტიპი წაიშალა', 3000, 'success'];
-          this.cableTypesResource.reload();
-        }),
-        catchError((error) => {
-          toastParams = [
-            'შეცდომა',
-            error.error?.message || 'ტიპის წაშლა ვერ მოხერხდა',
-            3000,
-            'error',
-          ];
-          return of(null);
-        }),
-        finalize(() => {
-          if (toastParams) this.toastService.add(...toastParams);
-          this.closeTypeDeleteModal();
+          this.isDeleting.set(false);
+          this.closeDeleteModal();
         }),
       )
       .subscribe();

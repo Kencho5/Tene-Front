@@ -1,8 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { PaginationComponent } from '@shared/components/ui/pagination/pagination.component';
-import { SharedModule } from '@shared/shared.module';
+import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmTableImports } from '@spartan-ng/helm/table';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { catchError, finalize, of, tap } from 'rxjs';
 import { AdminService } from '@core/services/admin/admin.service';
 import { ToastService } from '@core/services/toast.service';
@@ -10,7 +16,17 @@ import { Brand } from '@core/interfaces/admin/brands.interface';
 
 @Component({
   selector: 'app-admin-brands',
-  imports: [SharedModule, PaginationComponent],
+  imports: [
+    RouterLink,
+    PaginationComponent,
+    HlmAlertDialogImports,
+    HlmButtonImports,
+    HlmInputImports,
+    HlmSkeletonImports,
+    HlmSpinnerImports,
+    HlmTableImports,
+    HlmTooltipImports,
+  ],
   templateUrl: './admin-brands.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -24,6 +40,7 @@ export class AdminBrandsComponent {
   readonly searchQuery = signal<string>('');
   readonly isDeleteModalOpen = signal<boolean>(false);
   readonly brandToDelete = signal<number | null>(null);
+  readonly isDeleting = signal(false);
 
   readonly params = toSignal(this.route.queryParams, {
     initialValue: {} as Params,
@@ -117,14 +134,16 @@ export class AdminBrandsComponent {
   }
 
   closeDeleteModal(): void {
+    if (this.isDeleting()) return;
     this.isDeleteModalOpen.set(false);
     this.brandToDelete.set(null);
   }
 
   confirmDelete(): void {
     const brandId = this.brandToDelete();
-    if (brandId === null) return;
+    if (brandId === null || this.isDeleting()) return;
 
+    this.isDeleting.set(true);
     let toastParams: [string, string, number, 'success' | 'error'] | null = null;
 
     this.adminService
@@ -147,6 +166,7 @@ export class AdminBrandsComponent {
           if (toastParams) {
             this.toastService.add(...toastParams);
           }
+          this.isDeleting.set(false);
           this.closeDeleteModal();
         }),
       )

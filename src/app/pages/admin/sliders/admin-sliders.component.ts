@@ -1,7 +1,16 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable, switchMap, tap } from 'rxjs';
-import { SharedModule } from '@shared/shared.module';
+import { NgTemplateOutlet } from '@angular/common';
+import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { buttonVariants, HlmButtonImports } from '@spartan-ng/helm/button';
+import { hlm } from '@spartan-ng/helm/utils';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { AdminService } from '@core/services/admin/admin.service';
 import { ToastService } from '@core/services/toast.service';
 import { CompressImageService } from '@core/services/compress-image.service';
@@ -22,7 +31,17 @@ interface ImageSlot {
 
 @Component({
   selector: 'app-admin-sliders',
-  imports: [SharedModule],
+  imports: [
+    NgTemplateOutlet,
+    HlmAlertDialogImports,
+    HlmButtonImports,
+    HlmInputImports,
+    HlmLabelImports,
+    HlmSkeletonImports,
+    HlmSpinnerImports,
+    HlmSwitchImports,
+    HlmTooltipImports,
+  ],
   templateUrl: './admin-sliders.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -49,6 +68,11 @@ export class AdminSlidersComponent {
       maxHeight: 1600,
     },
   ];
+
+  readonly changeImageClass = hlm(
+    buttonVariants({ variant: 'outline', size: 'sm' }),
+    'bg-card/95 hover:bg-card focus-within:ring-ring/50 cursor-pointer focus-within:ring-3',
+  );
 
   readonly sliders = rxResource({
     defaultValue: [] as Slider[],

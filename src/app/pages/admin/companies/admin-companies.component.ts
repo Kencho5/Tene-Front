@@ -1,12 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { ActivityStatus, CompanySummary } from '@core/interfaces/admin/companies.interface';
+import { ComboboxItems } from '@core/interfaces/combobox.interface';
 import { CompaniesService } from '@core/services/admin/companies.service';
 import { ToastService } from '@core/services/toast.service';
-import { DropdownComponent } from '@shared/components/ui/dropdown/dropdown.component';
 import { PaginationComponent } from '@shared/components/ui/pagination/pagination.component';
-import { SharedModule } from '@shared/shared.module';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmTableImports } from '@spartan-ng/helm/table';
 import {
   ACTIVITY_BADGE,
   ACTIVITY_ITEMS,
@@ -22,7 +27,16 @@ const DEFAULT_LIMIT = 20;
 
 @Component({
   selector: 'app-admin-companies',
-  imports: [SharedModule, PaginationComponent, DropdownComponent],
+  imports: [
+    RouterLink,
+    PaginationComponent,
+    HlmButtonImports,
+    HlmInputImports,
+    HlmSelectImports,
+    HlmSkeletonImports,
+    HlmSpinnerImports,
+    HlmTableImports,
+  ],
   templateUrl: './admin-companies.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -33,7 +47,9 @@ export class AdminCompaniesComponent {
   private readonly toastService = inject(ToastService);
   private debounceTimer?: number;
 
-  readonly activityItems = ACTIVITY_ITEMS;
+  readonly activityOptions: ComboboxItems[] = [{ label: 'ყველა', value: 'all' }, ...ACTIVITY_ITEMS];
+  readonly activityToString = (value: string) =>
+    this.activityOptions.find((o) => o.value === value)?.label ?? '';
   readonly activityLabels = ACTIVITY_LABELS;
   readonly activityBadge = ACTIVITY_BADGE;
   readonly typeLabels = COMPANY_TYPE_LABELS;
@@ -79,10 +95,17 @@ export class AdminCompaniesComponent {
   }
 
   onActivityChange(value: string | undefined): void {
-    this.updateQueryParams({ activity: value || undefined, offset: undefined });
+    this.updateQueryParams({ activity: value && value !== 'all' ? value : undefined, offset: undefined });
+  }
+
+  clearSearch(): void {
+    clearTimeout(this.debounceTimer);
+    this.searchQuery.set('');
+    this.updateQueryParams({ query: undefined, offset: undefined });
   }
 
   clearFilters(): void {
+    clearTimeout(this.debounceTimer);
     this.searchQuery.set('');
     this.updateQueryParams({ query: undefined, activity: undefined, offset: undefined });
   }
@@ -96,6 +119,7 @@ export class AdminCompaniesComponent {
   }
 
   exportExcel(): void {
+    if (this.isExporting()) return;
     this.isExporting.set(true);
     this.companiesService.exportExcel().subscribe({
       next: (blob) => {

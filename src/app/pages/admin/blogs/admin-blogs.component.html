@@ -4,10 +4,7 @@
       ბლოგები
       <span class="text-platinum-50 ml-1 text-base font-normal tabular-nums">{{ totalBlogs() }}</span>
     </h1>
-    <a
-      [routerLink]="['/admin/blogs/new']"
-      class="bg-green-60 hover:bg-green-70 focus-visible:outline-green-60 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-lg px-4 text-[15px] font-medium text-white shadow-[0_1px_1px_rgba(33,33,33,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 sm:h-9 sm:w-auto sm:px-3.5 sm:text-sm"
-    >
+    <a hlmBtn [routerLink]="['/admin/blogs/new']" class="w-full sm:w-auto">
       <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <path d="M8 3.33v9.34M3.33 8h9.34" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
       </svg>
@@ -16,24 +13,32 @@
   </div>
 
   <div class="sm:w-[200px]">
-    <app-dropdown
-      [selectedValue]="statusFilter() ?? 'all'"
-      (selectedValueChange)="setStatusFilter($event)"
-      placeholder="სტატუსი"
-      [items]="statusOptions"
-      customClass="!h-11 sm:!h-9 !text-[15px] sm:!text-sm !rounded-lg !border-hairline-strong/70 !px-3 !shadow-[0_1px_1px_rgba(33,33,33,0.04)]"
-    />
+    <label for="blog-status-filter" class="sr-only">სტატუსი</label>
+    <hlm-select
+      [value]="statusFilter() ?? 'all'"
+      (valueChange)="setStatusFilter($event ?? undefined)"
+      [itemToString]="statusToString"
+    >
+      <hlm-select-trigger buttonId="blog-status-filter" class="w-full">
+        <hlm-select-value placeholder="სტატუსი" />
+      </hlm-select-trigger>
+      <hlm-select-content *hlmSelectPortal>
+        @for (option of statusOptions; track option.value) {
+          <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
+        }
+      </hlm-select-content>
+    </hlm-select>
   </div>
 
   <div>
     <ul role="list" class="space-y-3 sm:hidden">
       @if (blogsResource.isLoading()) {
         @for (skeleton of [1, 2, 3, 4]; track skeleton) {
-          <li class="border-hairline-strong/70 flex gap-4 rounded-xl border bg-white p-4">
-            <div class="h-16 w-20 shrink-0 animate-pulse rounded-md bg-neutral-100"></div>
+          <li class="bg-card flex gap-4 rounded-xl p-4 shadow-[0_0_0_1px_var(--color-border)]">
+            <hlm-skeleton class="h-16 w-20 shrink-0 rounded-md" />
             <div class="min-w-0 flex-1 space-y-2">
-              <div class="h-4 w-3/4 animate-pulse rounded-sm bg-neutral-100"></div>
-              <div class="h-3 w-1/3 animate-pulse rounded-sm bg-neutral-100"></div>
+              <hlm-skeleton class="h-4 w-3/4" />
+              <hlm-skeleton class="h-3 w-1/3" />
             </div>
           </li>
         }
@@ -41,7 +46,7 @@
         <li><ng-container *ngTemplateOutlet="emptyState" /></li>
       } @else {
         @for (blog of blogs(); track blog.id) {
-          <li class="border-hairline-strong/70 rounded-xl border bg-white">
+          <li class="bg-card rounded-xl shadow-[0_0_0_1px_var(--color-border)]">
             <a [routerLink]="['/admin/blogs', blog.id, 'edit']" class="flex items-start gap-4 p-4">
               <ng-container *ngTemplateOutlet="thumb; context: { $implicit: blog, size: 'h-16 w-20' }" />
               <div class="min-w-0 flex-1">
@@ -52,7 +57,7 @@
                 </div>
               </div>
             </a>
-            <div class="border-hairline-strong/70 flex items-center justify-end gap-1 border-t py-1.5 pr-2 pl-4">
+            <div class="border-border flex items-center justify-end gap-1 border-t py-1.5 pr-2 pl-4">
               <ng-container *ngTemplateOutlet="actions; context: { $implicit: blog }" />
             </div>
           </li>
@@ -60,42 +65,42 @@
       }
     </ul>
 
-    <div class="hidden sm:block">
-      <table class="w-full">
-        <thead>
-          <tr class="border-hairline-strong/70 border-b">
-            <th scope="col" class="text-platinum-50 w-full py-2 pr-3 pl-2 text-left text-[13px] font-medium whitespace-nowrap">ბლოგი</th>
-            <th scope="col" class="text-platinum-50 px-3 py-2 text-left text-[13px] font-medium whitespace-nowrap">სტატუსი</th>
-            <th scope="col" class="text-platinum-50 hidden px-3 py-2 text-left text-[13px] font-medium whitespace-nowrap md:table-cell">შექმნის თარიღი</th>
-            <th scope="col" class="py-2 pr-2 pl-3"><span class="sr-only">მოქმედებები</span></th>
+    <div hlmTableContainer class="hidden sm:block">
+      <table hlmTable>
+        <thead hlmTableHeader>
+          <tr hlmTableRow class="border-border hover:bg-transparent">
+            <th hlmTableHead scope="col" class="text-platinum-50 w-full text-[13px]">ბლოგი</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 text-[13px]">სტატუსი</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 hidden text-[13px] md:table-cell">შექმნის თარიღი</th>
+            <th hlmTableHead scope="col"><span class="sr-only">მოქმედებები</span></th>
           </tr>
         </thead>
-        <tbody>
+        <tbody hlmTableBody>
           @if (blogsResource.isLoading()) {
             @for (skeleton of [1, 2, 3, 4, 5]; track skeleton) {
-              <tr class="border-hairline-strong/50 border-b">
-                <td class="py-4 pr-3 pl-2">
+              <tr hlmTableRow class="border-hairline-strong/50 hover:bg-transparent">
+                <td hlmTableCell class="py-4">
                   <div class="flex items-center gap-3.5">
-                    <div class="h-11 w-14 animate-pulse rounded-md bg-neutral-100"></div>
+                    <hlm-skeleton class="h-11 w-14 rounded-md" />
                     <div class="space-y-1.5">
-                      <div class="h-3.5 w-48 animate-pulse rounded-sm bg-neutral-100"></div>
-                      <div class="h-3 w-24 animate-pulse rounded-sm bg-neutral-100"></div>
+                      <hlm-skeleton class="h-3.5 w-48" />
+                      <hlm-skeleton class="h-3 w-24" />
                     </div>
                   </div>
                 </td>
-                <td class="px-3 py-4"><div class="h-6 w-24 animate-pulse rounded-md bg-neutral-100"></div></td>
-                <td class="hidden px-3 py-4 md:table-cell"><div class="h-3.5 w-20 animate-pulse rounded-sm bg-neutral-100"></div></td>
-                <td class="py-4 pr-2 pl-3"></td>
+                <td hlmTableCell class="py-4"><hlm-skeleton class="h-6 w-24" /></td>
+                <td hlmTableCell class="hidden py-4 md:table-cell"><hlm-skeleton class="h-3.5 w-20" /></td>
+                <td hlmTableCell class="py-4"></td>
               </tr>
             }
           } @else if (blogs().length === 0) {
-            <tr>
-              <td colspan="4"><ng-container *ngTemplateOutlet="emptyState" /></td>
+            <tr hlmTableRow class="hover:bg-transparent">
+              <td hlmTableCell colspan="4"><ng-container *ngTemplateOutlet="emptyState" /></td>
             </tr>
           } @else {
             @for (blog of blogs(); track blog.id) {
-              <tr class="border-hairline-strong/50 border-b hover:bg-neutral-50">
-                <td class="w-full max-w-0 py-4 pr-3 pl-2">
+              <tr hlmTableRow class="border-hairline-strong/50">
+                <td hlmTableCell class="w-full max-w-0 py-3">
                   <div class="flex min-w-[220px] items-center gap-3.5">
                     <ng-container *ngTemplateOutlet="thumb; context: { $implicit: blog, size: 'h-11 w-14' }" />
                     <div class="min-w-0">
@@ -106,13 +111,13 @@
                     </div>
                   </div>
                 </td>
-                <td class="px-3 py-4 whitespace-nowrap">
+                <td hlmTableCell>
                   <ng-container *ngTemplateOutlet="status; context: { $implicit: blog }" />
                 </td>
-                <td class="text-platinum-60 hidden px-3 py-4 text-[15px] whitespace-nowrap tabular-nums md:table-cell">
+                <td hlmTableCell class="text-platinum-60 hidden tabular-nums md:table-cell">
                   {{ formatDate(blog.created_at) }}
                 </td>
-                <td class="py-4 pr-2 pl-3">
+                <td hlmTableCell>
                   <ng-container *ngTemplateOutlet="actions; context: { $implicit: blog }" />
                 </td>
               </tr>
@@ -122,21 +127,23 @@
       </table>
     </div>
 
-    <app-pagination
-      [currentPage]="currentPage()"
-      [totalPages]="totalPages()"
-      [totalItems]="totalBlogs()"
-      [showingFrom]="showingFrom()"
-      [showingTo]="showingTo()"
-      [limit]="limit()"
-      (pageChange)="onPageChange($event)"
-      (limitChange)="onLimitChangeValue($event)"
-    />
+    @if (totalBlogs() > 0) {
+      <app-pagination
+        [currentPage]="currentPage()"
+        [totalPages]="totalPages()"
+        [totalItems]="totalBlogs()"
+        [showingFrom]="showingFrom()"
+        [showingTo]="showingTo()"
+        [limit]="limit()"
+        (pageChange)="onPageChange($event)"
+        (limitChange)="onLimitChangeValue($event)"
+      />
+    }
   </div>
 </div>
 
 <ng-template #thumb let-blog let-size="size">
-  <span class="border-hairline-strong/70 flex shrink-0 items-center justify-center overflow-hidden rounded-md border bg-neutral-50" [class]="size">
+  <span class="bg-muted flex shrink-0 items-center justify-center overflow-hidden rounded-md shadow-[0_0_0_1px_var(--color-border)]" [class]="size">
     @if (blog.thumbnail) {
       <img [src]="blog.thumbnail.url" [alt]="blog.title" loading="lazy" class="size-full object-cover" />
     } @else {
@@ -150,8 +157,8 @@
 </ng-template>
 
 <ng-template #status let-blog>
-  <span class="text-platinum-70 inline-flex items-center gap-1.5 rounded-md bg-neutral-100 px-2 py-1 text-[13px]">
-    <span class="size-2 rounded-full" [class]="blog.status === 'published' ? 'bg-green-60' : 'bg-platinum-40'"></span>
+  <span class="bg-muted text-platinum-70 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[13px] whitespace-nowrap">
+    <span [attr.data-published]="blog.status === 'published'" class="bg-platinum-40 data-[published=true]:bg-primary size-2 rounded-full"></span>
     {{ blog.status === 'published' ? 'გამოქვეყნებული' : 'დრაფტი' }}
   </span>
 </ng-template>
@@ -159,19 +166,27 @@
 <ng-template #actions let-blog>
   <div class="flex shrink-0 items-center justify-end gap-0.5">
     <a
+      hlmBtn
+      variant="ghost"
+      size="icon-sm"
       [routerLink]="['/admin/blogs', blog.id, 'edit']"
+      hlmTooltip="რედაქტირება"
       [attr.aria-label]="blog.title + ': რედაქტირება'"
-      class="text-platinum-50 hover:text-platinum-90 inline-flex size-11 items-center justify-center rounded-md hover:bg-neutral-100 sm:size-8"
+      class="text-platinum-40 hover:text-platinum-80"
     >
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <path d="M11.33 2A1.88 1.88 0 0 1 14 4.67l-9 9-3.67 1 1-3.67 9-9Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
     </a>
     <button
+      hlmBtn
+      variant="ghost"
+      size="icon-sm"
       type="button"
       (click)="openDeleteModal(blog.id)"
+      hlmTooltip="წაშლა"
       [attr.aria-label]="blog.title + ': წაშლა'"
-      class="text-platinum-50 hover:text-valencia-70 hover:bg-valencia-10 inline-flex size-11 items-center justify-center rounded-md sm:size-8"
+      class="text-platinum-40 hover:bg-destructive/10 hover:text-destructive"
     >
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <path d="M2.67 4h10.66M6.33 4V2.67h3.34V4M4 4l.67 9.33h6.66L12 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
@@ -181,8 +196,8 @@
 </ng-template>
 
 <ng-template #emptyState>
-  <div class="flex flex-col items-center px-4 py-16 text-center">
-    <span class="flex size-10 items-center justify-center rounded-lg bg-neutral-100">
+  <div class="border-border text-muted-foreground flex flex-col items-center rounded-xl border border-dashed px-4 py-16 text-center sm:my-4">
+    <span class="bg-muted flex size-10 items-center justify-center rounded-lg">
       <svg width="18" height="18" viewBox="0 0 16 16" fill="none" class="text-platinum-50" aria-hidden="true">
         <path d="M3.25 1.75h7l2.5 2.5v10h-9.5V1.75ZM5.75 7.25h4.5M5.75 10.25h4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
@@ -191,38 +206,26 @@
   </div>
 </ng-template>
 
-@if (isDeleteModalOpen()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
-    <div class="bg-platinum-100/30 absolute inset-0" (click)="closeDeleteModal()" aria-hidden="true"></div>
-    <div
-      role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="delete-blog-title"
-      aria-describedby="delete-blog-desc"
-      class="relative w-full max-w-[420px] rounded-xl bg-white shadow-[0_0_0_1px_rgba(33,33,33,0.06),0_16px_48px_rgba(33,33,33,0.16)]"
-    >
-      <div class="px-5 pt-5">
-        <h2 id="delete-blog-title" class="text-platinum-100 text-base font-semibold">ბლოგის წაშლა</h2>
-        <p id="delete-blog-desc" class="text-platinum-60 mt-1.5 text-sm">
-          დარწმუნებული ხართ, რომ გსურთ ამ ბლოგის წაშლა? წაიშლება ყველა მედიაც.
-        </p>
-      </div>
-      <div class="border-hairline-strong/70 mt-5 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-neutral-50 px-5 py-3 sm:flex-row sm:justify-end">
-        <button
-          type="button"
-          (click)="closeDeleteModal()"
-          class="text-platinum-80 border-hairline-strong/70 inline-flex h-11 items-center justify-center rounded-lg border bg-white px-3.5 text-[15px] font-medium shadow-[0_1px_1px_rgba(33,33,33,0.04)] hover:bg-neutral-50 sm:h-9 sm:text-sm"
-        >
-          გაუქმება
-        </button>
-        <button
-          type="button"
-          (click)="confirmDelete()"
-          class="bg-valencia-60 hover:bg-valencia-70 inline-flex h-11 items-center justify-center rounded-lg px-3.5 text-[15px] font-medium text-white sm:h-9 sm:text-sm"
-        >
-          წაშლა
-        </button>
-      </div>
-    </div>
-  </div>
-}
+<hlm-alert-dialog [state]="isDeleteModalOpen() ? 'open' : 'closed'" (closed)="closeDeleteModal()">
+  <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx" class="sm:max-w-[420px]">
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle class="font-body text-base font-semibold">ბლოგის წაშლა</h2>
+      <p hlmAlertDialogDescription>დარწმუნებული ხართ, რომ გსურთ ამ ბლოგის წაშლა? წაიშლება ყველა მედიაც.</p>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button hlmAlertDialogCancel [disabled]="isDeleting()">გაუქმება</button>
+      <button
+        hlmBtn
+        type="button"
+        (click)="confirmDelete()"
+        [disabled]="isDeleting()"
+        class="bg-destructive hover:bg-valencia-70 text-white"
+      >
+        @if (isDeleting()) {
+          <hlm-spinner />
+        }
+        წაშლა
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

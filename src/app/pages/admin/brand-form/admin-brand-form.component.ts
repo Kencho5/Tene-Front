@@ -9,8 +9,10 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { form, FormField, required } from '@angular/forms/signals';
 import { ToastService } from '@core/services/toast.service';
-import { SharedModule } from '@shared/shared.module';
-import { InputComponent } from '@shared/components/ui/input/input.component';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { catchError, of } from 'rxjs';
 import { AdminService } from '@core/services/admin/admin.service';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -21,7 +23,7 @@ interface BrandFormData {
 
 @Component({
   selector: 'app-admin-brand-form',
-  imports: [SharedModule, InputComponent, FormField],
+  imports: [FormField, HlmButtonImports, HlmInputImports, HlmLabelImports, HlmSpinnerImports],
   templateUrl: './admin-brand-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

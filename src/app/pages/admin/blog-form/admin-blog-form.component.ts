@@ -9,8 +9,13 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { form, FormField, required } from '@angular/forms/signals';
 import { ToastService } from '@core/services/toast.service';
-import { SharedModule } from '@shared/shared.module';
-import { DropdownComponent } from '@shared/components/ui/dropdown/dropdown.component';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
+import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { RichTextEditorComponent } from '@shared/components/ui/rich-text-editor/rich-text-editor.component';
 import {
   catchError,
@@ -55,7 +60,17 @@ const IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'imag
 
 @Component({
   selector: 'app-admin-blog-form',
-  imports: [SharedModule, DropdownComponent, FormField, RichTextEditorComponent],
+  imports: [
+    FormField,
+    RichTextEditorComponent,
+    HlmButtonImports,
+    HlmInputImports,
+    HlmLabelImports,
+    HlmSpinnerImports,
+    HlmTextareaImports,
+    HlmToggleGroupImports,
+    HlmTooltipImports,
+  ],
   templateUrl: './admin-blog-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -154,7 +169,7 @@ export class AdminBlogFormComponent {
     this.slugTouched.set(true);
   }
 
-  onStatusChange(value: string | undefined): void {
+  onStatusChange(value: unknown): void {
     if (value === 'draft' || value === 'published') this.status.set(value);
   }
 

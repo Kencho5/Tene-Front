@@ -4,9 +4,15 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CompanyRequest, CompanyType } from '@core/interfaces/admin/companies.interface';
 import { CompaniesService } from '@core/services/admin/companies.service';
 import { ToastService } from '@core/services/toast.service';
-import { DropdownComponent } from '@shared/components/ui/dropdown/dropdown.component';
-import { InputComponent } from '@shared/components/ui/input/input.component';
-import { SharedModule } from '@shared/shared.module';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch';
+import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
+import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import { COMPANY_TYPE_ITEMS, blankToNull, errorMessage } from '@utils/companies';
 
 interface CompanyFormModel {
@@ -22,7 +28,18 @@ interface CompanyFormModel {
 
 @Component({
   selector: 'app-admin-company-form',
-  imports: [SharedModule, FormField, InputComponent, DropdownComponent],
+  imports: [
+    FormField,
+    HlmButtonImports,
+    HlmInputImports,
+    HlmInputGroupImports,
+    HlmLabelImports,
+    HlmSkeletonImports,
+    HlmSpinnerImports,
+    HlmSwitchImports,
+    HlmTextareaImports,
+    HlmToggleGroupImports,
+  ],
   templateUrl: './admin-company-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -130,6 +147,10 @@ export class AdminCompanyFormComponent {
         this.toastService.add('შეცდომა', errorMessage(error, 'შენახვა ვერ მოხერხდა'), 5000, 'error');
       },
     });
+  }
+
+  onTypeChange(value: unknown): void {
+    if (typeof value === 'string' && value) this.companyForm.company_type().value.set(value);
   }
 
   cancel(): void {

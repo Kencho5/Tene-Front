@@ -4,9 +4,12 @@
   </h1>
 
   @if (isLoading()) {
-    <div class="space-y-4">
+    <div class="space-y-6">
       @for (row of [1, 2, 3, 4]; track row) {
-        <div class="h-10 animate-pulse rounded-lg bg-neutral-100"></div>
+        <div class="space-y-2.5">
+          <hlm-skeleton class="block h-3.5 w-28 rounded-sm" />
+          <hlm-skeleton class="block h-10 w-full rounded-lg" />
+        </div>
       }
     </div>
   } @else {
@@ -14,45 +17,62 @@
       <section class="border-hairline-strong/50 border-b pb-8">
         <h2 class="text-platinum-100 text-base font-semibold">ძირითადი</h2>
 
-        <div class="mt-4 grid gap-4 *:min-w-0 sm:grid-cols-2">
-          <label class="block sm:col-span-2">
-            <span class="text-platinum-70 mb-1.5 block text-sm font-medium">დასახელება <span class="text-valencia-60">*</span></span>
-            <app-input
+        <div class="mt-5 grid gap-x-4 gap-y-6 *:min-w-0 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label hlmLabel for="company-name" class="text-platinum-80 mb-2.5">
+              დასახელება <span class="text-destructive">*</span>
+            </label>
+            <input
+              hlmInput
+              id="company-name"
               [formField]="companyForm.name"
-              [error]="submitted() && companyForm.name().invalid()"
-              customClass="!h-11 sm:!h-10 !text-[15px] sm:!text-sm !rounded-lg !px-3 shadow-[0_1px_1px_rgba(33,33,33,0.04)]"
+              [forceInvalid]="submitted() && companyForm.name().invalid()"
               type="text"
               placeholder="მაგ. შპს ალფა"
             />
             @if (submitted() && companyForm.name().invalid()) {
-              <span class="text-valencia-60 mt-1.5 block text-[13px] sm:text-xs">დასახელება აუცილებელია</span>
+              <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">დასახელება აუცილებელია</p>
             }
-          </label>
-
-          <label class="block">
-            <span class="text-platinum-70 mb-1.5 block text-sm font-medium">საიდენტიფიკაციო კოდი <span class="text-valencia-60">*</span></span>
-            <app-input
-              [formField]="companyForm.identification_code"
-              [error]="submitted() && companyForm.identification_code().invalid()"
-              customClass="!h-11 sm:!h-10 !text-[15px] sm:!text-sm !rounded-lg !px-3 tabular-nums shadow-[0_1px_1px_rgba(33,33,33,0.04)]"
-              type="text"
-              placeholder="9 ან 11 ციფრი"
-            />
-            @if (submitted() && companyForm.identification_code().invalid()) {
-              <span class="text-valencia-60 mt-1.5 block text-[13px] sm:text-xs">საიდენტიფიკაციო კოდი აუცილებელია</span>
-            }
-          </label>
+          </div>
 
           <div>
-            <span class="text-platinum-70 mb-1.5 block text-sm font-medium">ტიპი <span class="text-valencia-60">*</span></span>
-            <app-dropdown
-              [selectedValue]="model().company_type"
-              (selectedValueChange)="companyForm.company_type().value.set($event ?? '')"
-              [items]="typeItems"
-              [clearable]="false"
-              placeholder="აირჩიეთ ტიპი"
-              customClass="!h-11 sm:!h-10 !text-[15px] sm:!text-sm !rounded-lg !border-hairline-strong/70 !px-3 !shadow-[0_1px_1px_rgba(33,33,33,0.04)]"
+            <label hlmLabel for="company-code" class="text-platinum-80 mb-2.5">
+              საიდენტიფიკაციო კოდი <span class="text-destructive">*</span>
+            </label>
+            <input
+              hlmInput
+              id="company-code"
+              [formField]="companyForm.identification_code"
+              [forceInvalid]="submitted() && companyForm.identification_code().invalid()"
+              type="text"
+              inputmode="numeric"
+              placeholder="9 ან 11 ციფრი"
+              class="tabular-nums"
             />
+            @if (submitted() && companyForm.identification_code().invalid()) {
+              <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">საიდენტიფიკაციო კოდი აუცილებელია</p>
+            }
+          </div>
+
+          <div>
+            <span hlmLabel id="company-type-label" class="text-platinum-80 mb-2.5">
+              ტიპი <span class="text-destructive">*</span>
+            </span>
+            <hlm-toggle-group
+              type="single"
+              spacing="1"
+              [nullable]="false"
+              [value]="model().company_type"
+              (valueChange)="onTypeChange($event)"
+              aria-labelledby="company-type-label"
+              class="bg-muted grid w-full auto-cols-fr grid-flow-col rounded-xl p-1"
+            >
+              @for (item of typeItems; track item.value) {
+                <button hlmToggleGroupItem [value]="item.value" class="text-muted-foreground w-full min-w-0 rounded-lg px-2 hover:bg-transparent">
+                  <span class="truncate">{{ item.label }}</span>
+                </button>
+              }
+            </hlm-toggle-group>
           </div>
         </div>
       </section>
@@ -60,79 +80,86 @@
       <section class="border-hairline-strong/50 border-b py-8">
         <h2 class="text-platinum-100 text-base font-semibold">გადახდა</h2>
 
-        <div class="mt-4 grid gap-4 *:min-w-0 sm:grid-cols-2">
-          <label class="block">
-            <span class="text-platinum-70 mb-1.5 block text-sm font-medium">გადახდის ვადა (დღე)</span>
-            <app-input
-              [formField]="companyForm.payment_terms_days"
-              customClass="!h-11 sm:!h-10 !text-[15px] sm:!text-sm !rounded-lg !px-3 tabular-nums shadow-[0_1px_1px_rgba(33,33,33,0.04)]"
-              type="number"
-              placeholder="15"
-            />
-            <span class="text-platinum-50 mt-1.5 block text-[13px] sm:text-xs">ინვოისის გამოწერიდან დღეების რაოდენობა</span>
-          </label>
+        <div class="mt-5 grid gap-x-4 gap-y-6 *:min-w-0 sm:grid-cols-2">
+          <div>
+            <label hlmLabel for="company-terms-days" class="text-platinum-80 mb-2.5">გადახდის ვადა</label>
+            <hlm-input-group>
+              <input
+                hlmInputGroupInput
+                id="company-terms-days"
+                [formField]="companyForm.payment_terms_days"
+                type="number"
+                inputmode="numeric"
+                placeholder="15"
+                class="tabular-nums"
+              />
+              <hlm-input-group-addon align="inline-end">დღე</hlm-input-group-addon>
+            </hlm-input-group>
+            <p class="text-muted-foreground mt-2.5 text-[13px] sm:text-xs">ინვოისის გამოწერიდან დღეების რაოდენობა</p>
+          </div>
 
-          <label class="block sm:col-span-2">
-            <span class="text-platinum-70 mb-1.5 block text-sm font-medium">პირობები ინვოისზე</span>
+          <div class="sm:col-span-2">
+            <label hlmLabel for="company-payment-terms" class="text-platinum-80 mb-2.5">პირობები ინვოისზე</label>
             <textarea
+              hlmTextarea
+              id="company-payment-terms"
               rows="3"
               [formField]="companyForm.payment_terms"
               placeholder="მაგ. საბანკო რეკვიზიტები ან გადახდის წესი"
-              class="border-hairline-strong/70 text-platinum-100 placeholder:text-platinum-50 focus:border-green-60 focus:ring-green-60/15 block w-full resize-y rounded-lg border bg-white px-3 py-2.5 text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] outline-hidden focus:ring-3 sm:text-sm"
+              class="w-full"
             ></textarea>
-          </label>
+          </div>
         </div>
       </section>
 
       <section class="py-8">
         <h2 class="text-platinum-100 text-base font-semibold">პარამეტრები</h2>
 
-        <div class="mt-4 space-y-3">
-          <label class="border-hairline-strong/70 flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border px-4 py-3">
-            <input type="checkbox" [formField]="companyForm.is_active" class="accent-green-60 size-5 shrink-0 cursor-pointer sm:size-[18px]" />
+        <div class="divide-border mt-5 divide-y rounded-lg shadow-[0_0_0_1px_var(--color-border)]">
+          <label for="company-active" class="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-4 py-3">
             <span class="min-w-0">
-              <span class="text-platinum-90 block text-[15px] sm:text-sm">აქტიური კლიენტი</span>
-              <span class="text-platinum-50 block text-[13px] sm:text-xs">გათიშული კომპანია არააქტიურად ჩაითვლება</span>
+              <span class="text-platinum-90 block text-sm">აქტიური კლიენტი</span>
+              <span class="text-muted-foreground block text-[13px] sm:text-xs">გათიშული კომპანია არააქტიურად ჩაითვლება</span>
             </span>
+            <hlm-switch
+              id="company-active"
+              [checked]="model().is_active"
+              (checkedChange)="companyForm.is_active().value.set($event)"
+              aria-label="აქტიური კლიენტი"
+            />
           </label>
-
-          <label class="border-hairline-strong/70 flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border px-4 py-3">
-            <input type="checkbox" [formField]="companyForm.requires_confirmation" class="accent-green-60 size-5 shrink-0 cursor-pointer sm:size-[18px]" />
+          <label for="company-confirmation" class="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-4 py-3">
             <span class="min-w-0">
-              <span class="text-platinum-90 block text-[15px] sm:text-sm">გატანა საჭიროებს დადასტურებას</span>
-              <span class="text-platinum-50 block text-[13px] sm:text-xs">გამორთვის შემთხვევაში ინვოისი გატანის დაფიქსირებისას შეიქმნება და გაიგზავნება</span>
+              <span class="text-platinum-90 block text-sm">გატანა საჭიროებს დადასტურებას</span>
+              <span class="text-muted-foreground block text-[13px] sm:text-xs">გამორთვის შემთხვევაში ინვოისი გატანის დაფიქსირებისას შეიქმნება და გაიგზავნება</span>
             </span>
+            <hlm-switch
+              id="company-confirmation"
+              [checked]="model().requires_confirmation"
+              (checkedChange)="companyForm.requires_confirmation().value.set($event)"
+              aria-label="გატანა საჭიროებს დადასტურებას"
+            />
           </label>
+        </div>
 
-          <label class="block pt-1">
-            <span class="text-platinum-70 mb-1.5 block text-sm font-medium">შენიშვნა</span>
-            <textarea
-              rows="3"
-              [formField]="companyForm.notes"
-              placeholder="შიდა შენიშვნა"
-              class="border-hairline-strong/70 text-platinum-100 placeholder:text-platinum-50 focus:border-green-60 focus:ring-green-60/15 block w-full resize-y rounded-lg border bg-white px-3 py-2.5 text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] outline-hidden focus:ring-3 sm:text-sm"
-            ></textarea>
-          </label>
+        <div class="mt-6">
+          <label hlmLabel for="company-notes" class="text-platinum-80 mb-2.5">შენიშვნა</label>
+          <textarea
+            hlmTextarea
+            id="company-notes"
+            rows="3"
+            [formField]="companyForm.notes"
+            placeholder="შიდა შენიშვნა"
+            class="w-full"
+          ></textarea>
         </div>
       </section>
 
       <div class="border-hairline-strong/50 flex flex-col-reverse gap-2 border-t pt-6 sm:flex-row sm:justify-end">
-        <button
-          type="button"
-          (click)="cancel()"
-          class="text-platinum-80 border-hairline-strong/70 inline-flex h-11 w-full items-center justify-center rounded-lg border bg-white px-4 text-[15px] font-medium shadow-[0_1px_1px_rgba(33,33,33,0.04)] hover:bg-neutral-50 sm:h-10 sm:w-auto sm:text-sm"
-        >
-          გაუქმება
-        </button>
-        <button
-          type="submit"
-          [disabled]="isSaving()"
-          class="bg-green-60 hover:bg-green-70 focus-visible:outline-green-60 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium text-white shadow-[0_1px_1px_rgba(33,33,33,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:h-10 sm:w-auto sm:text-sm"
-        >
+        <button hlmBtn variant="outline" type="button" (click)="cancel()">გაუქმება</button>
+        <button hlmBtn type="submit" [disabled]="isSaving()">
           @if (isSaving()) {
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" class="animate-spin" aria-hidden="true">
-              <path d="M8 2a6 6 0 1 1-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-            </svg>
+            <hlm-spinner class="size-4" />
             ინახება...
           } @else {
             {{ isEditMode ? 'შენახვა' : 'დამატება' }}
