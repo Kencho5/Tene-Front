@@ -7,20 +7,38 @@ import {
   signal,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { catchError, map, of } from 'rxjs';
-import { SharedModule } from '@shared/shared.module';
+import { catchError, finalize, map, of } from 'rxjs';
+import { DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { AdminService } from '@core/services/admin/admin.service';
 import { ProductsService } from '@core/services/products/products.service';
 import { ToastService } from '@core/services/toast.service';
 import { ComboOffer, ComboProduct } from '@core/interfaces/combo-offers.interface';
 import { ComboOfferFormComponent } from '@shared/components/admin/combo-offer-form/combo-offer-form.component';
-import { ConfirmationModalComponent } from '@shared/components/ui/confirmation-modal/confirmation-modal.component';
 import { calculateDiscount } from '@utils/discountedPrice';
 import { getProductImageUrl } from '@utils/product-image-url';
 
 @Component({
   selector: 'app-combo-offers-manager',
-  imports: [SharedModule, ComboOfferFormComponent, ConfirmationModalComponent],
+  imports: [
+    DecimalPipe,
+    RouterLink,
+    ComboOfferFormComponent,
+    HlmAlertDialogImports,
+    HlmBadgeImports,
+    HlmButtonImports,
+    HlmInputImports,
+    HlmSkeletonImports,
+    HlmSpinnerImports,
+    HlmSwitchImports,
+  ],
   templateUrl: './combo-offers-manager.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -33,6 +51,8 @@ export class ComboOffersManagerComponent {
 
   readonly editing = signal<ComboOffer | 'new' | null>(null);
   readonly pendingDelete = signal<ComboOffer | null>(null);
+  readonly isDeleteOpen = signal(false);
+  readonly isDeleting = signal(false);
   readonly togglingIds = signal<Set<number>>(new Set());
   readonly filter = signal('');
 
@@ -148,25 +168,35 @@ export class ComboOffersManagerComponent {
 
   askDelete(offer: ComboOffer): void {
     this.pendingDelete.set(offer);
+    this.isDeleteOpen.set(true);
   }
 
   cancelDelete(): void {
-    this.pendingDelete.set(null);
+    if (this.isDeleting()) return;
+    this.isDeleteOpen.set(false);
   }
 
   confirmDelete(): void {
     const offer = this.pendingDelete();
-    if (!offer) return;
-    this.pendingDelete.set(null);
-    this.adminService.deleteComboOffer(offer.id).subscribe({
-      next: () => {
-        this.offersResource.update((list) => list.filter((o) => o.id !== offer.id));
-        if (this.editingOffer()?.id === offer.id) this.editing.set(null);
-        this.toastService.add('წარმატება', 'კომბო წაიშალა', 3000, 'success');
-      },
-      error: (err) =>
-        this.toastService.add('შეცდომა', err?.error?.message || 'წაშლა ვერ მოხერხდა', 4000, 'error'),
-    });
+    if (!offer || this.isDeleting()) return;
+    this.isDeleting.set(true);
+    this.adminService
+      .deleteComboOffer(offer.id)
+      .pipe(
+        finalize(() => {
+          this.isDeleting.set(false);
+          this.isDeleteOpen.set(false);
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.offersResource.update((list) => list.filter((o) => o.id !== offer.id));
+          if (this.editingOffer()?.id === offer.id) this.editing.set(null);
+          this.toastService.add('წარმატება', 'კომბო წაიშალა', 3000, 'success');
+        },
+        error: (err) =>
+          this.toastService.add('შეცდომა', err?.error?.message || 'წაშლა ვერ მოხერხდა', 4000, 'error'),
+      });
   }
 
   private clearToggling(id: number): void {

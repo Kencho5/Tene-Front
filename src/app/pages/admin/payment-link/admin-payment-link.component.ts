@@ -7,12 +7,24 @@ import {
 } from '@core/interfaces/admin/payment-link.interface';
 import { AdminService } from '@core/services/admin/admin.service';
 import { ToastService } from '@core/services/toast.service';
-import { InputComponent } from '@shared/components/ui/input/input.component';
-import { SharedModule } from '@shared/shared.module';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 
 @Component({
   selector: 'app-admin-payment-link',
-  imports: [SharedModule, InputComponent, FormField],
+  imports: [
+    FormField,
+    HlmButtonImports,
+    HlmInputImports,
+    HlmInputGroupImports,
+    HlmLabelImports,
+    HlmSpinnerImports,
+    HlmTextareaImports,
+  ],
   templateUrl: './admin-payment-link.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

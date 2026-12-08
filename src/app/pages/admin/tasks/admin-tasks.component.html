@@ -2,61 +2,74 @@
   <div class="flex flex-wrap items-center gap-x-2 gap-y-3">
     <h1 class="text-platinum-100 mr-auto text-xl font-semibold tracking-tight sm:text-2xl">
       ტასკები
-      <span class="text-platinum-50 ml-1 text-base font-normal tabular-nums">{{ total() }}</span>
+      <span class="text-platinum-50 font-body ml-1 text-lg font-normal tabular-nums">{{ total() }}</span>
     </h1>
 
-    <button
-      type="button"
-      (click)="openNew(mobileState())"
-      class="bg-green-60 hover:bg-green-70 focus-visible:outline-green-60 inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3.5 text-[15px] font-medium text-white shadow-[0_1px_1px_rgba(33,33,33,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 sm:order-last sm:h-9 sm:text-sm"
-    >
+    <button hlmBtn type="button" (click)="openNew(mobileState())" class="shrink-0 sm:order-last">
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <path d="M8 3.33V12.67M3.33 8H12.67" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
       </svg>
       ახალი ტასკი
     </button>
 
-    <div class="w-full sm:w-[200px]">
-      <app-dropdown
-        [selectedValue]="priorityFilter() ?? 'all'"
-        (selectedValueChange)="onPriorityChange($event)"
-        placeholder="პრიორიტეტი"
-        [items]="priorityOptions"
-        customClass="!h-11 sm:!h-9 !text-[15px] sm:!text-sm !rounded-lg !border-hairline-strong/70 !px-3 shadow-[0_1px_1px_rgba(33,33,33,0.04)]"
-      />
-    </div>
+    <label for="tasks-priority" class="sr-only">პრიორიტეტი</label>
+    <hlm-select
+      class="w-full sm:w-[220px]"
+      [value]="priorityFilter() ?? 'all'"
+      (valueChange)="onPriorityChange($event)"
+      [itemToString]="priorityToString"
+    >
+      <hlm-select-trigger buttonId="tasks-priority" class="w-full">
+        <hlm-select-value placeholder="პრიორიტეტი" />
+      </hlm-select-trigger>
+      <hlm-select-content *hlmSelectPortal>
+        @for (option of priorityOptions; track option.value) {
+          <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
+        }
+      </hlm-select-content>
+    </hlm-select>
   </div>
 
-  <div role="tablist" aria-label="სტატუსები" class="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] md:hidden">
+  <hlm-toggle-group
+    type="single"
+    spacing="1"
+    [nullable]="false"
+    [value]="mobileState()"
+    (valueChange)="onMobileStateChange($event)"
+    aria-label="სტატუსები"
+    class="no-scrollbar -mx-4 flex justify-start overflow-x-auto px-4 md:hidden"
+  >
     @for (col of columns; track col.state) {
       <button
-        type="button"
-        role="tab"
-        [attr.aria-selected]="mobileState() === col.state"
-        (click)="mobileState.set(col.state)"
-        class="text-platinum-60 aria-selected:text-platinum-100 border-hairline-strong/70 inline-flex h-10 shrink-0 items-center gap-2 rounded-full border bg-white px-3.5 text-[15px] aria-selected:border-transparent aria-selected:bg-neutral-100 aria-selected:font-medium"
+        hlmToggleGroupItem
+        [value]="col.state"
+        variant="outline"
+        class="text-platinum-60 shrink-0 gap-2 rounded-full px-3.5 data-[state=on]:border-transparent"
       >
         <span class="size-2 rounded-full" [class]="col.accent"></span>
         {{ col.label }}
         <span class="text-platinum-50 text-sm font-normal tabular-nums">{{ totalFor(col.state) }}</span>
       </button>
     }
-  </div>
+  </hlm-toggle-group>
 
   <div class="grid grid-cols-1 items-start gap-3 md:grid-cols-2 xl:grid-cols-4">
     @for (col of columns; track col.state) {
       @let isCollapsed = collapsed()[col.state];
       <section
-        class="flex flex-col rounded-xl md:bg-neutral-50 md:p-1.5"
+        class="md:bg-muted/60 flex flex-col rounded-xl md:p-1.5"
         [class.max-md:hidden]="mobileState() !== col.state"
         [attr.aria-labelledby]="'col-' + col.state"
       >
         <div class="hidden h-9 items-center gap-1 pr-1 pl-1.5 md:flex">
           <button
+            hlmBtn
+            variant="ghost"
+            size="sm"
             type="button"
             (click)="toggleCollapse(col.state)"
             [attr.aria-expanded]="!isCollapsed"
-            class="hover:bg-neutral-200/50 flex h-full min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 text-left"
+            class="h-full min-w-0 flex-1 justify-start gap-2 px-1.5 hover:bg-neutral-200/50"
           >
             <svg
               width="12"
@@ -70,14 +83,18 @@
               <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
             <span class="size-2 shrink-0 rounded-full" [class]="col.accent"></span>
-            <h2 [id]="'col-' + col.state" class="text-platinum-90 truncate text-[15px] font-medium sm:text-sm">{{ col.label }}</h2>
-            <span class="text-platinum-50 text-sm tabular-nums sm:text-[13px]">{{ totalFor(col.state) }}</span>
+            <h2 [id]="'col-' + col.state" class="text-platinum-90 font-body truncate text-sm font-medium">{{ col.label }}</h2>
+            <span class="text-platinum-50 text-[13px] font-normal tabular-nums">{{ totalFor(col.state) }}</span>
           </button>
           <button
+            hlmBtn
+            variant="ghost"
+            size="icon-xs"
             type="button"
             (click)="openNew(col.state)"
             [attr.aria-label]="col.label + ': ახალი ტასკი'"
-            class="text-platinum-50 hover:text-platinum-90 inline-flex size-10 shrink-0 items-center justify-center rounded-md hover:bg-neutral-200/50 sm:size-7"
+            hlmTooltip="ახალი ტასკი"
+            class="text-platinum-50 hover:text-platinum-90 size-7 hover:bg-neutral-200/50"
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M8 3.33V12.67M3.33 8H12.67" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
@@ -89,7 +106,7 @@
           <div class="flex flex-col gap-2 md:mt-1 md:gap-1.5">
             @if (resources[col.state].isLoading()) {
               @for (s of [1, 2, 3]; track s) {
-                <div class="h-[88px] animate-pulse rounded-lg bg-white shadow-[0_0_0_1px_rgba(33,33,33,0.05)]"></div>
+                <hlm-skeleton class="bg-card h-[88px] rounded-lg shadow-[0_0_0_1px_rgba(33,33,33,0.05)]" />
               }
             } @else {
               @for (task of tasksFor(col.state); track task.id) {
@@ -104,7 +121,7 @@
                 <button
                   type="button"
                   (click)="openNew(col.state)"
-                  class="text-platinum-50 hover:text-platinum-80 flex h-24 items-center justify-center gap-1.5 rounded-lg border border-dashed border-hairline-strong/70 text-sm hover:bg-white sm:text-[13px]"
+                  class="text-platinum-50 hover:text-platinum-80 border-input hover:bg-card focus-visible:ring-ring/50 flex h-24 items-center justify-center gap-1.5 rounded-lg border border-dashed text-sm outline-none focus-visible:ring-3 sm:text-[13px]"
                 >
                   <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="M8 3.33V12.67M3.33 8H12.67" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
@@ -122,22 +139,28 @@
               </span>
               <div class="flex items-center gap-0.5">
                 <button
+                  hlmBtn
+                  variant="ghost"
+                  size="icon-sm"
                   type="button"
                   (click)="prevPage(col.state)"
                   [disabled]="!canPrev(col.state)"
                   aria-label="წინა"
-                  class="text-platinum-60 hover:text-platinum-90 disabled:text-platinum-30 inline-flex size-10 items-center justify-center rounded-md hover:bg-neutral-200/50 disabled:cursor-not-allowed disabled:hover:bg-transparent sm:size-7"
+                  class="text-platinum-60 hover:text-platinum-90 sm:size-7"
                 >
                   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="M10 4 6 8l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </button>
                 <button
+                  hlmBtn
+                  variant="ghost"
+                  size="icon-sm"
                   type="button"
                   (click)="nextPage(col.state)"
                   [disabled]="!canNext(col.state)"
                   aria-label="შემდეგი"
-                  class="text-platinum-60 hover:text-platinum-90 disabled:text-platinum-30 inline-flex size-10 items-center justify-center rounded-md hover:bg-neutral-200/50 disabled:cursor-not-allowed disabled:hover:bg-transparent sm:size-7"
+                  class="text-platinum-60 hover:text-platinum-90 sm:size-7"
                 >
                   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
@@ -152,49 +175,43 @@
   </div>
 </div>
 
-@if (editorOpen()) {
-  <app-task-editor
-    [task]="editingTask()"
-    [initialState]="editorInitialState()"
-    [mode]="editorMode()"
-    (closed)="closeEditor()"
-    (saved)="onSaved()"
-    (modeChange)="editorMode.set($event)"
-  />
-}
+<hlm-dialog [state]="editorOpen() ? 'open' : 'closed'" (closed)="closeEditor()" aria-labelledby="task-editor-title">
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    [showCloseButton]="false"
+    class="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[640px]"
+  >
+    <app-task-editor
+      [task]="editingTask()"
+      [initialState]="editorInitialState()"
+      [mode]="editorMode()"
+      (closed)="closeEditor()"
+      (saved)="onSaved()"
+      (modeChange)="editorMode.set($event)"
+    />
+  </hlm-dialog-content>
+</hlm-dialog>
 
-@if (deleteOpen()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
-    <div class="bg-platinum-100/30 absolute inset-0" (click)="closeDelete()" aria-hidden="true"></div>
-    <div
-      role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="delete-task-title"
-      aria-describedby="delete-task-desc"
-      class="relative w-full max-w-[420px] rounded-xl bg-white shadow-[0_0_0_1px_rgba(33,33,33,0.06),0_16px_48px_rgba(33,33,33,0.16)]"
-    >
-      <div class="px-5 pt-5">
-        <h2 id="delete-task-title" class="text-platinum-100 text-base font-semibold">ტასკის წაშლა</h2>
-        <p id="delete-task-desc" class="text-platinum-60 mt-1.5 text-sm">
-          დარწმუნებული ხართ, რომ გსურთ ამ ტასკის წაშლა? მედია ფაილებიც წაიშლება.
-        </p>
-      </div>
-      <div class="border-hairline-strong/70 mt-5 flex items-center justify-end gap-2 rounded-b-xl border-t bg-neutral-50 px-5 py-3">
-        <button
-          type="button"
-          (click)="closeDelete()"
-          class="text-platinum-80 border-hairline-strong/70 inline-flex h-9 items-center rounded-lg border bg-white px-3.5 text-sm font-medium shadow-[0_1px_1px_rgba(33,33,33,0.04)] hover:bg-neutral-50"
-        >
-          გაუქმება
-        </button>
-        <button
-          type="button"
-          (click)="confirmDelete()"
-          class="bg-valencia-60 hover:bg-valencia-70 inline-flex h-9 items-center rounded-lg px-3.5 text-sm font-medium text-white"
-        >
-          წაშლა
-        </button>
-      </div>
-    </div>
-  </div>
-}
+<hlm-alert-dialog [state]="deleteOpen() ? 'open' : 'closed'" (closed)="closeDelete()">
+  <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx" class="sm:max-w-[420px]">
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle class="font-body text-base font-semibold">ტასკის წაშლა</h2>
+      <p hlmAlertDialogDescription>დარწმუნებული ხართ, რომ გსურთ ამ ტასკის წაშლა? მედია ფაილებიც წაიშლება.</p>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button hlmAlertDialogCancel [disabled]="isDeleting()">გაუქმება</button>
+      <button
+        hlmBtn
+        type="button"
+        (click)="confirmDelete()"
+        [disabled]="isDeleting()"
+        class="bg-destructive hover:bg-valencia-70 text-white"
+      >
+        @if (isDeleting()) {
+          <hlm-spinner />
+        }
+        წაშლა
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

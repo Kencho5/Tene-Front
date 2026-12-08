@@ -10,7 +10,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { form, FormField, required, email } from '@angular/forms/signals';
 import { ToastService } from '@core/services/toast.service';
 import { SharedModule } from '@shared/shared.module';
-import { InputComponent } from '@shared/components/ui/input/input.component';
+import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import { catchError, of, switchMap, tap } from 'rxjs';
 import { AdminService } from '@core/services/admin/admin.service';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -26,7 +31,16 @@ interface UserFormData {
 
 @Component({
   selector: 'app-admin-user-form',
-  imports: [SharedModule, InputComponent, FormField],
+  imports: [
+    SharedModule,
+    FormField,
+    HlmAvatarImports,
+    HlmButtonImports,
+    HlmInputImports,
+    HlmLabelImports,
+    HlmSpinnerImports,
+    HlmToggleGroupImports,
+  ],
   templateUrl: './admin-user-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -138,8 +152,8 @@ export class AdminUserFormComponent {
       });
   }
 
-  onRoleChange(value: string | undefined): void {
-    if (value) {
+  onRoleChange(value: unknown): void {
+    if (typeof value === 'string' && value) {
       this.userModel.update((model) => ({ ...model, role: value as UserRole }));
     }
   }

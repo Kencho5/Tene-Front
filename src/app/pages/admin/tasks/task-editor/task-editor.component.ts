@@ -5,6 +5,7 @@ import {
   ElementRef,
   inject,
   input,
+  OnDestroy,
   OnInit,
   output,
   signal,
@@ -25,10 +26,13 @@ import {
   TaskUpdatePayload,
 } from '@core/interfaces/admin/tasks.interface';
 import { ComboboxItems } from '@core/interfaces/combobox.interface';
-import { DropdownComponent } from '@shared/components/ui/dropdown/dropdown.component';
-import { InputComponent } from '@shared/components/ui/input/input.component';
-import { SpinnerComponent } from '@shared/components/ui/spinner/spinner.component';
-import { SharedModule } from '@shared/shared.module';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { catchError, finalize, forkJoin, mergeMap, Observable, of, tap } from 'rxjs';
 
 interface TaskFormFields {
@@ -59,17 +63,21 @@ function classifyType(contentType: string): TaskMediaType | null {
 
 @Component({
   selector: 'app-task-editor',
-  imports: [SharedModule, FormField, DropdownComponent, InputComponent, SpinnerComponent],
+  imports: [
+    FormField,
+    HlmButtonImports,
+    HlmDialogImports,
+    HlmInputImports,
+    HlmLabelImports,
+    HlmSelectImports,
+    HlmSpinnerImports,
+    HlmTextareaImports,
+  ],
   templateUrl: './task-editor.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '(document:keydown.escape)': 'onEscape()',
-    role: 'dialog',
-    'aria-modal': 'true',
-    'aria-labelledby': 'task-editor-title',
-  },
+  host: { class: 'flex min-h-0 flex-1 flex-col' },
 })
-export class TaskEditorComponent implements OnInit {
+export class TaskEditorComponent implements OnInit, OnDestroy {
   private readonly adminService = inject(AdminService);
   private readonly compressImageService = inject(CompressImageService);
   private readonly toastService = inject(ToastService);
@@ -82,7 +90,7 @@ export class TaskEditorComponent implements OnInit {
   readonly saved = output<void>();
   readonly modeChange = output<'view' | 'edit' | 'create'>();
 
-  readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
+  readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
   readonly submitted = signal(false);
   readonly saving = signal(false);
@@ -156,6 +164,11 @@ export class TaskEditorComponent implements OnInit {
     { label: 'სასწრაფო', value: 'urgent' },
   ];
 
+  readonly stateToString = (value: string) =>
+    this.stateOptions.find((o) => o.value === value)?.label ?? '';
+  readonly priorityToString = (value: string) =>
+    this.priorityOptions.find((o) => o.value === value)?.label ?? '';
+
   readonly stateLabel = computed(
     () => this.stateOptions.find((o) => o.value === this.state())?.label ?? '',
   );
@@ -202,16 +215,20 @@ export class TaskEditorComponent implements OnInit {
     }
   }
 
-  onStateChange(value: string | undefined): void {
+  ngOnDestroy(): void {
+    for (const p of this.pending()) URL.revokeObjectURL(p.previewUrl);
+  }
+
+  onStateChange(value: string | null | undefined): void {
     if (value) this.state.set(value as TaskState);
   }
 
-  onPriorityChange(value: string | undefined): void {
+  onPriorityChange(value: string | null | undefined): void {
     if (value) this.priority.set(value as TaskPriority);
   }
 
   triggerPicker(): void {
-    this.fileInput().nativeElement.click();
+    this.fileInput()?.nativeElement.click();
   }
 
   onDropZoneKeydown(event: KeyboardEvent): void {
@@ -298,14 +315,6 @@ export class TaskEditorComponent implements OnInit {
     });
   }
 
-  onEscape(): void {
-    if (this.viewerMedia()) {
-      this.closeViewer();
-      return;
-    }
-    this.close();
-  }
-
   openViewer(media: TaskMedia, event: Event): void {
     event.stopPropagation();
     this.viewerMedia.set(media);
@@ -316,7 +325,6 @@ export class TaskEditorComponent implements OnInit {
   }
 
   close(): void {
-    for (const p of this.pending()) URL.revokeObjectURL(p.previewUrl);
     this.closed.emit();
   }
 

@@ -1,38 +1,27 @@
-<div class="bg-platinum-100/30 fixed inset-0 z-50" aria-hidden="true"></div>
+<form (submit)="onSubmit($event)" novalidate class="flex min-h-0 flex-1 flex-col">
+  <div class="border-border flex shrink-0 items-center justify-between border-b py-2 pr-2 pl-5">
+    <h2 id="task-editor-title" class="text-platinum-100 font-body text-base font-semibold">
+      @switch (mode()) {
+        @case ('view') {
+          დავალების ნახვა
+        }
+        @case ('create') {
+          ახალი დავალება
+        }
+        @default {
+          დავალების რედაქტირება
+        }
+      }
+    </h2>
+    <button hlmBtn variant="ghost" size="icon" type="button" (click)="close()" aria-label="დახურვა" class="text-platinum-50">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l8 8M6 14l8-8" />
+      </svg>
+    </button>
+  </div>
 
-<div
-  class="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-4"
-  (click)="close()"
->
-  <form
-    (submit)="onSubmit($event)"
-    novalidate
-    class="flex max-h-[92dvh] w-full flex-col rounded-t-xl bg-white shadow-[0_0_0_1px_rgba(33,33,33,0.06),0_16px_48px_rgba(33,33,33,0.16)] md:max-w-[640px] md:rounded-xl"
-    (click)="$event.stopPropagation()"
-  >
-    <div class="border-hairline-strong/50 flex shrink-0 items-center justify-between border-b py-2 pr-2 pl-5">
-      <h2 id="task-editor-title" class="text-platinum-100 text-base font-semibold">
-        @switch (mode()) { @case ('view') { დავალების ნახვა } @case ('create') { ახალი დავალება }
-        @default { დავალების რედაქტირება } }
-      </h2>
-      <div class="flex items-center gap-1.5">
-        <button
-          type="button"
-          (click)="close()"
-          aria-label="დახურვა"
-          class="text-platinum-50 hover:text-platinum-100 flex size-11 items-center justify-center rounded-md hover:bg-neutral-100 sm:size-9"
-        >
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l8 8M6 14l8-8" />
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Body -->
-    <div class="flex-1 space-y-5 overflow-y-auto px-5 py-5">
-      @if (isView()) {
-      <!-- View: title + description -->
+  <div class="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+    @if (isView()) {
       <div class="space-y-3">
         <h3 class="text-platinum-100 text-xl leading-snug font-semibold">{{ task()!.title }}</h3>
         <div class="text-platinum-60 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
@@ -40,336 +29,302 @@
             <span class="size-2 rounded-full" [class]="stateDot()"></span>
             {{ stateLabel() }}
           </span>
-          <span [class.text-valencia-70]="priority() === 'urgent'">{{ priorityLabel() }}</span>
+          <span [class.text-destructive]="priority() === 'urgent'">{{ priorityLabel() }}</span>
           <span class="text-platinum-50">{{ createdAt() }}</span>
         </div>
         @if (task()!.description) {
-        <p class="text-platinum-80 pt-1 text-[15px] leading-relaxed whitespace-pre-wrap">{{ task()!.description }}</p>
+          <p class="text-platinum-80 pt-1 text-[15px] leading-relaxed whitespace-pre-wrap">{{ task()!.description }}</p>
         } @else {
-        <p class="text-platinum-50 pt-1 text-sm">აღწერა არ არის</p>
+          <p class="text-platinum-50 pt-1 text-sm">აღწერა არ არის</p>
         }
       </div>
-      } @else {
-      <!-- Title -->
+    } @else {
       <div>
-        <label for="task-title" class="text-platinum-70 mb-1.5 block text-sm font-medium">
-          სათაური *
+        <label hlmLabel for="task-title" class="text-platinum-80 mb-2.5">
+          სათაური <span class="text-destructive">*</span>
         </label>
-        <app-input
+        <input
+          hlmInput
+          id="task-title"
           [formField]="taskForm.title"
-          customClass="!h-11 sm:!h-10 !text-[15px] sm:!text-sm !rounded-lg !px-3 shadow-[0_1px_1px_rgba(33,33,33,0.04)]"
-          [error]="submitted() && taskForm.title().invalid()"
-          [errorMessage]="errorMessage()"
+          [forceInvalid]="submitted() && taskForm.title().invalid()"
+          type="text"
           placeholder="დავალების სათაური"
         />
+        @if (submitted() && taskForm.title().invalid()) {
+          <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">{{ errorMessage() }}</p>
+        }
       </div>
 
-      <!-- Description -->
       <div>
-        <label for="task-description" class="text-platinum-70 mb-1.5 block text-sm font-medium">
-          აღწერა
-        </label>
+        <label hlmLabel for="task-description" class="text-platinum-80 mb-2.5">აღწერა</label>
         <textarea
+          hlmTextarea
           id="task-description"
           [formField]="taskForm.description"
           placeholder="დაამატე დეტალები..."
           rows="4"
-          class="border-hairline-strong text-platinum-100 placeholder:text-platinum-50 focus:border-green-60 focus:ring-green-60/15 min-h-[120px] w-full resize-y rounded-lg border bg-white px-3 py-2.5 text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] outline-hidden focus:ring-3 sm:text-sm"
+          class="min-h-[120px] w-full resize-y"
         ></textarea>
       </div>
 
-      <!-- State + Priority -->
       <div class="grid grid-cols-2 gap-4">
-        <div>
-          <label class="text-platinum-70 mb-1.5 block text-sm font-medium">სტატუსი</label>
-          <app-dropdown
-            [selectedValue]="state()"
-            (selectedValueChange)="onStateChange($event)"
-            placeholder="სტატუსი"
-            [items]="stateOptions"
-            customClass="!h-11 sm:!h-10 !text-[15px] sm:!text-sm !rounded-lg !px-3 shadow-[0_1px_1px_rgba(33,33,33,0.04)]"
-          />
+        <div class="min-w-0">
+          <label hlmLabel for="task-state" class="text-platinum-80 mb-2.5">სტატუსი</label>
+          <hlm-select [value]="state()" (valueChange)="onStateChange($event)" [itemToString]="stateToString">
+            <hlm-select-trigger buttonId="task-state" class="w-full">
+              <hlm-select-value placeholder="სტატუსი" />
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              @for (option of stateOptions; track option.value) {
+                <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
+              }
+            </hlm-select-content>
+          </hlm-select>
         </div>
-        <div>
-          <label class="text-platinum-70 mb-1.5 block text-sm font-medium">პრიორიტეტი</label>
-          <app-dropdown
-            [selectedValue]="priority()"
-            (selectedValueChange)="onPriorityChange($event)"
-            placeholder="პრიორიტეტი"
-            [items]="priorityOptions"
-            customClass="!h-11 sm:!h-10 !text-[15px] sm:!text-sm !rounded-lg !px-3 shadow-[0_1px_1px_rgba(33,33,33,0.04)]"
-          />
+        <div class="min-w-0">
+          <label hlmLabel for="task-priority" class="text-platinum-80 mb-2.5">პრიორიტეტი</label>
+          <hlm-select [value]="priority()" (valueChange)="onPriorityChange($event)" [itemToString]="priorityToString">
+            <hlm-select-trigger buttonId="task-priority" class="w-full">
+              <hlm-select-value placeholder="პრიორიტეტი" />
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              @for (option of priorityOptions; track option.value) {
+                <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
+              }
+            </hlm-select-content>
+          </hlm-select>
         </div>
       </div>
-      }
+    }
 
-      <!-- Media section -->
-      @if (!isView() || visibleSavedMedia().length > 0) {
+    @if (!isView() || visibleSavedMedia().length > 0) {
       <div>
-        <span class="text-platinum-70 mb-1.5 block text-sm font-medium">მედია</span>
+        <p class="text-platinum-80 mb-2.5 text-sm leading-none font-medium">მედია</p>
 
         @if (!isView()) {
-        <div
-          role="button"
-          tabindex="0"
-          aria-label="ფაილების ატვირთვა"
-          (dragover)="onDragOver($event)"
-          (dragleave)="onDragLeave()"
-          (drop)="onDrop($event)"
-          (click)="triggerPicker()"
-          (keydown)="onDropZoneKeydown($event)"
-          class="cursor-pointer rounded-lg border border-dashed px-4 py-6 text-center hover:bg-neutral-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-green-60"
-          [class.border-hairline-strong]="!dragOver()"
-          [class.border-green-60]="dragOver()"
-          [class.bg-green-10]="dragOver()"
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" class="text-platinum-40 mx-auto" aria-hidden="true">
-            <path
-              d="M21 15V19A2 2 0 0119 21H5A2 2 0 013 19V15M17 8L12 3M12 3L7 8M12 3V15"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+          <div
+            role="button"
+            tabindex="0"
+            aria-label="ფაილების ატვირთვა"
+            (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave()"
+            (drop)="onDrop($event)"
+            (click)="triggerPicker()"
+            (keydown)="onDropZoneKeydown($event)"
+            class="focus-visible:ring-ring/50 cursor-pointer rounded-lg border border-dashed px-4 py-6 text-center outline-none hover:bg-input/10 focus-visible:ring-3"
+            [class.border-input]="!dragOver()"
+            [class.border-green-60]="dragOver()"
+            [class.bg-green-10]="dragOver()"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" class="text-platinum-40 mx-auto" aria-hidden="true">
+              <path
+                d="M21 15V19A2 2 0 0119 21H5A2 2 0 013 19V15M17 8L12 3M12 3L7 8M12 3V15"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <p class="text-platinum-70 mt-2 text-sm">
+              გადმოაგდე ფაილები ან <span class="text-green-70 font-medium">აირჩიე</span>
+            </p>
+            <p class="text-platinum-50 mt-1 text-[13px] sm:text-xs">ფოტო, ვიდეო, აუდიო</p>
+            <input
+              #fileInput
+              type="file"
+              multiple
+              [accept]="acceptList"
+              (change)="onFilesPicked($event)"
+              class="hidden"
+              tabindex="-1"
+              aria-hidden="true"
             />
-          </svg>
-          <p class="text-platinum-70 mt-2 text-sm">
-            გადმოაგდე ფაილები ან <span class="text-green-70 font-medium">აირჩიე</span>
-          </p>
-          <p class="text-platinum-50 mt-1 text-[13px] sm:text-xs">ფოტო, ვიდეო, აუდიო</p>
-          <input
-            #fileInput
-            type="file"
-            multiple
-            [accept]="acceptList"
-            (change)="onFilesPicked($event)"
-            class="hidden"
-            tabindex="-1"
-            aria-hidden="true"
-          />
-        </div>
+          </div>
         }
 
         @if (visibleSavedMedia().length > 0 || pending().length > 0) {
-        <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          @for (m of visibleSavedMedia(); track m.media_uuid) {
-          <div class="border-hairline-strong/50 group relative overflow-hidden rounded-lg border bg-neutral-100">
-            <button
-              type="button"
-              (click)="openViewer(m, $event)"
-              class="block w-full cursor-zoom-in focus:outline-hidden focus-visible:ring-2 focus-visible:ring-green-60"
-              [attr.aria-label]="'მედიის გახსნა'"
-            >
-              @switch (m.media_type) { @case ('image') {
-              <img [src]="m.url" alt="" class="h-28 w-full object-cover" />
-              } @case ('video') {
-              <div class="relative h-28 w-full">
-                <video [src]="m.url" class="h-full w-full object-cover" muted playsinline></video>
-                <div class="absolute inset-0 flex items-center justify-center bg-black/30">
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="white" aria-hidden="true">
-                    <path d="M8 5v14l11-7z" />
+          <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            @for (m of visibleSavedMedia(); track m.media_uuid) {
+              <div class="border-border bg-muted group relative overflow-hidden rounded-lg border">
+                <button
+                  type="button"
+                  (click)="openViewer(m, $event)"
+                  class="focus-visible:ring-ring/50 block w-full cursor-zoom-in outline-none focus-visible:ring-3"
+                  aria-label="მედიის გახსნა"
+                >
+                  @switch (m.media_type) {
+                    @case ('image') {
+                      <img [src]="m.url" alt="" class="h-28 w-full object-cover" />
+                    }
+                    @case ('video') {
+                      <div class="relative h-28 w-full">
+                        <video [src]="m.url" class="h-full w-full object-cover" muted playsinline></video>
+                        <div class="absolute inset-0 flex items-center justify-center bg-black/30">
+                          <svg width="32" height="32" viewBox="0 0 24 24" fill="white" aria-hidden="true">
+                            <path d="M8 5v14l11-7z" />
+                          </svg>
+                        </div>
+                      </div>
+                    }
+                    @default {
+                      <div class="flex h-28 w-full flex-col items-center justify-center gap-1.5 p-2">
+                        <svg width="28" height="28" viewBox="0 0 16 16" fill="none" class="text-platinum-50" aria-hidden="true">
+                          <path d="M8 1.5V11M8 11A2 2 0 116 9 2 2 0 018 11Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <span class="text-platinum-60 text-[11px]">აუდიო</span>
+                      </div>
+                    }
+                  }
+                </button>
+                @if (!isView()) {
+                  <button
+                    type="button"
+                    (click)="markSavedMediaForDelete(m)"
+                    aria-label="მედიის წაშლა"
+                    class="hover:bg-destructive absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-black/60 text-white transition-colors"
+                  >
+                    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path stroke-linecap="round" d="M4 4L12 12M4 12L12 4" />
+                    </svg>
+                  </button>
+                }
+              </div>
+            }
+            @for (p of pending(); track p.id) {
+              <div class="border-border bg-muted group relative overflow-hidden rounded-lg border">
+                @switch (p.media_type) {
+                  @case ('image') {
+                    <img [src]="p.previewUrl" alt="" class="h-28 w-full object-cover" />
+                  }
+                  @case ('video') {
+                    <video [src]="p.previewUrl" class="h-28 w-full object-cover"></video>
+                  }
+                  @default {
+                    <div class="flex h-28 w-full items-center justify-center">
+                      <svg width="26" height="26" viewBox="0 0 16 16" fill="none" class="text-platinum-50" aria-hidden="true">
+                        <path d="M8 1.5V11M8 11A2 2 0 116 9 2 2 0 018 11Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </div>
+                  }
+                }
+
+                <div class="text-platinum-90 bg-card/95 truncate px-2 py-1 text-[10px]">{{ p.file.name }}</div>
+
+                @if (saving() && !p.error && p.progress < 100) {
+                  <div
+                    class="absolute inset-0 flex items-center justify-center bg-black/45"
+                    role="progressbar"
+                    [attr.aria-valuenow]="p.progress"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                  >
+                    <div class="relative size-12">
+                      <svg class="size-full -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
+                        <circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="3" />
+                        <circle
+                          cx="18"
+                          cy="18"
+                          r="15.5"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="3"
+                          stroke-linecap="round"
+                          stroke-dasharray="97.4"
+                          [attr.stroke-dashoffset]="97.4 - (97.4 * p.progress) / 100"
+                          class="text-green-50 transition-[stroke-dashoffset] duration-150"
+                        />
+                      </svg>
+                      <span class="absolute inset-0 flex items-center justify-center text-[10px] font-semibold text-white">
+                        {{ p.progress }}%
+                      </span>
+                    </div>
+                  </div>
+                }
+                @if (p.error) {
+                  <div class="bg-destructive absolute inset-x-0 bottom-0 px-1.5 py-0.5 text-[10px] text-white" role="alert">
+                    {{ p.error }}
+                  </div>
+                }
+
+                <button
+                  type="button"
+                  (click)="removePending(p.id)"
+                  [disabled]="saving()"
+                  aria-label="ფაილის წაშლა"
+                  class="hover:bg-destructive absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-black/60 text-white transition-colors disabled:cursor-not-allowed"
+                >
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" d="M4 4L12 12M4 12L12 4" />
                   </svg>
-                </div>
+                </button>
               </div>
-              } @default {
-              <div class="flex h-28 w-full flex-col items-center justify-center gap-1.5 p-2">
-                <svg width="28" height="28" viewBox="0 0 16 16" fill="none" class="text-platinum-50" aria-hidden="true">
-                  <path
-                    d="M8 1.5V11M8 11A2 2 0 116 9 2 2 0 018 11Z"
-                    stroke="currentColor"
-                    stroke-width="1.3"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-                <span class="text-platinum-60 text-[11px]">აუდიო</span>
-              </div>
-              } }
-            </button>
-            @if (!isView()) {
-            <button
-              type="button"
-              (click)="markSavedMediaForDelete(m)"
-              aria-label="მედიის წაშლა"
-              class="hover:bg-valencia-60 absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white transition-colors"
-            >
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <path stroke-linecap="round" d="M4 4L12 12M4 12L12 4" />
-              </svg>
-            </button>
             }
           </div>
-          } @for (p of pending(); track p.id) {
-          <div class="border-hairline-strong/50 group relative overflow-hidden rounded-lg border bg-neutral-100">
-            @switch (p.media_type) { @case ('image') {
-            <img [src]="p.previewUrl" alt="" class="h-28 w-full object-cover" />
-            } @case ('video') {
-            <video [src]="p.previewUrl" class="h-28 w-full object-cover"></video>
-            } @default {
-            <div class="flex h-28 w-full items-center justify-center">
-              <svg width="26" height="26" viewBox="0 0 16 16" fill="none" class="text-platinum-50" aria-hidden="true">
-                <path
-                  d="M8 1.5V11M8 11A2 2 0 116 9 2 2 0 018 11Z"
-                  stroke="currentColor"
-                  stroke-width="1.3"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </div>
-            } }
-
-            <div class="text-platinum-90 truncate bg-white/95 px-2 py-1 text-[10px]">
-              {{ p.file.name }}
-            </div>
-
-            @if (saving() && !p.error && p.progress < 100) {
-            <div
-              class="absolute inset-0 flex items-center justify-center bg-black/45"
-              role="progressbar"
-              [attr.aria-valuenow]="p.progress"
-              aria-valuemin="0"
-              aria-valuemax="100"
-            >
-              <div class="relative h-12 w-12">
-                <svg class="h-full w-full -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
-                  <circle
-                    cx="18"
-                    cy="18"
-                    r="15.5"
-                    fill="none"
-                    stroke="rgba(255,255,255,0.25)"
-                    stroke-width="3"
-                  />
-                  <circle
-                    cx="18"
-                    cy="18"
-                    r="15.5"
-                    fill="none"
-                    stroke="#0ad810"
-                    stroke-width="3"
-                    stroke-linecap="round"
-                    stroke-dasharray="97.4"
-                    [attr.stroke-dashoffset]="97.4 - (97.4 * p.progress) / 100"
-                    class="transition-[stroke-dashoffset] duration-150"
-                  />
-                </svg>
-                <span class="absolute inset-0 flex items-center justify-center text-[10px] font-semibold text-white">
-                  {{ p.progress }}%
-                </span>
-              </div>
-            </div>
-            } @if (p.error) {
-            <div class="bg-valencia-60 absolute inset-x-0 bottom-0 px-1.5 py-0.5 text-[10px] text-white" role="alert">
-              {{ p.error }}
-            </div>
-            }
-
-            <button
-              type="button"
-              (click)="removePending(p.id)"
-              [disabled]="saving()"
-              aria-label="ფაილის წაშლა"
-              class="hover:bg-valencia-60 absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white transition-colors disabled:cursor-not-allowed"
-            >
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <path stroke-linecap="round" d="M4 4L12 12M4 12L12 4" />
-              </svg>
-            </button>
-          </div>
-          }
-        </div>
         }
       </div>
-      }
-    </div>
+    }
+  </div>
 
-    <div class="border-hairline-strong/50 flex shrink-0 flex-col-reverse gap-2 rounded-b-xl border-t bg-neutral-50 px-5 py-3 sm:flex-row sm:items-center sm:justify-end">
-      @if (isView()) {
-      <button
-        type="button"
-        (click)="switchToEdit()"
-        class="border-hairline-strong/70 text-platinum-80 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border bg-white px-3.5 text-[15px] font-medium shadow-[0_1px_1px_rgba(33,33,33,0.04)] hover:bg-neutral-50 sm:h-9 sm:w-auto sm:text-sm"
-      >
+  <div class="border-border bg-muted/50 flex shrink-0 flex-col-reverse gap-2 border-t px-5 py-3 sm:flex-row sm:items-center sm:justify-end">
+    @if (isView()) {
+      <button hlmBtn variant="outline" type="button" class="w-full sm:w-auto" (click)="switchToEdit()">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M11.33 2A1.88 1.88 0 0114 4.67L5 13.67 1.33 14.67 2.33 11 11.33 2z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         რედაქტირება
       </button>
       @if (canMarkDone()) {
-      <button
-        type="button"
-        (click)="markDone()"
-        [disabled]="markingDone()"
-        class="bg-green-60 hover:bg-green-70 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg px-3.5 text-[15px] font-medium text-white shadow-[0_1px_1px_rgba(33,33,33,0.08)] disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:w-auto sm:text-sm"
-      >
-        @if (markingDone()) {
-        <app-spinner [size]="16" textColor="text-white/40" fillColor="fill-white" />
-        } @else {
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        }
-        შესრულდა
-      </button>
+        <button hlmBtn type="button" class="w-full sm:w-auto" (click)="markDone()" [disabled]="markingDone()">
+          @if (markingDone()) {
+            <hlm-spinner />
+          } @else {
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          }
+          შესრულდა
+        </button>
       }
-      } @else {
-      <button
-        type="button"
-        (click)="close()"
-        [disabled]="saving()"
-        class="border-hairline-strong/70 text-platinum-80 inline-flex h-11 w-full items-center justify-center rounded-lg border bg-white px-3.5 text-[15px] font-medium shadow-[0_1px_1px_rgba(33,33,33,0.04)] hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:w-auto sm:text-sm"
-      >
+    } @else {
+      <button hlmBtn variant="outline" type="button" class="w-full sm:w-auto" (click)="close()" [disabled]="saving()">
         გაუქმება
       </button>
-      <button
-        type="submit"
-        [disabled]="saving()"
-        class="bg-green-60 hover:bg-green-70 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg px-3.5 text-[15px] font-medium text-white shadow-[0_1px_1px_rgba(33,33,33,0.08)] disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:w-auto sm:text-sm"
-      >
+      <button hlmBtn type="submit" class="w-full sm:w-auto" [disabled]="saving()">
         @if (saving()) {
-        <app-spinner [size]="16" textColor="text-white/40" fillColor="fill-white" />
+          <hlm-spinner />
         }
         {{ isEdit() ? 'შენახვა' : 'შექმნა' }}
       </button>
-      }
-    </div>
-  </form>
-</div>
-
-@if (viewerMedia(); as media) {
-<div
-  class="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-4"
-  role="dialog"
-  aria-modal="true"
-  aria-label="მედიის ნახვა"
-  (click)="closeViewer()"
->
-  <button
-    type="button"
-    (click)="closeViewer()"
-    aria-label="დახურვა"
-    class="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
-  >
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l8 8M6 14l8-8" />
-    </svg>
-  </button>
-
-  <div class="flex max-h-full max-w-full items-center justify-center" (click)="$event.stopPropagation()">
-    @switch (media.media_type) { @case ('image') {
-    <img [src]="media.url" alt="" class="max-h-[90vh] max-w-[92vw] rounded-2xl object-contain" />
-    } @case ('video') {
-    <video [src]="media.url" controls autoplay class="max-h-[90vh] max-w-[92vw] rounded-2xl"></video>
-    } @default {
-    <div class="flex w-[min(92vw,520px)] flex-col items-center gap-4 rounded-2xl bg-white p-6">
-      <div class="bg-platinum-10 flex h-20 w-20 items-center justify-center rounded-full">
-        <svg width="36" height="36" viewBox="0 0 16 16" fill="none" class="text-platinum-60" aria-hidden="true">
-          <path d="M8 1.5V11M8 11A2 2 0 116 9 2 2 0 018 11Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </div>
-      <audio [src]="media.url" controls autoplay class="w-full"></audio>
-    </div>
-    } }
+    }
   </div>
-</div>
-}
+</form>
+
+<hlm-dialog [state]="viewerMedia() ? 'open' : 'closed'" (closed)="closeViewer()" aria-label="მედიის ნახვა">
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    closeLabel="დახურვა"
+    class="w-auto max-w-[92vw] bg-transparent p-0 ring-0 sm:max-w-[92vw] [&>[hlmDialogClose]]:end-2 [&>[hlmDialogClose]]:top-2 [&>[hlmDialogClose]]:bg-black/50 [&>[hlmDialogClose]]:text-white [&>[hlmDialogClose]]:hover:bg-black/70 [&>[hlmDialogClose]]:hover:text-white"
+  >
+    @if (viewerMedia(); as media) {
+      @switch (media.media_type) {
+        @case ('image') {
+          <img [src]="media.url" alt="" class="max-h-[85vh] max-w-[92vw] rounded-2xl object-contain" />
+        }
+        @case ('video') {
+          <video [src]="media.url" controls autoplay class="max-h-[85vh] max-w-[92vw] rounded-2xl"></video>
+        }
+        @default {
+          <div class="bg-card flex w-[min(92vw,520px)] flex-col items-center gap-4 rounded-2xl p-6">
+            <div class="bg-muted flex size-20 items-center justify-center rounded-full">
+              <svg width="36" height="36" viewBox="0 0 16 16" fill="none" class="text-platinum-60" aria-hidden="true">
+                <path d="M8 1.5V11M8 11A2 2 0 116 9 2 2 0 018 11Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <audio [src]="media.url" controls autoplay class="w-full"></audio>
+          </div>
+        }
+      }
+    }
+  </hlm-dialog-content>
+</hlm-dialog>

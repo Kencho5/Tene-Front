@@ -1,463 +1,547 @@
 <div class="mx-auto max-w-3xl">
-  <h1 class="text-platinum-100 mb-6 text-xl font-semibold tracking-tight sm:text-2xl sm:mb-8">
+  <h1 class="text-platinum-100 mb-6 text-xl font-semibold tracking-tight sm:mb-8 sm:text-2xl">
     {{ isEdit ? 'შეკვეთა #' + orderId : 'ახალი შეკვეთა' }}
   </h1>
 
   @if (isFetching()) {
     <div class="space-y-4">
       @for (skeleton of [1, 2, 3, 4]; track skeleton) {
-        <div class="h-40 animate-pulse rounded-xl bg-neutral-100"></div>
+        <hlm-skeleton class="block h-40 rounded-xl" />
       }
     </div>
   } @else {
     <form (submit)="onSubmit($event)" novalidate>
-      <div>
-        <section class="border-b border-hairline-strong/50 pb-8">
-          <h2 class="text-platinum-100 text-base font-semibold">მომხმარებელი</h2>
+      <section class="border-hairline-strong/50 border-b pb-8">
+        <h2 class="text-platinum-100 text-base font-semibold">მომხმარებელი</h2>
 
-          <div class="mt-4">
-            <ng-container
-              *ngTemplateOutlet="segmented; context: { field: orderForm.customer_type, options: customerTypeOptions, label: 'პირის ტიპი' }"
-            />
-          </div>
+        <div class="mt-5">
+          <ng-container
+            *ngTemplateOutlet="segmented; context: { field: orderForm.customer_type, options: customerTypeOptions, label: 'პირის ტიპი' }"
+          />
+        </div>
 
-          @if (isCompany()) {
-            <div class="mt-5 grid gap-4 *:min-w-0 sm:grid-cols-3">
-              <div>
-                <span class="text-platinum-70 mb-1.5 block text-sm font-medium">ორგანიზაციის ტიპი</span>
-                <app-combobox
-                  [(selectedValue)]="orderForm.organization_type().value"
-                  [items]="organizationTypes"
-                  customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm"
-                  placeholder="აირჩიეთ"
-                  searchPlaceholder="ძებნა..."
-                  notFoundText="ვერ მოიძებნა"
-                />
-              </div>
-              <label class="block">
-                <span class="text-platinum-70 mb-1.5 block text-sm font-medium">დასახელება</span>
-                <app-input [formField]="orderForm.organization_name" customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm" type="text" placeholder="შპს მაგალითი" />
-              </label>
-              <label class="block">
-                <span class="text-platinum-70 mb-1.5 block text-sm font-medium">საიდენტიფიკაციო კოდი</span>
-                <app-input [formField]="orderForm.organization_code" customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm" type="text" placeholder="000000000" />
-              </label>
+        @if (isCompany()) {
+          <div class="mt-6 grid gap-x-4 gap-y-6 *:min-w-0 sm:grid-cols-3">
+            <div>
+              <label hlmLabel for="order-organization-type" class="text-platinum-80 mb-2.5">ორგანიზაციის ტიპი</label>
+              <hlm-combobox
+                [value]="orderForm.organization_type().value() || null"
+                (valueChange)="orderForm.organization_type().value.set($event ?? '')"
+                [itemToString]="organizationTypeToString"
+              >
+                <hlm-combobox-input inputId="order-organization-type" placeholder="აირჩიეთ" />
+                <hlm-combobox-content *hlmComboboxPortal>
+                  <hlm-combobox-empty>ვერ მოიძებნა</hlm-combobox-empty>
+                  <div hlmComboboxList>
+                    @for (option of organizationTypes; track option.value) {
+                      <hlm-combobox-item [value]="option.value">{{ option.label }}</hlm-combobox-item>
+                    }
+                  </div>
+                </hlm-combobox-content>
+              </hlm-combobox>
             </div>
-          } @else {
-            <div class="mt-5 grid gap-4 *:min-w-0 sm:grid-cols-2">
-              <label class="block">
-                <span class="text-platinum-70 mb-1.5 block text-sm font-medium">სახელი</span>
-                <app-input [formField]="orderForm.customer_name" customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm" type="text" placeholder="სახელი" />
-              </label>
-              <label class="block">
-                <span class="text-platinum-70 mb-1.5 block text-sm font-medium">გვარი</span>
-                <app-input [formField]="orderForm.customer_surname" customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm" type="text" placeholder="გვარი" />
-              </label>
+            <div>
+              <label hlmLabel for="order-organization-name" class="text-platinum-80 mb-2.5">დასახელება</label>
+              <input hlmInput id="order-organization-name" [formField]="orderForm.organization_name" type="text" placeholder="შპს მაგალითი" />
             </div>
-          }
-
-          <div class="mt-4 grid gap-4 *:min-w-0 sm:grid-cols-2">
-            <label class="block">
-              <span class="text-platinum-70 mb-1.5 block text-sm font-medium">
-                ტელეფონი <span class="text-valencia-60">*</span>
-              </span>
-              <app-input
-                [formField]="orderForm.phone_number"
-                customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm"
-                [error]="submitted() && orderForm.phone_number().invalid()"
-                errorMessage="ტელეფონის ნომერი აუცილებელია"
-                type="tel"
-                placeholder="5XX XXX XXX"
-              />
-            </label>
-            <label class="block">
-              <span class="text-platinum-70 mb-1.5 block text-sm font-medium">დამატებითი ნომერი</span>
-              <app-input [formField]="orderForm.secondary_phone_number" customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm" type="tel" placeholder="არასავალდებულო" />
-            </label>
-            <label class="block">
-              <span class="text-platinum-70 mb-1.5 block text-sm font-medium">ელ. ფოსტა</span>
-              <app-input [formField]="orderForm.email" customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm" type="email" placeholder="name@example.com" />
-            </label>
-            <label class="block">
-              <span class="text-platinum-70 mb-1.5 block text-sm font-medium">პირადი ნომერი</span>
-              <app-input [formField]="orderForm.personal_number" customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm" type="text" placeholder="არასავალდებულო" />
-            </label>
+            <div>
+              <label hlmLabel for="order-organization-code" class="text-platinum-80 mb-2.5">საიდენტიფიკაციო კოდი</label>
+              <input hlmInput id="order-organization-code" [formField]="orderForm.organization_code" type="text" placeholder="000000000" />
+            </div>
           </div>
-        </section>
-
-        <section class="border-b border-hairline-strong/50 py-8">
-          <div class="flex items-center justify-between gap-3">
-            <h2 class="text-platinum-100 text-base font-semibold">
-              პროდუქტები
-              @if (items().length > 0) {
-                <span class="text-platinum-50 ml-1 font-normal">{{ items().length }}</span>
-              }
-            </h2>
-            <button
-              type="button"
-              (click)="addCustomItem()"
-              class="text-green-70 hover:text-green-80 inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-[15px] font-medium sm:text-sm"
-            >
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M8 3.33V12.67M3.33 8H12.67" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-              </svg>
-              ხელით დამატება
-            </button>
+        } @else {
+          <div class="mt-6 grid gap-x-4 gap-y-6 *:min-w-0 sm:grid-cols-2">
+            <div>
+              <label hlmLabel for="order-customer-name" class="text-platinum-80 mb-2.5">სახელი</label>
+              <input hlmInput id="order-customer-name" [formField]="orderForm.customer_name" type="text" placeholder="სახელი" />
+            </div>
+            <div>
+              <label hlmLabel for="order-customer-surname" class="text-platinum-80 mb-2.5">გვარი</label>
+              <input hlmInput id="order-customer-surname" [formField]="orderForm.customer_surname" type="text" placeholder="გვარი" />
+            </div>
           </div>
+        }
 
-          <div class="relative mt-4">
-            <label for="product-search" class="sr-only">პროდუქტის ძიება</label>
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              class="text-platinum-50 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
-              aria-hidden="true"
-            >
-              <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4" />
-              <path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-            </svg>
+        <div class="mt-6 grid gap-x-4 gap-y-6 *:min-w-0 sm:grid-cols-2">
+          <div>
+            <label hlmLabel for="order-phone" class="text-platinum-80 mb-2.5">
+              ტელეფონი <span class="text-destructive">*</span>
+            </label>
             <input
-              id="product-search"
-              type="text"
-              autocomplete="off"
-              [value]="searchQuery()"
-              (input)="onSearchInput($event)"
-              placeholder="მოძებნეთ სახელით ან SKU-ით"
-              class="border-hairline-strong/70 text-platinum-100 placeholder:text-platinum-50 focus:border-green-60 focus:ring-green-60/15 h-11 w-full rounded-lg border bg-white pr-10 pl-10 text-[15px] text-ellipsis shadow-[0_1px_1px_rgba(33,33,33,0.04)] outline-hidden focus:ring-3 sm:h-10 sm:text-sm"
+              hlmInput
+              id="order-phone"
+              [formField]="orderForm.phone_number"
+              [forceInvalid]="submitted() && orderForm.phone_number().invalid()"
+              type="tel"
+              placeholder="5XX XXX XXX"
             />
-            @if (searchQuery()) {
-              <button
-                type="button"
-                (click)="clearSearch()"
-                aria-label="ძიების გასუფთავება"
-                class="text-platinum-40 hover:text-platinum-70 absolute top-1/2 right-2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-md"
-              >
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M12 4 4 12M4 4l8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                </svg>
-              </button>
-            }
-
-            @if (searchTerm()) {
-              <div
-                class="absolute inset-x-0 top-full z-20 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-neutral-200 bg-white p-1 shadow-[0_8px_24px_rgba(33,33,33,0.12)]"
-              >
-                @if (searchResource.isLoading()) {
-                  <p class="text-platinum-50 px-3 py-6 text-center text-sm">იძებნება...</p>
-                } @else if (searchResults().length === 0) {
-                  <p class="text-platinum-50 px-3 py-6 text-center text-sm">პროდუქტი ვერ მოიძებნა</p>
-                } @else {
-                  @for (product of searchResults(); track product.data.id) {
-                    <button
-                      type="button"
-                      (click)="addProduct(product)"
-                      class="flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left hover:bg-neutral-100"
-                    >
-                      <span class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border border-hairline-strong/50 bg-white">
-                        @if (getImage(product); as image) {
-                          <img [src]="image" [alt]="product.data.name" class="size-full object-contain" />
-                        }
-                      </span>
-                      <span class="min-w-0 flex-1">
-                        <span class="text-platinum-90 block truncate text-[15px] sm:text-sm">{{ product.data.name }}</span>
-                        <span class="text-platinum-50 block truncate text-[13px] sm:text-xs">SKU {{ product.data.sku }}</span>
-                      </span>
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="text-platinum-40 shrink-0" aria-hidden="true">
-                        <path d="M8 3.33V12.67M3.33 8H12.67" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                      </svg>
-                    </button>
-                  }
-                }
-              </div>
+            @if (submitted() && orderForm.phone_number().invalid()) {
+              <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">ტელეფონის ნომერი აუცილებელია</p>
             }
           </div>
+          <div>
+            <label hlmLabel for="order-secondary-phone" class="text-platinum-80 mb-2.5">დამატებითი ნომერი</label>
+            <input hlmInput id="order-secondary-phone" [formField]="orderForm.secondary_phone_number" type="tel" placeholder="არასავალდებულო" />
+          </div>
+          <div>
+            <label hlmLabel for="order-email" class="text-platinum-80 mb-2.5">ელ. ფოსტა</label>
+            <input hlmInput id="order-email" [formField]="orderForm.email" type="email" placeholder="name@example.com" />
+          </div>
+          <div>
+            <label hlmLabel for="order-personal-number" class="text-platinum-80 mb-2.5">პირადი ნომერი</label>
+            <input hlmInput id="order-personal-number" [formField]="orderForm.personal_number" type="text" placeholder="არასავალდებულო" />
+          </div>
+        </div>
+      </section>
 
-          @if (items().length === 0) {
-            <div
-              class="mt-4 rounded-lg border border-dashed border-hairline-strong px-6 py-10 text-center"
-              [class.border-valencia-50]="submitted()"
-            >
-              <p class="text-platinum-80 text-[15px] font-medium sm:text-sm">პროდუქტები არ არის დამატებული</p>
-              <p class="text-platinum-50 mt-1 text-sm sm:text-[13px]">მოძებნეთ პროდუქტი ან დაამატეთ ხელით</p>
-            </div>
-          } @else {
-            <ul class="mt-4 divide-y divide-hairline-strong/50 rounded-lg border border-hairline-strong/70">
-              @for (item of items(); track $index) {
-                <li class="p-3 sm:p-4">
-                  <div class="flex gap-3">
-                    <span class="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-md border border-hairline-strong/50 bg-white">
-                      @if (item.image_url) {
-                        <img [src]="item.image_url" [alt]="item.product_name" class="size-full object-contain" />
-                      } @else {
-                        <svg width="18" height="18" viewBox="0 0 16 16" fill="none" class="text-platinum-30" aria-hidden="true">
-                          <path d="M2.5 5 8 2l5.5 3v6L8 14l-5.5-3V5Z M2.5 5 8 8l5.5-3M8 8v6" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
-                        </svg>
+      <section class="border-hairline-strong/50 border-b py-8">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-platinum-100 text-base font-semibold">
+            პროდუქტები
+            @if (items().length > 0) {
+              <span class="text-platinum-50 ml-1 font-normal">{{ items().length }}</span>
+            }
+          </h2>
+          <button hlmBtn type="button" variant="ghost" size="sm" class="text-primary hover:text-primary" (click)="addCustomItem()">
+            <ng-icon name="lucidePlus" />
+            ხელით დამატება
+          </button>
+        </div>
+
+        @let searchPending = searchResource.isLoading() || searchQuery().trim() !== searchTerm();
+        <hlm-autocomplete
+          class="mt-5"
+          [search]="searchQuery()"
+          (searchChange)="onSearchChange($event)"
+          (valueChange)="onProductPicked($event)"
+          [itemToString]="productToString"
+        >
+          <hlm-autocomplete-input inputId="product-search" placeholder="მოძებნეთ სახელით ან SKU-ით" showClear />
+          <hlm-autocomplete-content *hlmAutocompletePortal>
+            @if (!searchTerm() && !searchQuery().trim()) {
+              <div hlmAutocompleteStatus>შეიყვანეთ სახელი ან SKU</div>
+            } @else if (searchPending) {
+              <div hlmAutocompleteStatus>იძებნება...</div>
+            } @else {
+              <hlm-autocomplete-empty>პროდუქტი ვერ მოიძებნა</hlm-autocomplete-empty>
+            }
+            <div hlmAutocompleteList aria-label="პროდუქტები">
+              @if (!searchPending) {
+                @for (product of searchResults(); track product.data.id) {
+                  <hlm-autocomplete-item [value]="product">
+                    <span class="border-border flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-white">
+                      @if (getImage(product); as image) {
+                        <img [src]="image" [alt]="product.data.name" class="size-full object-contain" />
                       }
                     </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="text-platinum-90 block truncate">{{ product.data.name }}</span>
+                      <span class="text-muted-foreground block truncate text-xs">SKU {{ product.data.sku }}</span>
+                    </span>
+                  </hlm-autocomplete-item>
+                }
+              }
+            </div>
+          </hlm-autocomplete-content>
+        </hlm-autocomplete>
 
-                    <div class="min-w-0 flex-1">
-                      <div class="flex items-start gap-2">
-                        <label class="min-w-0 flex-1">
-                          <span class="sr-only">პროდუქტის სახელი</span>
-                          <input
-                            type="text"
-                            [value]="item.product_name"
-                            (input)="onItemNameInput($index, $event)"
-                            placeholder="პროდუქტის სახელი"
-                            class="border-hairline-strong/70 text-platinum-100 placeholder:text-platinum-50 focus:border-green-60 focus:ring-green-60/15 h-11 w-full rounded-lg border bg-white px-3 text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] outline-hidden focus:ring-3 sm:h-10 sm:text-sm"
-                          />
-                        </label>
-                        <button
-                          type="button"
-                          (click)="removeItem($index)"
-                          [attr.aria-label]="(item.product_name || 'პროდუქტის') + ' წაშლა'"
-                          class="text-platinum-40 hover:text-valencia-60 hover:bg-valencia-10 inline-flex size-11 shrink-0 items-center justify-center rounded-lg sm:size-10"
-                        >
-                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                            <path d="M2.67 4h10.66M6.33 4V2.67h3.34V4M4 4l.67 9.33h6.66L12 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-                          </svg>
-                        </button>
+        @if (items().length === 0) {
+          <div
+            class="border-border mt-4 rounded-xl border border-dashed px-6 py-10 text-center"
+            [class.border-destructive]="submitted()"
+          >
+            <p class="text-platinum-80 text-[15px] font-medium sm:text-sm">პროდუქტები არ არის დამატებული</p>
+            <p class="text-platinum-50 mt-1 text-sm sm:text-[13px]">მოძებნეთ პროდუქტი ან დაამატეთ ხელით</p>
+          </div>
+        } @else {
+          <ul class="divide-border border-border mt-4 divide-y rounded-xl border">
+            @for (item of items(); track $index) {
+              <li class="p-3 sm:p-4">
+                <div class="flex gap-3">
+                  <span class="border-border flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-white">
+                    @if (item.image_url) {
+                      <img [src]="item.image_url" [alt]="item.product_name" class="size-full object-contain" />
+                    } @else {
+                      <ng-icon name="lucidePackage" class="text-platinum-30 text-lg" />
+                    }
+                  </span>
+
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-start gap-2">
+                      <input
+                        hlmInput
+                        type="text"
+                        class="min-w-0 flex-1"
+                        aria-label="პროდუქტის სახელი"
+                        [value]="item.product_name"
+                        (input)="onItemNameInput($index, $event)"
+                        placeholder="პროდუქტის სახელი"
+                      />
+                      <button
+                        hlmBtn
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        class="text-platinum-40 hover:bg-destructive/10 hover:text-destructive"
+                        (click)="removeItem($index)"
+                        [attr.aria-label]="(item.product_name || 'პროდუქტის') + ' წაშლა'"
+                      >
+                        <ng-icon name="lucideTrash2" />
+                      </button>
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_88px_112px]">
+                      <div class="min-w-0">
+                        <label hlmLabel [for]="'item-id-' + $index" class="text-muted-foreground mb-2 text-[13px] font-normal sm:text-xs">პროდუქტის ID</label>
+                        <input
+                          hlmInput
+                          [id]="'item-id-' + $index"
+                          type="text"
+                          [value]="item.product_id"
+                          (input)="onItemProductIdInput($index, $event)"
+                          placeholder="ID"
+                        />
                       </div>
-
-                      <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_88px_112px]">
-                        <label class="block min-w-0">
-                          <span class="text-platinum-50 mb-1 block text-[13px] sm:text-xs">პროდუქტის ID</span>
-                          <input
-                            type="text"
-                            [value]="item.product_id"
-                            (input)="onItemProductIdInput($index, $event)"
-                            placeholder="ID"
-                            class="border-hairline-strong/70 text-platinum-100 placeholder:text-platinum-50 focus:border-green-60 focus:ring-green-60/15 h-11 w-full rounded-lg border bg-white px-3 text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] outline-hidden focus:ring-3 sm:h-10 sm:text-sm"
-                          />
-                        </label>
-                        <div class="min-w-0">
-                          <span class="text-platinum-50 mb-1 block text-[13px] sm:text-xs">ფერი</span>
-                          <app-combobox
-                            [selectedValue]="item.color"
-                            (selectedValueChange)="onItemColorChange($index, $event)"
-                            [items]="colorOptions"
-                            customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm"
-                            placeholder="აირჩიეთ"
-                            searchPlaceholder="ძებნა..."
-                            notFoundText="ვერ მოიძებნა"
-                          />
-                        </div>
-                        <label class="block">
-                          <span class="text-platinum-50 mb-1 block text-[13px] sm:text-xs">რაოდენობა</span>
-                          <input
-                            type="number"
-                            min="1"
-                            inputmode="numeric"
-                            [value]="item.quantity"
-                            (input)="onItemQuantityInput($index, $event)"
-                            class="border-hairline-strong/70 text-platinum-100 placeholder:text-platinum-50 focus:border-green-60 focus:ring-green-60/15 h-11 w-full rounded-lg border bg-white px-3 text-[15px] tabular-nums shadow-[0_1px_1px_rgba(33,33,33,0.04)] outline-hidden focus:ring-3 sm:h-10 sm:text-sm"
-                          />
-                        </label>
-                        <label class="block">
-                          <span class="text-platinum-50 mb-1 block text-[13px] sm:text-xs">ფასი (₾)</span>
-                          <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            inputmode="decimal"
-                            [value]="item.price"
-                            (input)="onItemPriceInput($index, $event)"
-                            class="border-hairline-strong/70 text-platinum-100 placeholder:text-platinum-50 focus:border-green-60 focus:ring-green-60/15 h-11 w-full rounded-lg border bg-white px-3 text-[15px] tabular-nums shadow-[0_1px_1px_rgba(33,33,33,0.04)] outline-hidden focus:ring-3 sm:h-10 sm:text-sm"
-                          />
-                        </label>
+                      <div class="min-w-0">
+                        <label hlmLabel [for]="'item-color-' + $index" class="text-muted-foreground mb-2 text-[13px] font-normal sm:text-xs">ფერი</label>
+                        <hlm-combobox
+                          [value]="item.color || null"
+                          (valueChange)="onItemColorChange($index, $event)"
+                          [itemToString]="colorToString"
+                        >
+                          <hlm-combobox-input [inputId]="'item-color-' + $index" placeholder="აირჩიეთ" />
+                          <hlm-combobox-content *hlmComboboxPortal>
+                            <hlm-combobox-empty>ვერ მოიძებნა</hlm-combobox-empty>
+                            <div hlmComboboxList>
+                              @for (option of colorOptions; track option.value) {
+                                <hlm-combobox-item [value]="option.value">{{ option.label }}</hlm-combobox-item>
+                              }
+                            </div>
+                          </hlm-combobox-content>
+                        </hlm-combobox>
+                      </div>
+                      <div>
+                        <label hlmLabel [for]="'item-quantity-' + $index" class="text-muted-foreground mb-2 text-[13px] font-normal sm:text-xs">რაოდენობა</label>
+                        <input
+                          hlmInput
+                          [id]="'item-quantity-' + $index"
+                          type="number"
+                          min="1"
+                          inputmode="numeric"
+                          class="tabular-nums"
+                          [value]="item.quantity"
+                          (input)="onItemQuantityInput($index, $event)"
+                        />
+                      </div>
+                      <div>
+                        <label hlmLabel [for]="'item-price-' + $index" class="text-muted-foreground mb-2 text-[13px] font-normal sm:text-xs">ფასი (₾)</label>
+                        <input
+                          hlmInput
+                          [id]="'item-price-' + $index"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          inputmode="decimal"
+                          class="tabular-nums"
+                          [value]="item.price"
+                          (input)="onItemPriceInput($index, $event)"
+                        />
                       </div>
                     </div>
                   </div>
+                </div>
 
-                  <p class="text-platinum-50 mt-3 text-right text-sm sm:text-[13px]">
-                    ჯამი
-                    <span class="text-platinum-90 ml-1 font-medium tabular-nums">{{ formatPrice(item.price * item.quantity) }} ₾</span>
-                  </p>
-                </li>
-              }
-            </ul>
-          }
-        </section>
-
-        <section class="border-b border-hairline-strong/50 py-8">
-          <h2 class="text-platinum-100 text-base font-semibold">მიწოდება</h2>
-
-          <div class="mt-4 grid gap-4 *:min-w-0 sm:grid-cols-2">
-            <ng-container
-              *ngTemplateOutlet="segmented; context: { field: orderForm.delivery_type, options: deliveryTypeOptions, label: 'მიწოდების ტიპი' }"
-            />
-            @if (isDelivery()) {
-              <ng-container
-                *ngTemplateOutlet="segmented; context: { field: orderForm.delivery_time, options: deliveryTimeOptions, label: 'მიწოდების დრო', required: true }"
-              />
+                <p class="text-platinum-50 mt-3 text-right text-sm sm:text-[13px]">
+                  ჯამი
+                  <span class="text-platinum-90 ml-1 font-medium tabular-nums">{{ formatPrice(item.price * item.quantity) }} ₾</span>
+                </p>
+              </li>
             }
-          </div>
+          </ul>
+        }
+      </section>
 
+      <section class="border-hairline-strong/50 border-b py-8">
+        <h2 class="text-platinum-100 text-base font-semibold">მიწოდება</h2>
+
+        <div class="mt-5 grid gap-x-4 gap-y-6 *:min-w-0 sm:grid-cols-2">
+          <ng-container
+            *ngTemplateOutlet="segmented; context: { field: orderForm.delivery_type, options: deliveryTypeOptions, label: 'მიწოდების ტიპი' }"
+          />
           @if (isDelivery()) {
-            <div class="mt-5 grid gap-4 *:min-w-0 sm:grid-cols-2">
-              <label class="block">
-                <span class="text-platinum-70 mb-1.5 block text-sm font-medium">ქალაქი</span>
-                <app-input [formField]="orderForm.city" customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm" type="text" placeholder="თბილისი" />
-              </label>
-              <div>
-                <span class="text-platinum-70 mb-1.5 block text-sm font-medium">რაიონი</span>
-                <app-combobox
-                  [(selectedValue)]="orderForm.region().value"
-                  [items]="regionOptions"
-                  customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm"
-                  placeholder="აირჩიეთ"
-                  searchPlaceholder="ძებნა..."
-                  notFoundText="ვერ მოიძებნა"
-                />
-              </div>
-              <label class="block sm:col-span-2">
-                <span class="text-platinum-70 mb-1.5 block text-sm font-medium">მისამართი</span>
-                <app-input [formField]="orderForm.address" customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm" type="text" placeholder="ქუჩა, ნომერი" />
-              </label>
-              <label class="block">
-                <span class="text-platinum-70 mb-1.5 block text-sm font-medium">დამატებითი დეტალები</span>
-                <app-input [formField]="orderForm.details" customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm" type="text" placeholder="სადარბაზო, სართული" />
-              </label>
-              <label class="block">
-                <span class="text-platinum-70 mb-1.5 block text-sm font-medium">მიწოდების ფასი (₾)</span>
-                <app-input [formField]="orderForm.delivery_price" customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm" type="text" placeholder="0.00" />
-              </label>
-            </div>
-          }
-        </section>
-
-        <section class="border-b border-hairline-strong/50 py-8">
-          <h2 class="text-platinum-100 text-base font-semibold">დამატებითი</h2>
-
-          <div class="mt-4 grid gap-4 *:min-w-0 sm:grid-cols-2">
-            <label class="block">
-              <span class="text-platinum-70 mb-1.5 block text-sm font-medium">კომენტარი</span>
-              <app-input [formField]="orderForm.comment" customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm" type="text" placeholder="შიდა შენიშვნა" />
-            </label>
-            <label class="block">
-              <span class="text-platinum-70 mb-1.5 block text-sm font-medium">მოსვლის წყარო</span>
-              <app-input [formField]="orderForm.source_comment" customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm" type="text" placeholder="მაგ. Facebook, რეკომენდაცია" />
-            </label>
-          </div>
-
-          <div class="mt-5 divide-y divide-hairline-strong/50 rounded-lg border border-hairline-strong/70">
-            <label class="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3">
-              <input
-                type="checkbox"
-                [checked]="orderModel().is_installment_sale"
-                (change)="orderForm.is_installment_sale().value.set($any($event.target).checked)"
-                class="accent-green-60 size-5 shrink-0 cursor-pointer sm:size-[18px]"
-              />
-              <span class="text-platinum-90 text-[15px] sm:text-sm">გაყიდულია განვადებით</span>
-            </label>
-            <label class="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3">
-              <input
-                type="checkbox"
-                [checked]="orderModel().is_product_exchange"
-                (change)="onProductExchangeChange($event)"
-                class="accent-green-60 size-5 shrink-0 cursor-pointer sm:size-[18px]"
-              />
-              <span class="min-w-0">
-                <span class="text-platinum-90 block text-[15px] sm:text-sm">ხდება პროდუქტის შეცვლა</span>
-                <span class="text-platinum-50 block text-sm sm:text-[13px]">თანხა 0 ₾, გადახდის ფორმა საჭიროა მხოლოდ კურიერთან გადახდისას</span>
-              </span>
-            </label>
-          </div>
-        </section>
-
-        <section class="border-b border-hairline-strong/50 py-8">
-          <h2 class="text-platinum-100 text-base font-semibold">სტატუსი და გადახდა</h2>
-          <div class="mt-4 grid gap-4 *:min-w-0 sm:grid-cols-2">
-            <div>
-              <span class="text-platinum-70 mb-1.5 block text-sm font-medium">სტატუსი <span class="text-valencia-60">*</span></span>
-              <app-combobox
-                [(selectedValue)]="orderForm.status().value"
-                [items]="statusOptions"
-                customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm"
-                [error]="submitted() && orderForm.status().invalid()"
-                placeholder="აირჩიეთ"
-                searchPlaceholder="ძებნა..."
-                notFoundText="ვერ მოიძებნა"
-              />
-            </div>
-            <div>
-              <span class="text-platinum-70 mb-1.5 block text-sm font-medium">
-                გადახდის ფორმა
-                @if (!orderModel().is_product_exchange) {
-                  <span class="text-valencia-60">*</span>
-                }
-              </span>
-              <app-dropdown
-                [(selectedValue)]="orderForm.payment_method().value"
-                [items]="orderModel().is_product_exchange ? exchangePaymentMethodOptions : paymentMethodOptions"
-                customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm"
-                [error]="submitted() && orderForm.payment_method().invalid()"
-                [placeholder]="orderModel().is_product_exchange ? 'არ არის საჭირო' : 'აირჩიეთ'"
-              />
-            </div>
             <ng-container
-              *ngTemplateOutlet="segmented; context: { field: orderForm.fulfillment_method, options: fulfillmentMethodOptions, label: 'ჩაბარების მეთოდი', required: true }"
+              *ngTemplateOutlet="segmented; context: { field: orderForm.delivery_time, options: deliveryTimeOptions, label: 'მიწოდების დრო', required: true }"
             />
-            <label class="block">
-              <span class="text-platinum-70 mb-1.5 block text-sm font-medium">შეკვეთის თარიღი</span>
-              <app-input [formField]="orderForm.created_at" customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm" type="datetime-local" placeholder="შეკვეთის თარიღი" />
-              @if (!orderModel().created_at) {
-                <span class="text-platinum-50 mt-1.5 block text-[13px] sm:text-xs">თუ ცარიელია, ჩაიწერება მიმდინარე დრო</span>
+          }
+        </div>
+
+        @if (isDelivery()) {
+          <div class="mt-6 grid gap-x-4 gap-y-6 *:min-w-0 sm:grid-cols-2">
+            <div>
+              <label hlmLabel for="order-city" class="text-platinum-80 mb-2.5">ქალაქი</label>
+              <input hlmInput id="order-city" [formField]="orderForm.city" type="text" placeholder="თბილისი" />
+            </div>
+            <div>
+              <label hlmLabel for="order-region" class="text-platinum-80 mb-2.5">რაიონი</label>
+              <hlm-combobox
+                [value]="orderForm.region().value() || null"
+                (valueChange)="orderForm.region().value.set($event ?? '')"
+                [itemToString]="regionToString"
+              >
+                <hlm-combobox-input inputId="order-region" placeholder="აირჩიეთ" showClear />
+                <hlm-combobox-content *hlmComboboxPortal>
+                  <hlm-combobox-empty>ვერ მოიძებნა</hlm-combobox-empty>
+                  <div hlmComboboxList>
+                    @for (option of regionOptions; track option.value) {
+                      <hlm-combobox-item [value]="option.value">{{ option.label }}</hlm-combobox-item>
+                    }
+                  </div>
+                </hlm-combobox-content>
+              </hlm-combobox>
+            </div>
+            <div class="sm:col-span-2">
+              <label hlmLabel for="order-address" class="text-platinum-80 mb-2.5">მისამართი</label>
+              <input hlmInput id="order-address" [formField]="orderForm.address" type="text" placeholder="ქუჩა, ნომერი" />
+            </div>
+            <div>
+              <label hlmLabel for="order-details" class="text-platinum-80 mb-2.5">დამატებითი დეტალები</label>
+              <input hlmInput id="order-details" [formField]="orderForm.details" type="text" placeholder="სადარბაზო, სართული" />
+            </div>
+            <div>
+              <label hlmLabel for="order-delivery-price" class="text-platinum-80 mb-2.5">მიწოდების ფასი (₾)</label>
+              <input hlmInput id="order-delivery-price" [formField]="orderForm.delivery_price" type="text" inputmode="decimal" placeholder="0.00" />
+            </div>
+          </div>
+        }
+      </section>
+
+      <section class="border-hairline-strong/50 border-b py-8">
+        <h2 class="text-platinum-100 text-base font-semibold">დამატებითი</h2>
+
+        <div class="mt-5 grid gap-x-4 gap-y-6 *:min-w-0 sm:grid-cols-2">
+          <div>
+            <label hlmLabel for="order-comment" class="text-platinum-80 mb-2.5">კომენტარი</label>
+            <input hlmInput id="order-comment" [formField]="orderForm.comment" type="text" placeholder="შიდა შენიშვნა" />
+          </div>
+          <div>
+            <label hlmLabel for="order-source-comment" class="text-platinum-80 mb-2.5">მოსვლის წყარო</label>
+            <input hlmInput id="order-source-comment" [formField]="orderForm.source_comment" type="text" placeholder="მაგ. Facebook, რეკომენდაცია" />
+          </div>
+        </div>
+
+        <div class="divide-border border-border mt-6 divide-y rounded-xl border">
+          <label hlmLabel class="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3 font-normal">
+            <hlm-checkbox
+              [checked]="orderModel().is_installment_sale"
+              (checkedChange)="orderForm.is_installment_sale().value.set($event)"
+            />
+            <span class="text-platinum-90 text-[15px] sm:text-sm">გაყიდულია განვადებით</span>
+          </label>
+          <label hlmLabel class="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3 font-normal">
+            <hlm-checkbox
+              [checked]="orderModel().is_product_exchange"
+              (checkedChange)="onProductExchangeChange($event)"
+            />
+            <span class="min-w-0">
+              <span class="text-platinum-90 block text-[15px] sm:text-sm">ხდება პროდუქტის შეცვლა</span>
+              <span class="text-platinum-50 block text-sm sm:text-[13px]">თანხა 0 ₾, გადახდის ფორმა საჭიროა მხოლოდ კურიერთან გადახდისას</span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="border-hairline-strong/50 border-b py-8">
+        <h2 class="text-platinum-100 text-base font-semibold">სტატუსი და გადახდა</h2>
+        <div class="mt-5 grid gap-x-4 gap-y-6 *:min-w-0 sm:grid-cols-2">
+          <div>
+            <label hlmLabel for="order-status" class="text-platinum-80 mb-2.5">
+              სტატუსი <span class="text-destructive">*</span>
+            </label>
+            <hlm-combobox
+              [value]="orderForm.status().value() || null"
+              (valueChange)="orderForm.status().value.set($event ?? '')"
+              [itemToString]="statusToString"
+            >
+              <hlm-combobox-input
+                inputId="order-status"
+                placeholder="აირჩიეთ"
+                [forceInvalid]="submitted() && orderForm.status().invalid()"
+              />
+              <hlm-combobox-content *hlmComboboxPortal>
+                <hlm-combobox-empty>ვერ მოიძებნა</hlm-combobox-empty>
+                <div hlmComboboxList>
+                  @for (option of statusOptions; track option.value) {
+                    <hlm-combobox-item [value]="option.value">{{ option.label }}</hlm-combobox-item>
+                  }
+                </div>
+              </hlm-combobox-content>
+            </hlm-combobox>
+          </div>
+          <div>
+            <label hlmLabel for="order-payment-method" class="text-platinum-80 mb-2.5">
+              გადახდის ფორმა
+              @if (!orderModel().is_product_exchange) {
+                <span class="text-destructive">*</span>
               }
             </label>
+            <hlm-select
+              [value]="orderForm.payment_method().value() || null"
+              (valueChange)="orderForm.payment_method().value.set($event ?? '')"
+              [itemToString]="paymentMethodToString"
+            >
+              <hlm-select-trigger
+                class="w-full"
+                buttonId="order-payment-method"
+                [forceInvalid]="submitted() && orderForm.payment_method().invalid()"
+              >
+                <hlm-select-value [placeholder]="orderModel().is_product_exchange ? 'არ არის საჭირო' : 'აირჩიეთ'" />
+              </hlm-select-trigger>
+              <hlm-select-content *hlmSelectPortal>
+                @for (
+                  option of orderModel().is_product_exchange ? exchangePaymentMethodOptions : paymentMethodOptions;
+                  track option.value
+                ) {
+                  <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
+                }
+              </hlm-select-content>
+            </hlm-select>
           </div>
-        </section>
-
-        <section class="py-8">
-          <h2 class="text-platinum-100 text-base font-semibold">ჯამი</h2>
-          <dl class="mt-4 space-y-2.5 rounded-lg bg-neutral-50 p-4 text-[15px] sm:text-sm">
-            <div class="flex justify-between gap-3">
-              <dt class="text-platinum-60">პროდუქტები ({{ items().length }})</dt>
-              <dd class="text-platinum-90 tabular-nums">{{ formatPrice(itemsTotal()) }} ₾</dd>
+          <ng-container
+            *ngTemplateOutlet="segmented; context: { field: orderForm.fulfillment_method, options: fulfillmentMethodOptions, label: 'ჩაბარების მეთოდი', required: true }"
+          />
+          <div>
+            <label hlmLabel for="order-created-at" class="text-platinum-80 mb-2.5">შეკვეთის თარიღი</label>
+            <div class="flex gap-2">
+              <hlm-popover
+                align="start"
+                sideOffset="6"
+                class="block min-w-0 flex-1"
+                [state]="createdDateOpen() ? 'open' : 'closed'"
+                (stateChanged)="createdDateOpen.set($event === 'open')"
+              >
+                <button
+                  hlmPopoverTrigger
+                  hlmBtn
+                  id="order-created-at"
+                  variant="outline"
+                  type="button"
+                  class="border-input bg-input/10 hover:bg-input/25 aria-expanded:bg-input/25 w-full min-w-0 justify-start px-4 font-normal"
+                  [class.text-muted-foreground]="!createdDate()"
+                >
+                  <ng-icon name="lucideCalendar" class="text-muted-foreground" />
+                  <span class="truncate">{{ createdDateLabel() }}</span>
+                </button>
+                <hlm-popover-content *hlmPopoverPortal="let ctx" class="w-auto gap-0 p-2">
+                  <hlm-calendar
+                    [date]="createdDate()"
+                    [defaultFocusedDate]="createdDate() ?? today"
+                    [max]="today"
+                    (dateChange)="onCreatedDateChange($event)"
+                  />
+                </hlm-popover-content>
+              </hlm-popover>
+              <hlm-popover
+                align="end"
+                sideOffset="6"
+                class="block shrink-0"
+                [state]="createdTimeOpen() ? 'open' : 'closed'"
+                (stateChanged)="onCreatedTimeOpenChange($event === 'open')"
+              >
+                <button
+                  hlmPopoverTrigger
+                  hlmBtn
+                  variant="outline"
+                  type="button"
+                  aria-label="შეკვეთის დრო"
+                  class="border-input bg-input/10 hover:bg-input/25 aria-expanded:bg-input/25 w-28 justify-start px-3.5 font-normal tabular-nums"
+                  [class.text-muted-foreground]="!createdTime()"
+                >
+                  <ng-icon name="lucideClock" class="text-muted-foreground" />
+                  {{ createdTime() || '--:--' }}
+                </button>
+                <hlm-popover-content *hlmPopoverPortal="let ctx" class="w-auto gap-0 p-1.5">
+                  <div data-slot="time-picker" class="flex gap-1">
+                    @for (column of [
+                      { part: 'hour', options: hourOptions, selected: createdHour(), label: 'საათი' },
+                      { part: 'minute', options: minuteOptions, selected: createdMinute(), label: 'წუთი' }
+                    ]; track column.part) {
+                      <div
+                        role="listbox"
+                        [attr.aria-label]="column.label"
+                        class="no-scrollbar relative flex h-56 w-14 flex-col gap-0.5 overflow-y-auto overscroll-contain"
+                      >
+                        @for (option of column.options; track option) {
+                          <button
+                            type="button"
+                            role="option"
+                            [attr.aria-selected]="column.selected === option"
+                            [attr.data-selected]="column.selected === option ? '' : null"
+                            (click)="onCreatedTimeChange($any(column.part), option)"
+                            class="hover:bg-muted aria-selected:bg-accent aria-selected:text-accent-foreground focus-visible:ring-ring/50 h-9 shrink-0 rounded-md text-sm tabular-nums outline-none focus-visible:ring-3 aria-selected:font-medium"
+                          >
+                            {{ option }}
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                </hlm-popover-content>
+              </hlm-popover>
+              @if (createdDate()) {
+                <button hlmBtn type="button" variant="ghost" size="icon" class="text-muted-foreground shrink-0" aria-label="თარიღის გასუფთავება" (click)="clearCreatedAt()">
+                  <ng-icon name="lucideX" />
+                </button>
+              }
             </div>
-            @if (isDelivery()) {
-              <div class="flex justify-between gap-3">
-                <dt class="text-platinum-60">მიწოდება</dt>
-                <dd class="text-platinum-90 tabular-nums">{{ formatPrice(deliveryPrice()) }} ₾</dd>
-              </div>
+            @if (!orderModel().created_at) {
+              <p class="text-platinum-50 mt-2.5 text-[13px] leading-snug sm:text-xs">თუ ცარიელია, ჩაიწერება მიმდინარე დრო</p>
             }
-            <div class="flex justify-between gap-3 border-t border-hairline-strong/50 pt-3">
-              <dt class="text-platinum-100 font-medium">ჯამი</dt>
-              <dd class="text-platinum-100 text-base font-semibold tabular-nums">{{ formatPrice(resolvedAmount()) }} ₾</dd>
-            </div>
-          </dl>
-          <label class="mt-4 block sm:max-w-xs">
-            <span class="text-platinum-70 mb-1.5 block text-sm font-medium">ჯამური თანხის შეცვლა (₾)</span>
-            <app-input [formField]="orderForm.amount" customClass="!h-11 !rounded-lg !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:!h-10 sm:!text-sm" type="text" [placeholder]="formatPrice(calculatedTotal())" />
-            <span class="text-platinum-50 mt-1.5 block text-[13px] sm:text-xs">თუ ცარიელია, დაითვლება ავტომატურად</span>
-          </label>
-        </section>
-
-        <div class="flex flex-col-reverse gap-2 border-t border-hairline-strong/50 pt-6 sm:flex-row sm:justify-end">
-          <button
-            type="submit"
-            [disabled]="isLoading()"
-            class="bg-green-60 hover:bg-green-70 focus-visible:outline-green-60 inline-flex h-11 w-full items-center sm:w-auto justify-center gap-2 rounded-lg px-4 text-[15px] font-medium text-white shadow-[0_1px_1px_rgba(33,33,33,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:h-10 sm:text-sm"
-          >
-            @if (isLoading()) {
-              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" class="animate-spin" aria-hidden="true">
-                <path d="M8 2a6 6 0 1 1-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-              </svg>
-              მუშავდება...
-            } @else {
-              {{ isEdit ? 'ცვლილებების შენახვა' : 'შეკვეთის შექმნა' }}
-            }
-          </button>
-          <button
-            type="button"
-            (click)="cancel()"
-            class="text-platinum-80 inline-flex h-11 w-full items-center sm:w-auto justify-center rounded-lg border border-hairline-strong/70 bg-white px-4 text-[15px] font-medium shadow-[0_1px_1px_rgba(33,33,33,0.04)] hover:bg-neutral-50 sm:h-10 sm:text-sm"
-          >
-            გაუქმება
-          </button>
+          </div>
         </div>
+      </section>
+
+      <section class="py-8">
+        <h2 class="text-platinum-100 text-base font-semibold">ჯამი</h2>
+        <dl class="bg-muted/60 mt-4 space-y-2.5 rounded-xl p-4 text-[15px] sm:text-sm">
+          <div class="flex justify-between gap-3">
+            <dt class="text-platinum-60">პროდუქტები ({{ items().length }})</dt>
+            <dd class="text-platinum-90 tabular-nums">{{ formatPrice(itemsTotal()) }} ₾</dd>
+          </div>
+          @if (isDelivery()) {
+            <div class="flex justify-between gap-3">
+              <dt class="text-platinum-60">მიწოდება</dt>
+              <dd class="text-platinum-90 tabular-nums">{{ formatPrice(deliveryPrice()) }} ₾</dd>
+            </div>
+          }
+          <div class="border-border flex justify-between gap-3 border-t pt-3">
+            <dt class="text-platinum-100 font-medium">ჯამი</dt>
+            <dd class="text-platinum-100 text-base font-semibold tabular-nums">{{ formatPrice(resolvedAmount()) }} ₾</dd>
+          </div>
+        </dl>
+        <div class="mt-6 sm:max-w-xs">
+          <label hlmLabel for="order-amount" class="text-platinum-80 mb-2.5">ჯამური თანხის შეცვლა (₾)</label>
+          <input
+            hlmInput
+            id="order-amount"
+            [formField]="orderForm.amount"
+            type="text"
+            inputmode="decimal"
+            [placeholder]="formatPrice(calculatedTotal())"
+          />
+          <p class="text-platinum-50 mt-2.5 text-[13px] leading-snug sm:text-xs">თუ ცარიელია, დაითვლება ავტომატურად</p>
+        </div>
+      </section>
+
+      <div class="border-hairline-strong/50 flex flex-col-reverse gap-2 border-t pt-6 sm:flex-row sm:justify-end">
+        <button hlmBtn type="button" variant="outline" class="w-full sm:w-auto" (click)="cancel()">გაუქმება</button>
+        <button hlmBtn type="submit" class="w-full sm:w-auto" [disabled]="isLoading()">
+          @if (isLoading()) {
+            <hlm-spinner />
+            მუშავდება...
+          } @else {
+            {{ isEdit ? 'ცვლილებების შენახვა' : 'შეკვეთის შექმნა' }}
+          }
+        </button>
       </div>
     </form>
   }
@@ -466,30 +550,28 @@
 <ng-template #segmented let-field="field" let-options="options" let-label="label" let-required="required">
   @let invalid = submitted() && field().invalid();
   <div>
-    <span class="text-platinum-70 mb-1.5 block text-sm font-medium" aria-hidden="true">
+    <p class="text-platinum-80 mb-2.5 text-sm leading-none font-medium" aria-hidden="true">
       {{ label }}
       @if (required) {
-        <span class="text-valencia-60">*</span>
+        <span class="text-destructive">*</span>
       }
-    </span>
-    <div
-      role="radiogroup"
+    </p>
+    <hlm-toggle-group
+      type="single"
+      spacing="1"
+      [nullable]="false"
+      [value]="field().value() || null"
+      (valueChange)="field().value.set($event)"
       [attr.aria-label]="label"
-      class="flex h-11 w-full rounded-lg bg-neutral-100 p-1 sm:h-10"
+      class="bg-muted grid w-full auto-cols-fr grid-flow-col rounded-xl p-1"
       [class.ring-1]="invalid"
-      [class.ring-valencia-50]="invalid"
+      [class.ring-destructive]="invalid"
     >
       @for (option of options; track option.value) {
-        <button
-          type="button"
-          role="radio"
-          [attr.aria-checked]="field().value() === option.value"
-          (click)="field().value.set(option.value)"
-          class="text-platinum-60 hover:text-platinum-90 aria-checked:text-platinum-100 flex-1 truncate rounded-md px-2 text-[15px] aria-checked:bg-white aria-checked:font-medium aria-checked:shadow-[0_0_0_1px_rgba(33,33,33,0.06),0_1px_2px_rgba(33,33,33,0.08)] sm:text-sm"
-        >
-          {{ option.label }}
+        <button hlmToggleGroupItem [value]="option.value" class="text-muted-foreground w-full min-w-0 rounded-lg px-2 hover:bg-transparent">
+          <span class="truncate">{{ option.label }}</span>
         </button>
       }
-    </div>
+    </hlm-toggle-group>
   </div>
 </ng-template>

@@ -9,11 +9,18 @@ import {
   signal,
 } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { ComboboxItems } from '@core/interfaces/combobox.interface';
-import { DropdownComponent } from '@shared/components/ui/dropdown/dropdown.component';
 import { PaginationComponent } from '@shared/components/ui/pagination/pagination.component';
-import { SharedModule } from '@shared/shared.module';
+import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch';
+import { HlmTableImports } from '@spartan-ng/helm/table';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { catchError, finalize, map, of, tap } from 'rxjs';
 import { AdminService } from '@core/services/admin/admin.service';
 import { ToastService } from '@core/services/toast.service';
@@ -29,9 +36,17 @@ interface CategoryWithDepth extends Category {
 @Component({
   selector: 'app-admin-categories',
   imports: [
-    SharedModule,
-    DropdownComponent,
+    RouterLink,
     PaginationComponent,
+    HlmAlertDialogImports,
+    HlmButtonImports,
+    HlmInputImports,
+    HlmSelectImports,
+    HlmSkeletonImports,
+    HlmSpinnerImports,
+    HlmSwitchImports,
+    HlmTableImports,
+    HlmTooltipImports,
   ],
   templateUrl: './admin-categories.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,6 +64,12 @@ export class AdminCategoriesComponent {
   readonly isDeleteModalOpen = signal<boolean>(false);
   readonly categoryToDelete = signal<number | null>(null);
   readonly expandedIds = signal<ReadonlySet<number>>(new Set());
+  readonly isDeleting = signal(false);
+  private readonly togglingIds = signal<ReadonlySet<number>>(new Set());
+
+  isToggling(id: number): boolean {
+    return this.togglingIds().has(id);
+  }
 
   readonly statusOptions: ComboboxItems[] = [
     { label: 'ყველა', value: 'all' },
@@ -56,8 +77,16 @@ export class AdminCategoriesComponent {
     { label: 'გამორთული', value: 'disabled' },
   ];
 
+  readonly statusToString = (value: string) =>
+    this.statusOptions.find((o) => o.value === value)?.label ?? '';
+
   readonly params = toSignal(this.route.queryParams, {
     initialValue: {} as Params,
+  });
+
+  readonly statusFilter = computed(() => {
+    const enabled = this.params()['enabled'];
+    return enabled === 'true' ? 'enabled' : enabled === 'false' ? 'disabled' : 'all';
   });
 
   private flattenTree(nodes: CategoryTreeNode[], ancestorIds: number[] = []): CategoryWithDepth[] {
@@ -307,14 +336,16 @@ export class AdminCategoriesComponent {
   }
 
   closeDeleteModal(): void {
+    if (this.isDeleting()) return;
     this.isDeleteModalOpen.set(false);
     this.categoryToDelete.set(null);
   }
 
   confirmDelete(): void {
     const categoryId = this.categoryToDelete();
-    if (categoryId === null) return;
+    if (categoryId === null || this.isDeleting()) return;
 
+    this.isDeleting.set(true);
     let toastParams: [string, string, number, 'success' | 'error'] | null =
       null;
 
@@ -338,6 +369,7 @@ export class AdminCategoriesComponent {
           if (toastParams) {
             this.toastService.add(...toastParams);
           }
+          this.isDeleting.set(false);
           this.closeDeleteModal();
         }),
       )
@@ -354,6 +386,8 @@ export class AdminCategoriesComponent {
   }
 
   toggleCategoryStatus(categoryId: number, currentStatus: boolean): void {
+    if (this.isToggling(categoryId)) return;
+    this.togglingIds.update((ids) => new Set(ids).add(categoryId));
     let toastParams: [string, string, number, 'success' | 'error'] | null =
       null;
 
@@ -371,12 +405,18 @@ export class AdminCategoriesComponent {
         }),
         catchError((error) => {
           toastParams = ['შეცდომა', error.error.message, 3000, 'error'];
+          this.allCategories.reload();
           return of(null);
         }),
         finalize(() => {
           if (toastParams) {
             this.toastService.add(...toastParams);
           }
+          this.togglingIds.update((ids) => {
+            const next = new Set(ids);
+            next.delete(categoryId);
+            return next;
+          });
         }),
       )
       .subscribe();

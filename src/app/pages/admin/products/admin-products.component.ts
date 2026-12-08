@@ -1,12 +1,21 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Router } from '@angular/router';
+import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { ComboboxItems } from '@core/interfaces/combobox.interface';
 import { CategoryTreeNode } from '@core/interfaces/categories.interface';
-import { DropdownComponent } from '@shared/components/ui/dropdown/dropdown.component';
-import { ComboboxComponent } from '@shared/components/ui/combobox/combobox.component';
 import { PaginationComponent } from '@shared/components/ui/pagination/pagination.component';
-import { SharedModule } from '@shared/shared.module';
+import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch';
+import { HlmTableImports } from '@spartan-ng/helm/table';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { catchError, finalize, map, of, tap } from 'rxjs';
 import { ProductResponse, ProductSearchResponse } from '@core/interfaces/products.interface';
 import { generateProductSlug } from '@utils/slug';
@@ -18,7 +27,23 @@ import { ToastService } from '@core/services/toast.service';
 
 @Component({
   selector: 'app-admin-products',
-  imports: [SharedModule, DropdownComponent, ComboboxComponent, PaginationComponent],
+  imports: [
+    DecimalPipe,
+    NgTemplateOutlet,
+    RouterLink,
+    PaginationComponent,
+    HlmAlertDialogImports,
+    HlmBadgeImports,
+    HlmButtonImports,
+    HlmComboboxImports,
+    HlmInputImports,
+    HlmSelectImports,
+    HlmSkeletonImports,
+    HlmSpinnerImports,
+    HlmSwitchImports,
+    HlmTableImports,
+    HlmTooltipImports,
+  ],
   templateUrl: './admin-products.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -33,6 +58,12 @@ export class AdminProductsComponent {
   readonly searchQuery = signal<string>('');
   readonly isDeleteModalOpen = signal<boolean>(false);
   readonly productToDelete = signal<string | null>(null);
+  readonly isDeleting = signal(false);
+  private readonly togglingIds = signal<ReadonlySet<string>>(new Set());
+
+  isToggling(id: string): boolean {
+    return this.togglingIds().has(id);
+  }
 
   discountedPrice(product: ProductResponse): number {
     return calculateDiscount(product.data);
@@ -48,6 +79,15 @@ export class AdminProductsComponent {
     { label: 'აქტიური', value: 'enabled' },
     { label: 'გამორთული', value: 'disabled' },
   ];
+
+  readonly sortToString = (value: string) =>
+    this.sortOptions.find((o) => o.value === value)?.label ?? '';
+
+  readonly statusToString = (value: string) =>
+    this.statusOptions.find((o) => o.value === value)?.label ?? '';
+
+  readonly categoryToString = (value: string) =>
+    this.categoryItems().find((o) => o.value === value)?.label ?? '';
 
   readonly params = toSignal(this.route.queryParams, {
     initialValue: {} as Params,
@@ -143,12 +183,11 @@ export class AdminProductsComponent {
       this.updateQueryParams({ parent_category_id: undefined, child_category_id: undefined, offset: 0 });
       return;
     }
-    const items = this.categoryItems();
-    const item = items.find((i) => i.value.endsWith(':' + value));
-    if (item && item.value.startsWith('0:')) {
-      this.updateQueryParams({ parent_category_id: value, child_category_id: undefined, offset: 0 });
+    const [level, id] = value.split(':');
+    if (level === '0') {
+      this.updateQueryParams({ parent_category_id: id, child_category_id: undefined, offset: 0 });
     } else {
-      this.updateQueryParams({ child_category_id: value, parent_category_id: undefined, offset: 0 });
+      this.updateQueryParams({ child_category_id: id, parent_category_id: undefined, offset: 0 });
     }
   }
 
@@ -185,14 +224,16 @@ export class AdminProductsComponent {
   }
 
   closeDeleteModal(): void {
+    if (this.isDeleting()) return;
     this.isDeleteModalOpen.set(false);
     this.productToDelete.set(null);
   }
 
   confirmDelete(): void {
     const productId = this.productToDelete();
-    if (productId === null) return;
+    if (productId === null || this.isDeleting()) return;
 
+    this.isDeleting.set(true);
     let toastParams: [string, string, number, 'success' | 'error'] | null = null;
 
     this.adminService
@@ -210,6 +251,7 @@ export class AdminProductsComponent {
           if (toastParams) {
             this.toastService.add(...toastParams);
           }
+          this.isDeleting.set(false);
           this.closeDeleteModal();
         }),
       )
@@ -226,6 +268,8 @@ export class AdminProductsComponent {
   }
 
   toggleProductStatus(productId: string, currentStatus: boolean): void {
+    if (this.isToggling(productId)) return;
+    this.togglingIds.update((ids) => new Set(ids).add(productId));
     let toastParams: [string, string, number, 'success' | 'error'] | null = null;
 
     this.adminService
@@ -242,12 +286,18 @@ export class AdminProductsComponent {
         }),
         catchError((error) => {
           toastParams = ['შეცდომა', error.error.message, 3000, 'error'];
+          this.searchResponse.reload();
           return of(null);
         }),
         finalize(() => {
           if (toastParams) {
             this.toastService.add(...toastParams);
           }
+          this.togglingIds.update((ids) => {
+            const next = new Set(ids);
+            next.delete(productId);
+            return next;
+          });
         }),
       )
       .subscribe();

@@ -1,4 +1,23 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  lucideCalendar,
+  lucideClock,
+  lucidePackage,
+  lucidePlus,
+  lucideTrash2,
+  lucideX,
+} from '@ng-icons/lucide';
+import { HlmCalendarImports } from '@spartan-ng/helm/calendar';
+import { HlmPopoverImports } from '@spartan-ng/helm/popover';
+import { BrnAutocomplete } from '@spartan-ng/brain/autocomplete';
 import { ActivatedRoute, Router } from '@angular/router';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { form, FormField, required } from '@angular/forms/signals';
@@ -18,9 +37,16 @@ import {
 } from '@core/interfaces/products.interface';
 import { AdminService } from '@core/services/admin/admin.service';
 import { ToastService } from '@core/services/toast.service';
-import { ComboboxComponent } from '@shared/components/ui/combobox/combobox.component';
-import { DropdownComponent } from '@shared/components/ui/dropdown/dropdown.component';
-import { InputComponent } from '@shared/components/ui/input/input.component';
+import { HlmAutocompleteImports } from '@spartan-ng/helm/autocomplete';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
+import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import { SharedModule } from '@shared/shared.module';
 import { colorLabels } from '@utils/colors';
 import { organizationTypes } from '@utils/organizationTypes';
@@ -32,7 +58,24 @@ const EMPTY_SEARCH: ProductSearchResponse = { products: [], total: 0, limit: 0, 
 
 @Component({
   selector: 'app-admin-order-form',
-  imports: [SharedModule, InputComponent, FormField, ComboboxComponent, DropdownComponent],
+  imports: [
+    SharedModule,
+    FormField,
+    NgIcon,
+    HlmAutocompleteImports,
+    HlmButtonImports,
+    HlmCalendarImports,
+    HlmCheckboxImports,
+    HlmPopoverImports,
+    HlmComboboxImports,
+    HlmInputImports,
+    HlmLabelImports,
+    HlmSelectImports,
+    HlmSkeletonImports,
+    HlmSpinnerImports,
+    HlmToggleGroupImports,
+  ],
+  providers: [provideIcons({ lucideCalendar, lucideClock, lucidePackage, lucidePlus, lucideTrash2, lucideX })],
   templateUrl: './admin-order-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -109,6 +152,19 @@ export class AdminOrderFormComponent {
     { label: 'მეორე დღეს', value: 'next_day' },
   ];
 
+  readonly organizationTypeToString = (value: string) =>
+    this.itemLabel(this.organizationTypes, value);
+  readonly regionToString = (value: string) => this.itemLabel(this.regionOptions, value);
+  readonly colorToString = (value: string) => this.itemLabel(this.colorOptions, value);
+  readonly statusToString = (value: string) => this.itemLabel(this.statusOptions, value);
+  readonly paymentMethodToString = (value: string) =>
+    this.itemLabel(this.paymentMethodOptions, value);
+  readonly productToString = (product: ProductResponse) => product?.data.name ?? '';
+
+  itemLabel(items: readonly ComboboxItems[], value: string): string {
+    return items.find((item) => item.value === value)?.label ?? '';
+  }
+
   private readonly defaultModel: OrderFormFields = {
     status: 'created',
     customer_type: 'individual',
@@ -169,6 +225,7 @@ export class AdminOrderFormComponent {
 
   readonly searchQuery = signal('');
   readonly searchTerm = signal('');
+  private readonly productAutocomplete = viewChild(BrnAutocomplete);
 
   readonly searchResource = rxResource({
     defaultValue: EMPTY_SEARCH,
@@ -194,6 +251,67 @@ export class AdminOrderFormComponent {
     const price = Number(this.orderModel().delivery_price.trim());
     return isNaN(price) || price < 0 ? 0 : price;
   });
+
+  readonly today = new Date();
+  readonly createdDateOpen = signal(false);
+
+  readonly createdDate = computed(() => {
+    const value = this.orderModel().created_at;
+    return value ? new Date(`${value.slice(0, 10)}T00:00:00`) : undefined;
+  });
+
+  readonly createdTime = computed(() => this.orderModel().created_at.slice(11, 16));
+
+  readonly createdDateLabel = computed(() => {
+    const date = this.createdDate();
+    if (!date) return 'აირჩიეთ თარიღი';
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  });
+
+  onCreatedDateChange(date: Date | undefined): void {
+    this.createdDateOpen.set(false);
+    if (!date) return;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    const now = new Date();
+    const time = this.createdTime() || `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    this.orderForm.created_at().value.set(`${day}T${time}`);
+  }
+
+  readonly hourOptions = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+  readonly minuteOptions = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+
+  readonly createdHour = computed(() => this.createdTime().slice(0, 2) || null);
+  readonly createdMinute = computed(() => this.createdTime().slice(3, 5) || null);
+
+  readonly createdTimeOpen = signal(false);
+
+  onCreatedTimeOpenChange(open: boolean): void {
+    this.createdTimeOpen.set(open);
+    if (!open) return;
+    requestAnimationFrame(() =>
+      document
+        .querySelectorAll<HTMLElement>('[data-slot=time-picker] [data-selected]')
+        .forEach((el) => {
+          const list = el.parentElement;
+          if (list) list.scrollTop = el.offsetTop - list.clientHeight / 2 + el.offsetHeight / 2;
+        }),
+    );
+  }
+
+  onCreatedTimeChange(part: 'hour' | 'minute', value: string | null | undefined): void {
+    const day =
+      this.orderModel().created_at.slice(0, 10) ||
+      this.toLocalDateTime(new Date().toISOString()).slice(0, 10);
+    if (!value) return;
+    const hour = part === 'hour' ? value : (this.createdHour() ?? '00');
+    const minute = part === 'minute' ? value : (this.createdMinute() ?? '00');
+    this.orderForm.created_at().value.set(`${day}T${hour}:${minute}`);
+  }
+
+  clearCreatedAt(): void {
+    this.orderForm.created_at().value.set('');
+  }
 
   readonly calculatedTotal = computed(() => this.itemsTotal() + this.deliveryPrice());
 
@@ -293,14 +411,20 @@ export class AdminOrderFormComponent {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
   }
 
-  onSearchInput(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
+  onSearchChange(value: string): void {
     this.searchQuery.set(value);
     clearTimeout(this.searchTimer);
     this.searchTimer = window.setTimeout(() => this.searchTerm.set(value.trim()), 350);
   }
 
+  onProductPicked(product: ProductResponse | null | undefined): void {
+    if (!product) return;
+    this.addProduct(product);
+  }
+
   clearSearch(): void {
+    clearTimeout(this.searchTimer);
+    this.productAutocomplete()?.resetValue();
     this.searchQuery.set('');
     this.searchTerm.set('');
   }
@@ -368,12 +492,11 @@ export class AdminOrderFormComponent {
     this.updateItem(index, { price: isNaN(price) || price < 0 ? 0 : price });
   }
 
-  onItemColorChange(index: number, color: string | undefined): void {
+  onItemColorChange(index: number, color: string | null | undefined): void {
     this.updateItem(index, { color: color ?? '' });
   }
 
-  onProductExchangeChange(event: Event): void {
-    const checked = (event.target as HTMLInputElement).checked;
+  onProductExchangeChange(checked: boolean): void {
     this.orderModel.update((model) => ({
       ...model,
       is_product_exchange: checked,

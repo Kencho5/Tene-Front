@@ -1,9 +1,9 @@
 <article
-  (click)="onCardClick()"
-  (keydown.enter)="onCardClick()"
+  (click)="view.emit()"
+  (keydown.enter)="view.emit()"
   tabindex="0"
   [attr.aria-label]="task().title"
-  class="group focus-visible:outline-green-60 relative cursor-pointer rounded-lg bg-white p-3.5 shadow-[0_0_0_1px_rgba(33,33,33,0.06),0_1px_2px_rgba(33,33,33,0.06)] hover:shadow-[0_0_0_1px_rgba(33,33,33,0.1),0_2px_6px_rgba(33,33,33,0.08)] focus-visible:outline-2"
+  class="group bg-card focus-visible:ring-ring/50 relative cursor-pointer rounded-lg p-3.5 shadow-[0_0_0_1px_rgba(33,33,33,0.06),0_1px_2px_rgba(33,33,33,0.06)] outline-none hover:shadow-[0_0_0_1px_rgba(33,33,33,0.1),0_2px_6px_rgba(33,33,33,0.08)] focus-visible:ring-3"
 >
   <div class="flex items-start gap-2">
     <h3 class="text-platinum-90 line-clamp-2 min-w-0 flex-1 text-[15px] leading-snug sm:text-sm">
@@ -11,95 +11,43 @@
     </h3>
 
     <div
-      class="-mt-1 -mr-1.5 flex shrink-0 items-center sm:group-hover:opacity-100 sm:focus-within:opacity-100"
-      [class.sm:opacity-0]="!menuOpen() && !stateOpen()"
+      class="-mt-1 -mr-1.5 flex shrink-0 items-center sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 sm:has-[[aria-expanded=true]]:opacity-100"
     >
-      <div class="relative" (outsideClick)="closeState()">
-        <button
-          type="button"
-          (click)="toggleState($event)"
-          aria-haspopup="menu"
-          [attr.aria-expanded]="stateOpen()"
-          aria-label="სტატუსის შეცვლა"
-          class="text-platinum-40 hover:text-platinum-80 inline-flex size-9 items-center justify-center rounded-md hover:bg-neutral-100 sm:size-7"
-        >
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M2.5 5.5h9M9 3l2.5 2.5L9 8M13.5 10.5h-9M7 8l-2.5 2.5L7 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </button>
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-sm"
+        type="button"
+        [hlmDropdownMenuTrigger]="stateMenu"
+        align="end"
+        (click)="$event.stopPropagation()"
+        (keydown.enter)="$event.stopPropagation()"
+        aria-label="სტატუსის შეცვლა"
+        class="text-platinum-40 hover:text-platinum-80 sm:size-7"
+      >
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2.5 5.5h9M9 3l2.5 2.5L9 8M13.5 10.5h-9M7 8l-2.5 2.5L7 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
 
-        @if (stateOpen()) {
-          <div
-            role="menu"
-            class="absolute top-full right-0 z-30 mt-1 w-44 rounded-lg border border-neutral-200 bg-white p-1 shadow-[0_8px_24px_rgba(33,33,33,0.12)]"
-          >
-            @for (s of states; track s) {
-              <button
-                type="button"
-                role="menuitemradio"
-                [attr.aria-checked]="task().state === s"
-                (click)="selectState(s, $event)"
-                class="text-platinum-80 hover:text-platinum-100 aria-checked:text-platinum-100 flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm hover:bg-neutral-100 aria-checked:font-medium"
-              >
-                <span class="size-2 shrink-0 rounded-full" [class]="stateDots[s]"></span>
-                <span class="flex-1">{{ stateLabels[s] }}</span>
-                @if (task().state === s) {
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" class="text-green-60" aria-hidden="true">
-                    <path d="M13 4 6 11 3 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                }
-              </button>
-            }
-          </div>
-        }
-      </div>
-
-      <div class="relative" (outsideClick)="closeMenu()">
-        <button
-          type="button"
-          (click)="toggleMenu($event)"
-          aria-haspopup="menu"
-          [attr.aria-expanded]="menuOpen()"
-          aria-label="მენიუ"
-          class="text-platinum-40 hover:text-platinum-80 inline-flex size-9 items-center justify-center rounded-md hover:bg-neutral-100 sm:size-7"
-        >
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <circle cx="3.5" cy="8" r="1.1" fill="currentColor" />
-            <circle cx="8" cy="8" r="1.1" fill="currentColor" />
-            <circle cx="12.5" cy="8" r="1.1" fill="currentColor" />
-          </svg>
-        </button>
-
-        @if (menuOpen()) {
-          <div
-            role="menu"
-            class="absolute top-full right-0 z-30 mt-1 w-40 rounded-lg border border-neutral-200 bg-white p-1 shadow-[0_8px_24px_rgba(33,33,33,0.12)]"
-          >
-            <button
-              type="button"
-              role="menuitem"
-              (click)="onEdit($event)"
-              class="text-platinum-80 hover:text-platinum-100 flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm hover:bg-neutral-100"
-            >
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" class="text-platinum-40" aria-hidden="true">
-                <path d="M11.33 2A1.88 1.88 0 0 1 14 4.67l-9 9-3.67 1 1-3.67 9-9Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              რედაქტირება
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              (click)="onDelete($event)"
-              class="text-valencia-70 hover:bg-valencia-10 flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm"
-            >
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M2.67 4h10.66M6.33 4V2.67h3.34V4M4 4l.67 9.33h6.66L12 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              წაშლა
-            </button>
-          </div>
-        }
-      </div>
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-sm"
+        type="button"
+        [hlmDropdownMenuTrigger]="actionsMenu"
+        align="end"
+        (click)="$event.stopPropagation()"
+        (keydown.enter)="$event.stopPropagation()"
+        aria-label="მენიუ"
+        class="text-platinum-40 hover:text-platinum-80 sm:size-7"
+      >
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="3.5" cy="8" r="1.1" fill="currentColor" />
+          <circle cx="8" cy="8" r="1.1" fill="currentColor" />
+          <circle cx="12.5" cy="8" r="1.1" fill="currentColor" />
+        </svg>
+      </button>
     </div>
   </div>
 
@@ -108,7 +56,7 @@
   }
 
   @if (firstImage(); as image) {
-    <div class="mt-3 h-28 overflow-hidden rounded-md bg-neutral-100">
+    <div class="bg-muted mt-3 h-28 overflow-hidden rounded-md">
       <img [src]="image.url" alt="" class="size-full object-cover" />
     </div>
   }
@@ -116,7 +64,7 @@
   <div class="text-platinum-50 mt-3 flex items-center gap-3 text-[13px] sm:text-xs">
     <span class="inline-flex items-center gap-1.5" [title]="'პრიორიტეტი: ' + priorityMeta().label">
       @if (task().priority === 'urgent') {
-        <span class="bg-valencia-60 inline-flex size-3.5 items-center justify-center rounded-[3px] text-[10px] leading-none font-bold text-white" aria-hidden="true">!</span>
+        <span class="bg-destructive inline-flex size-3.5 items-center justify-center rounded-[3px] text-[10px] leading-none font-bold text-white" aria-hidden="true">!</span>
       } @else {
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
           <rect x="1.5" y="8" width="2.5" height="4" rx="0.6" class="fill-platinum-60" />
@@ -124,7 +72,7 @@
           <rect x="10" y="2" width="2.5" height="10" rx="0.6" [class]="priorityMeta().level >= 3 ? 'fill-platinum-60' : 'fill-platinum-20'" />
         </svg>
       }
-      <span [class.text-valencia-70]="task().priority === 'urgent'">{{ priorityMeta().label }}</span>
+      <span [class.text-destructive]="task().priority === 'urgent'">{{ priorityMeta().label }}</span>
     </span>
 
     @if (imageCount() > 0) {
@@ -158,3 +106,32 @@
     <span class="ml-auto tabular-nums">#{{ task().id }}</span>
   </div>
 </article>
+
+<ng-template #stateMenu>
+  <hlm-dropdown-menu class="w-48">
+    @for (s of states; track s) {
+      <button hlmDropdownMenuRadio [checked]="task().state === s" [keepOpen]="false" (triggered)="selectState(s)">
+        <span class="size-2 shrink-0 rounded-full" [class]="stateDots[s]"></span>
+        {{ stateLabels[s] }}
+        <hlm-dropdown-menu-radio-indicator class="text-green-60" />
+      </button>
+    }
+  </hlm-dropdown-menu>
+</ng-template>
+
+<ng-template #actionsMenu>
+  <hlm-dropdown-menu class="w-44">
+    <button hlmDropdownMenuItem (triggered)="edit.emit()">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" class="text-platinum-40" aria-hidden="true">
+        <path d="M11.33 2A1.88 1.88 0 0 1 14 4.67l-9 9-3.67 1 1-3.67 9-9Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      რედაქტირება
+    </button>
+    <button hlmDropdownMenuItem variant="destructive" (triggered)="delete.emit()">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M2.67 4h10.66M6.33 4V2.67h3.34V4M4 4l.67 9.33h6.66L12 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      წაშლა
+    </button>
+  </hlm-dropdown-menu>
+</ng-template>

@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
 import { AdminService } from '@core/services/admin/admin.service';
 import { ToastService } from '@core/services/toast.service';
 import {
@@ -10,8 +9,14 @@ import {
   TaskState,
 } from '@core/interfaces/admin/tasks.interface';
 import { ComboboxItems } from '@core/interfaces/combobox.interface';
-import { DropdownComponent } from '@shared/components/ui/dropdown/dropdown.component';
-import { SharedModule } from '@shared/shared.module';
+import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { catchError, of, tap } from 'rxjs';
 import { TaskCardComponent } from './task-card/task-card.component';
 import { TaskEditorComponent } from './task-editor/task-editor.component';
@@ -27,9 +32,14 @@ const PAGE_SIZE = 10;
 @Component({
   selector: 'app-admin-tasks',
   imports: [
-    SharedModule,
-    FormsModule,
-    DropdownComponent,
+    HlmAlertDialogImports,
+    HlmButtonImports,
+    HlmDialogImports,
+    HlmSelectImports,
+    HlmSkeletonImports,
+    HlmSpinnerImports,
+    HlmToggleGroupImports,
+    HlmTooltipImports,
     TaskCardComponent,
     TaskEditorComponent,
   ],
@@ -71,6 +81,7 @@ export class AdminTasksComponent {
 
   readonly deleteOpen = signal(false);
   readonly taskToDelete = signal<number | null>(null);
+  readonly isDeleting = signal(false);
 
   readonly columns: Column[] = [
     { state: 'todo', label: 'გასაკეთებელი', accent: 'bg-platinum-40' },
@@ -86,6 +97,9 @@ export class AdminTasksComponent {
     { label: 'მაღალი', value: 'high' },
     { label: 'სასწრაფო', value: 'urgent' },
   ];
+
+  readonly priorityToString = (value: string) =>
+    this.priorityOptions.find((o) => o.value === value)?.label ?? '';
 
   private readonly emptyResponse = (state: TaskState): TaskListResponse => ({
     tasks: [],
@@ -163,7 +177,11 @@ export class AdminTasksComponent {
     this.offsets.update((o) => ({ ...o, [state]: o[state] + PAGE_SIZE }));
   }
 
-  onPriorityChange(value: string | undefined): void {
+  onMobileStateChange(value: unknown): void {
+    if (typeof value === 'string') this.mobileState.set(value as TaskState);
+  }
+
+  onPriorityChange(value: string | null | undefined): void {
     this.priorityFilter.set(!value || value === 'all' ? undefined : (value as TaskPriority));
     this.offsets.set({ todo: 0, in_progress: 0, review: 0, done: 0 });
   }
@@ -189,7 +207,6 @@ export class AdminTasksComponent {
 
   closeEditor(): void {
     this.editorOpen.set(false);
-    this.editingTask.set(null);
   }
 
   private reloadAll(): void {
@@ -228,13 +245,15 @@ export class AdminTasksComponent {
   }
 
   closeDelete(): void {
+    if (this.isDeleting()) return;
     this.deleteOpen.set(false);
     this.taskToDelete.set(null);
   }
 
   confirmDelete(): void {
     const id = this.taskToDelete();
-    if (id == null) return;
+    if (id == null || this.isDeleting()) return;
+    this.isDeleting.set(true);
     this.adminService
       .deleteTask(id)
       .pipe(
@@ -247,6 +266,9 @@ export class AdminTasksComponent {
           return of(null);
         }),
       )
-      .subscribe(() => this.closeDelete());
+      .subscribe(() => {
+        this.isDeleting.set(false);
+        this.closeDelete();
+      });
   }
 }

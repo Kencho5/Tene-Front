@@ -7,7 +7,12 @@ import {
   signal,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { SharedModule } from '@shared/shared.module';
+import { NgTemplateOutlet } from '@angular/common';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { AdminService } from '@core/services/admin/admin.service';
 import { ProductsService } from '@core/services/products/products.service';
 import { ToastService } from '@core/services/toast.service';
@@ -17,7 +22,14 @@ import { catchError, finalize, of, tap } from 'rxjs';
 
 @Component({
   selector: 'app-admin-top-products',
-  imports: [SharedModule],
+  imports: [
+    NgTemplateOutlet,
+    HlmButtonImports,
+    HlmInputImports,
+    HlmSkeletonImports,
+    HlmSpinnerImports,
+    HlmTooltipImports,
+  ],
   templateUrl: './admin-top-products.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

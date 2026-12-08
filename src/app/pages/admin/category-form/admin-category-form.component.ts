@@ -9,21 +9,26 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { form, FormField, required } from '@angular/forms/signals';
 import { ToastService } from '@core/services/toast.service';
-import { SharedModule } from '@shared/shared.module';
-import { InputComponent } from '@shared/components/ui/input/input.component';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch';
+import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { catchError, Observable, of, switchMap } from 'rxjs';
 import { AdminService } from '@core/services/admin/admin.service';
 import { CompressImageService } from '@core/services/compress-image.service';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ComboboxItems } from '@core/interfaces/combobox.interface';
-import { ComboboxComponent } from '@shared/components/ui/combobox/combobox.component';
 import {
   Category,
   CategoryRequest,
 } from '@core/interfaces/admin/categories.interface';
 import { CategoryTreeNode } from '@core/interfaces/categories.interface';
 import { generateSlug } from '@utils/slug';
-import { flattenCategoryTree, addNoneOption } from '@utils/category';
+import { flattenCategoryTree } from '@utils/category';
 
 interface CategoryFormData {
   name: string;
@@ -36,7 +41,17 @@ interface CategoryFormData {
 
 @Component({
   selector: 'app-admin-category-form',
-  imports: [SharedModule, InputComponent, FormField, ComboboxComponent],
+  imports: [
+    FormField,
+    HlmButtonImports,
+    HlmComboboxImports,
+    HlmInputImports,
+    HlmLabelImports,
+    HlmSpinnerImports,
+    HlmSwitchImports,
+    HlmTextareaImports,
+    HlmTooltipImports,
+  ],
   templateUrl: './admin-category-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -141,10 +156,7 @@ export class AdminCategoryFormComponent {
         ? this.filterOutCategory(tree.categories, currentId)
         : tree.categories;
 
-      const flattenedCategories = flattenCategoryTree(filteredCategories);
-      const options = addNoneOption(flattenedCategories);
-
-      this.categoryOptions.set(options);
+      this.categoryOptions.set(flattenCategoryTree(filteredCategories));
     });
   }
 
@@ -294,28 +306,26 @@ export class AdminCategoryFormComponent {
   }
 
   onParentCategoryChange(value: string | undefined): void {
-    const parentId = value === 'null' || !value ? null : Number(value);
+    const parentId = value ? Number(value.split(':')[1]) : null;
     this.categoryModel.update((model) => ({ ...model, parent_id: parentId }));
   }
 
   readonly selectedParentValue = computed(() => {
     const parentId = this.categoryModel().parent_id;
-    if (parentId === null) return 'null';
-
-    // Find the item with this ID and return its full value (depth:id)
-    const item = this.categoryOptions().find((opt) => {
-      const actualId = opt.value.split(':')[1] || opt.value;
-      return actualId === String(parentId);
-    });
-
-    return item ? item.value : String(parentId);
+    if (parentId === null) return null;
+    const item = this.categoryOptions().find((opt) => opt.value.split(':')[1] === String(parentId));
+    return item?.value ?? null;
   });
 
-  toggleEnabled(): void {
-    this.categoryModel.update((model) => ({
-      ...model,
-      enabled: !model.enabled,
-    }));
+  readonly categoryToString = (value: string) =>
+    this.categoryOptions().find((o) => o.value === value)?.label ?? '';
+
+  depthOf(value: string): number {
+    return Number(value.split(':')[0]) || 0;
+  }
+
+  setEnabled(enabled: boolean): void {
+    this.categoryModel.update((model) => ({ ...model, enabled }));
   }
 
   async onImageSelect(event: Event): Promise<void> {

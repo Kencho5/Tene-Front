@@ -1,7 +1,8 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { map } from 'rxjs';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router } from '@angular/router';
-import { OutsideClickDirective } from '@core/directives/outside-click.directive';
 import { ComboboxItems } from '@core/interfaces/combobox.interface';
 import {
   Order,
@@ -9,10 +10,22 @@ import {
   OrderItem,
   OrderStatus,
 } from '@core/interfaces/products.interface';
-import { ComboboxComponent } from '@shared/components/ui/combobox/combobox.component';
-import { DropdownComponent } from '@shared/components/ui/dropdown/dropdown.component';
-import { MultiDropdownComponent } from '@shared/components/ui/multi-dropdown/multi-dropdown.component';
 import { PaginationComponent } from '@shared/components/ui/pagination/pagination.component';
+import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmCalendarImports } from '@spartan-ng/helm/calendar';
+import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
+import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmPopoverImports } from '@spartan-ng/helm/popover';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSheetImports } from '@spartan-ng/helm/sheet';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmTableImports } from '@spartan-ng/helm/table';
+import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import {
   LightboxComponent,
   LightboxImage,
@@ -31,6 +44,7 @@ import { OrderCommentImage } from '@core/interfaces/products.interface';
 import { AdminService } from '@core/services/admin/admin.service';
 import { AuthService } from '@core/services/auth/auth-service.service';
 import { ToastService } from '@core/services/toast.service';
+import { formatShortGeorgianDate, provideGeorgianCalendar } from '@utils/georgian-calendar';
 
 type MultiFilterKey = 'status' | 'payment_method' | 'delivery_type' | 'fulfillment_method';
 
@@ -50,14 +64,26 @@ interface FilterChip {
   selector: 'app-admin-orders',
   imports: [
     SharedModule,
-    OutsideClickDirective,
-    ComboboxComponent,
-    DropdownComponent,
-    MultiDropdownComponent,
     PaginationComponent,
     LightboxComponent,
+    HlmAlertDialogImports,
+    HlmBadgeImports,
+    HlmButtonImports,
+    HlmCalendarImports,
+    HlmCheckboxImports,
+    HlmComboboxImports,
+    HlmInputImports,
+    HlmLabelImports,
+    HlmPopoverImports,
+    HlmSelectImports,
+    HlmSheetImports,
+    HlmSkeletonImports,
+    HlmSpinnerImports,
+    HlmTableImports,
+    HlmToggleGroupImports,
   ],
   templateUrl: './admin-orders.component.html',
+  providers: [provideGeorgianCalendar()],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'onEscape()' },
 })
@@ -180,6 +206,16 @@ export class AdminOrdersComponent {
       items: this.fulfillmentMethodOptions,
     },
   ];
+
+  readonly statusToString = (value: string) => this.itemLabel(this.orderStatusOptions, value);
+  readonly sourceToString = (value: string) => this.itemLabel(this.sourceOptions, value);
+  readonly presetToString = (value: string) => this.itemLabel(this.datePresets, value);
+  readonly cityToString = (value: string) => this.itemLabel(this.cityOptions, value);
+  readonly uploadedByToString = (value: string) => this.itemLabel(this.uploadedByOptions(), value);
+
+  itemLabel(items: readonly ComboboxItems[], value: string): string {
+    return items.find((item) => item.value === value)?.label ?? '';
+  }
 
   readonly isOperator = computed(() => this.authService.isOperator());
 
@@ -859,26 +895,6 @@ export class AdminOrdersComponent {
     });
   }
 
-  onFromDateChange(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    this.fromDate.set(value);
-    this.selectedPreset.set(value || this.toDate() ? '' : 'all');
-    this.updateQueryParams({
-      from_date: value ? this.startOfLocalDay(value) : undefined,
-      offset: 0,
-    });
-  }
-
-  onToDateChange(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    this.toDate.set(value);
-    this.selectedPreset.set(value || this.fromDate() ? '' : 'all');
-    this.updateQueryParams({
-      to_date: value ? this.endOfLocalDay(value) : undefined,
-      offset: 0,
-    });
-  }
-
   readonly datePresets: ComboboxItems[] = [
     { label: 'ყველა დრო', value: 'all' },
     { label: 'დღეს', value: 'today' },
@@ -894,6 +910,68 @@ export class AdminOrdersComponent {
   readonly selectedPreset = signal(
     this.route.snapshot.queryParams['from_date'] || this.route.snapshot.queryParams['to_date'] ? '' : 'all',
   );
+
+  readonly rangeOpen = signal(false);
+  readonly today = new Date();
+  readonly rangeMonths = toSignal(
+    inject(BreakpointObserver)
+      .observe('(min-width: 768px)')
+      .pipe(map((state) => (state.matches ? 2 : 1))),
+    { initialValue: 1 },
+  );
+  private readonly draftRangeStart = signal<Date | undefined>(undefined);
+
+  readonly rangeStart = computed(() => this.draftRangeStart() ?? this.parseDateInput(this.fromDate()));
+  readonly rangeEnd = computed(() =>
+    this.draftRangeStart() ? undefined : this.parseDateInput(this.toDate()),
+  );
+
+  readonly rangeLabel = computed(() => {
+    const from = this.parseDateInput(this.fromDate());
+    const to = this.parseDateInput(this.toDate());
+    if (from && to) {
+      return from.getTime() === to.getTime()
+        ? this.formatShortDate(from)
+        : `${this.formatShortDate(from)} – ${this.formatShortDate(to)}`;
+    }
+    if (from) return `${this.formatShortDate(from)}-დან`;
+    if (to) return `${this.formatShortDate(to)}-მდე`;
+    return 'თარიღი';
+  });
+
+  onRangeStartChange(date: Date | undefined): void {
+    this.draftRangeStart.set(date);
+  }
+
+  onRangeEndChange(date: Date | undefined): void {
+    const start = this.draftRangeStart();
+    if (!start || !date) return;
+    const from = this.localDateInput(start);
+    const to = this.localDateInput(date);
+    this.draftRangeStart.set(undefined);
+    this.fromDate.set(from);
+    this.toDate.set(to);
+    this.selectedPreset.set('');
+    this.updateQueryParams({
+      from_date: this.startOfLocalDay(from),
+      to_date: this.endOfLocalDay(to),
+      offset: 0,
+    });
+    this.rangeOpen.set(false);
+  }
+
+  onRangeOpenChange(open: boolean): void {
+    this.rangeOpen.set(open);
+    if (!open) this.draftRangeStart.set(undefined);
+  }
+
+  private parseDateInput(value: string): Date | undefined {
+    return value ? new Date(`${value}T00:00:00`) : undefined;
+  }
+
+  private formatShortDate(date: Date): string {
+    return formatShortGeorgianDate(date);
+  }
 
   constructor() {
     const { from_date, to_date } = this.route.snapshot.queryParams;

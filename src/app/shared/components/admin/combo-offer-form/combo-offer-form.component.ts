@@ -10,7 +10,15 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { catchError, finalize, map, of } from 'rxjs';
-import { SharedModule } from '@shared/shared.module';
+import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch';
+import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
+import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import { AdminService } from '@core/services/admin/admin.service';
 import {
   ComboOffer,
@@ -28,7 +36,18 @@ interface ComboItemDraft {
 
 @Component({
   selector: 'app-combo-offer-form',
-  imports: [SharedModule],
+  imports: [
+    DecimalPipe,
+    NgTemplateOutlet,
+    HlmButtonImports,
+    HlmInputImports,
+    HlmInputGroupImports,
+    HlmLabelImports,
+    HlmSpinnerImports,
+    HlmSwitchImports,
+    HlmTextareaImports,
+    HlmToggleGroupImports,
+  ],
   templateUrl: './combo-offer-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -103,6 +122,8 @@ export class ComboOfferFormComponent implements OnInit {
 
   readonly isEdit = computed(() => this.offer() !== null);
 
+  readonly idPrefix = computed(() => 'combo-' + (this.offer()?.id ?? 'new'));
+
   readonly bundlePriceInvalid = computed(() => !(Number(this.bundlePrice()) > 0));
 
   ngOnInit(): void {
@@ -160,6 +181,18 @@ export class ComboOfferFormComponent implements OnInit {
 
   clearMain(): void {
     this.mainProduct.set(null);
+  }
+
+  clearSearch(kind: 'main' | 'item'): void {
+    clearTimeout(kind === 'main' ? this.mainTimer : this.itemTimer);
+    const query = kind === 'main' ? this.mainQuery : this.itemQuery;
+    const term = kind === 'main' ? this.mainTerm : this.itemTerm;
+    query.set('');
+    term.set('');
+  }
+
+  onPricingTypeChange(value: unknown): void {
+    if (value === 'addon_price' || value === 'bundle_price') this.pricingType.set(value);
   }
 
   addItem(product: ComboProduct): void {

@@ -1,197 +1,107 @@
-<header class="mx-4 flex h-16 items-center gap-2 border-b border-neutral-200/80 sm:mx-6 sm:gap-3 lg:mx-8">
-  <button
-    type="button"
-    (click)="menuToggle.emit()"
-    aria-label="მენიუს გახსნა"
-    class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-platinum-60 transition-colors hover:bg-neutral-200/50 hover:text-platinum-100 focus-visible:outline-2 focus-visible:outline-green-60 lg:hidden"
-  >
-    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-    </svg>
-  </button>
+<header class="border-border mx-4 flex h-16 items-center gap-2 border-b sm:mx-6 sm:gap-3 lg:mx-8">
+  @if (sidebar.isMobile()) {
+    <button
+      hlmBtn
+      variant="ghost"
+      size="icon-sm"
+      type="button"
+      class="text-muted-foreground hover:text-foreground"
+      aria-label="მენიუს გახსნა"
+      (click)="sidebar.setOpenMobile(true)"
+    >
+      <ng-icon name="lucideMenu" class="text-lg" />
+    </button>
+  }
 
   <button
+    hlmBtn
+    variant="outline"
+    size="icon-sm"
     type="button"
-    (click)="goBack()"
+    class="text-muted-foreground hover:text-foreground"
     aria-label="უკან"
-    title="უკან"
-    class="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-white text-platinum-60 shadow-[0_1px_1px_rgba(33,33,33,0.04)] transition-colors hover:bg-neutral-50 hover:text-platinum-100 focus-visible:outline-2 focus-visible:outline-green-60"
+    hlmTooltip="უკან"
+    (click)="goBack()"
   >
-    <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-      <path d="M11.25 13.5 6.75 9l4.5-4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
+    <ng-icon name="lucideChevronLeft" />
   </button>
 
-  <div class="relative min-w-0 flex-1 sm:max-w-md">
-    <label for="admin-search" class="sr-only">გვერდების ძიება</label>
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-platinum-50"
-      aria-hidden="true"
-    >
-      <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4" />
-      <path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-    </svg>
-    <input
-      #searchInput
-      id="admin-search"
-      type="text"
-      role="combobox"
-      autocomplete="off"
-      aria-autocomplete="list"
-      aria-controls="admin-search-results"
-      [attr.aria-expanded]="showResults()"
-      [attr.aria-activedescendant]="activeOptionId()"
-      placeholder="ძიება"
-      [value]="query()"
-      (input)="onQuery(searchInput.value)"
-      (focus)="searchFocused.set(true)"
-      (blur)="searchFocused.set(false)"
-      (keydown)="onSearchKeydown($event)"
-      class="h-9 w-full rounded-lg border border-transparent bg-neutral-100 pl-9 pr-12 text-sm text-platinum-100 transition-[background-color,border-color,box-shadow] placeholder:text-platinum-50 hover:bg-neutral-200/60 focus:border-green-60 focus:bg-white focus:outline-none focus:ring-3 focus:ring-green-60/15"
-    />
-    <kbd
-      class="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 items-center rounded border border-neutral-200 bg-white px-1.5 py-0.5 font-sans text-[11px] font-medium text-platinum-50 sm:inline-flex"
-      aria-hidden="true"
-    >
-      ⌘K
-    </kbd>
-
-    @if (showResults()) {
-      <ul
-        id="admin-search-results"
-        role="listbox"
-        aria-label="ძიების შედეგები"
-        class="absolute inset-x-0 top-full z-50 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-neutral-200 bg-white p-1 shadow-[0_8px_24px_rgba(33,33,33,0.12)]"
-      >
-        @for (result of results(); track result.route; let i = $index) {
-          <li
-            role="option"
-            [id]="'admin-search-option-' + i"
-            [attr.aria-selected]="i === activeIndex()"
-            (mousedown)="$event.preventDefault()"
-            (mouseenter)="activeIndex.set(i)"
-            (click)="select(result)"
-            [class.bg-neutral-100]="i === activeIndex()"
-            [class.text-platinum-100]="i === activeIndex()"
-            class="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-platinum-80"
-          >
+  <label for="admin-search" class="sr-only">გვერდების ძიება</label>
+  <hlm-autocomplete
+    class="min-w-0 flex-1 sm:max-w-md"
+    [search]="query()"
+    (searchChange)="query.set($event)"
+    (valueChange)="select($event)"
+    [itemToString]="resultToString"
+  >
+    <hlm-autocomplete-input inputId="admin-search" placeholder="ძიება">
+      <hlm-input-group-addon align="inline-end" class="max-sm:hidden">
+        <kbd hlmKbd>⌘K</kbd>
+      </hlm-input-group-addon>
+    </hlm-autocomplete-input>
+    <hlm-autocomplete-content *hlmAutocompletePortal>
+      <hlm-autocomplete-empty>შედეგი ვერ მოიძებნა</hlm-autocomplete-empty>
+      <div hlmAutocompleteList aria-label="ძიების შედეგები">
+        @for (result of results(); track result.route) {
+          <hlm-autocomplete-item [value]="result">
             <app-admin-nav-icon [icon]="result.icon" class="text-platinum-40" />
-            <span class="truncate">{{ result.label }}</span>
-            <span class="ml-auto shrink-0 text-xs text-platinum-50">{{ result.section }}</span>
-          </li>
-        } @empty {
-          <li role="presentation" class="px-2.5 py-6 text-center text-sm text-platinum-50">შედეგი ვერ მოიძებნა</li>
+            <span class="min-w-0 flex-1 truncate">{{ result.label }}</span>
+            <span class="text-muted-foreground shrink-0 text-xs">{{ result.section }}</span>
+          </hlm-autocomplete-item>
         }
-      </ul>
-    }
-  </div>
+      </div>
+    </hlm-autocomplete-content>
+  </hlm-autocomplete>
 
   <button
+    hlmBtn
+    variant="ghost"
+    size="icon-sm"
     type="button"
-    (click)="theme.toggle()"
+    class="text-muted-foreground hover:text-foreground ml-auto"
     [attr.aria-label]="theme.dark() ? 'ნათელი რეჟიმი' : 'მუქი რეჟიმი'"
-    [attr.title]="theme.dark() ? 'ნათელი რეჟიმი' : 'მუქი რეჟიმი'"
+    [hlmTooltip]="theme.dark() ? 'ნათელი რეჟიმი' : 'მუქი რეჟიმი'"
     [attr.aria-pressed]="theme.dark()"
-    class="ml-auto inline-flex size-8 shrink-0 items-center justify-center rounded-md text-platinum-60 transition-colors hover:bg-neutral-200/50 hover:text-platinum-100 focus-visible:outline-2 focus-visible:outline-green-60"
+    (click)="theme.toggle()"
   >
-    @if (theme.dark()) {
-      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-        <circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="1.5" />
-        <path
-          d="M10 2v1.5M10 16.5V18M2 10h1.5M16.5 10H18M4.34 4.34l1.06 1.06M14.6 14.6l1.06 1.06M4.34 15.66l1.06-1.06M14.6 5.4l1.06-1.06"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-        />
-      </svg>
-    } @else {
-      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-        <path
-          d="M16.5 11.9A6.75 6.75 0 0 1 8.1 3.5a6.75 6.75 0 1 0 8.4 8.4Z"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linejoin="round"
-        />
-      </svg>
-    }
+    <ng-icon [name]="theme.dark() ? 'lucideSun' : 'lucideMoon'" />
   </button>
 
-  <div #accountMenu class="relative shrink-0">
-    @if (user(); as currentUser) {
-      <button
-        type="button"
-        (click)="toggleAccount()"
-        aria-haspopup="menu"
-        [attr.aria-expanded]="accountOpen()"
-        aria-controls="admin-account-menu"
-        aria-label="ანგარიშის მენიუ"
-        class="flex items-center gap-1.5 rounded-full p-0.5 pr-1.5 text-platinum-50 transition-colors hover:bg-neutral-200/50 hover:text-platinum-100 focus-visible:outline-2 focus-visible:outline-green-60"
-      >
-        <span class="flex size-8 items-center justify-center rounded-full bg-green-60 text-xs font-semibold text-white">
-          {{ initial() }}
-        </span>
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </button>
+  @if (user(); as currentUser) {
+    <button
+      type="button"
+      [hlmDropdownMenuTrigger]="accountMenu"
+      align="end"
+      aria-label="ანგარიშის მენიუ"
+      class="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 aria-expanded:bg-muted flex shrink-0 items-center gap-1.5 rounded-full p-0.5 pr-1.5 transition-colors outline-none focus-visible:ring-3"
+    >
+      <hlm-avatar>
+        <span hlmAvatarFallback class="bg-green-60 text-xs font-semibold text-white">{{ initial() }}</span>
+      </hlm-avatar>
+      <ng-icon name="lucideChevronDown" class="text-sm" />
+    </button>
 
-      @if (accountOpen()) {
-        <div
-          id="admin-account-menu"
-          role="menu"
-          class="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-[0_8px_24px_rgba(33,33,33,0.12)]"
-        >
-          <div class="flex items-center gap-3 border-b border-neutral-200/80 px-3.5 py-3">
-            <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-green-60 text-sm font-semibold text-white">
-              {{ initial() }}
-            </span>
-            <div class="min-w-0">
-              <p class="truncate text-sm font-medium text-platinum-100">{{ currentUser.name }}</p>
-              <p class="truncate text-xs text-platinum-50">{{ currentUser.email }}</p>
-            </div>
-          </div>
-          <div class="p-1">
-            <a
-              routerLink="/"
-              role="menuitem"
-              (click)="accountOpen.set(false)"
-              class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-platinum-80 transition-colors hover:bg-neutral-100 hover:text-platinum-100 focus-visible:bg-neutral-100 focus-visible:outline-none"
-            >
-              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" class="text-platinum-40" aria-hidden="true">
-                <path
-                  d="M2.5 7.5 10 2.5l7.5 5v8.75c0 .69-.56 1.25-1.25 1.25H3.75c-.69 0-1.25-.56-1.25-1.25V7.5Z"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-              მთავარი საიტი
-            </a>
-            <button
-              type="button"
-              role="menuitem"
-              (click)="onLogout()"
-              class="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm text-valencia-70 transition-colors hover:bg-valencia-10 focus-visible:bg-valencia-10 focus-visible:outline-none"
-            >
-              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path
-                  d="M7.5 17.5H4.17A1.67 1.67 0 0 1 2.5 15.83V4.17A1.67 1.67 0 0 1 4.17 2.5H7.5M13.33 14.17 17.5 10l-4.17-4.17M17.5 10h-10"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-              გასვლა
-            </button>
+    <ng-template #accountMenu>
+      <hlm-dropdown-menu class="w-64">
+        <div class="flex items-center gap-3 px-2.5 py-2.5">
+          <hlm-avatar size="lg">
+            <span hlmAvatarFallback class="bg-green-60 text-sm font-semibold text-white">{{ initial() }}</span>
+          </hlm-avatar>
+          <div class="min-w-0">
+            <p class="text-foreground truncate text-sm font-medium">{{ currentUser.name }}</p>
+            <p class="text-muted-foreground truncate text-xs">{{ currentUser.email }}</p>
           </div>
         </div>
-      }
-    }
-  </div>
+        <hlm-dropdown-menu-separator />
+        <a hlmDropdownMenuItem routerLink="/">
+          <ng-icon name="lucideHouse" class="text-platinum-40" />
+          მთავარი საიტი
+        </a>
+        <button hlmDropdownMenuItem variant="destructive" type="button" (triggered)="logout.emit()">
+          <ng-icon name="lucideLogOut" />
+          გასვლა
+        </button>
+      </hlm-dropdown-menu>
+    </ng-template>
+  }
 </header>

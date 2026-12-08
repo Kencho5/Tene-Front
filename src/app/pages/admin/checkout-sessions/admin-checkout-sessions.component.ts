@@ -1,18 +1,39 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { ComboboxItems } from '@core/interfaces/combobox.interface';
 import { CheckoutSession } from '@core/interfaces/admin/checkout-sessions.interface';
 import { CheckoutStepKey } from '@core/services/checkout-analytics.service';
-import { DropdownComponent } from '@shared/components/ui/dropdown/dropdown.component';
 import { PaginationComponent } from '@shared/components/ui/pagination/pagination.component';
-import { SharedModule } from '@shared/shared.module';
 import { AdminService } from '@core/services/admin/admin.service';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { getProductImageUrl } from '@utils/product-image-url';
+import { PAYMENT_METHOD_LABELS } from '@pages/checkout/checkout.config';
+
+interface TimelineItem {
+  kind: 'start' | 'step' | 'purchase';
+  step?: CheckoutStepKey;
+  label: string;
+  at: string;
+  fields: string[];
+  newDay?: boolean;
+}
 
 @Component({
   selector: 'app-admin-checkout-sessions',
-  imports: [SharedModule, DropdownComponent, PaginationComponent],
+  imports: [
+    RouterLink,
+    PaginationComponent,
+    HlmBadgeImports,
+    HlmButtonImports,
+    HlmInputImports,
+    HlmSelectImports,
+    HlmSkeletonImports,
+  ],
   templateUrl: './admin-checkout-sessions.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -38,6 +59,12 @@ export class AdminCheckoutSessionsComponent {
     { label: 'მიმოხილვა', value: 'review' },
     { label: 'გადახდა', value: 'payment' },
   ];
+
+  readonly stepToString = (value: string) =>
+    this.stepOptions.find((o) => o.value === value)?.label ?? '';
+
+  readonly outcomeToString = (value: string) =>
+    this.outcomeOptions.find((o) => o.value === value)?.label ?? '';
 
   readonly params = toSignal(this.route.queryParams, {
     initialValue: {} as Params,
@@ -76,10 +103,12 @@ export class AdminCheckoutSessionsComponent {
     phone_number: 'ტელეფონი',
     address: 'მისამართი',
     guest_city: 'ქალაქი',
+    guest_region: 'რაიონი',
     guest_address: 'მისამართი',
     guest_details: 'დეტალები',
     delivery_type: 'მიწოდების ტიპი',
     delivery_time: 'მიწოდების დრო',
+    payment_method: 'გადახდის მეთოდი',
     comment: 'კომენტარი',
   };
 
@@ -94,6 +123,7 @@ export class AdminCheckoutSessionsComponent {
       same_day: 'იმავე დღეს',
       next_day: 'მეორე დღეს',
     },
+    payment_method: PAYMENT_METHOD_LABELS,
   };
 
   fieldLabel(field: string): string {
@@ -136,9 +166,14 @@ export class AdminCheckoutSessionsComponent {
         'delivery_time',
         'address',
         'guest_city',
+        'guest_region',
         'guest_address',
         'guest_details',
       ],
+    },
+    {
+      title: 'გადახდა',
+      fields: ['payment_method'],
     },
     {
       title: 'დამატებითი',
@@ -146,7 +181,11 @@ export class AdminCheckoutSessionsComponent {
     },
   ];
 
-  fieldGroupsFor(session: CheckoutSession): { title: string; entries: { label: string; value: string }[] }[] {
+  private readonly wideFields = new Set(['address', 'guest_address', 'guest_details', 'comment']);
+
+  fieldGroupsFor(
+    session: CheckoutSession,
+  ): { title: string; entries: { label: string; value: string; wide: boolean }[] }[] {
     const fields = session.fields;
     return this.fieldGroups
       .map((group) => ({
@@ -156,9 +195,75 @@ export class AdminCheckoutSessionsComponent {
           .map((field) => ({
             label: this.fieldLabel(field),
             value: this.fieldValue(field, fields[field]),
+            wide: this.wideFields.has(field),
           })),
       }))
       .filter((group) => group.entries.length > 0);
+  }
+
+  timelineFor(session: CheckoutSession): TimelineItem[] {
+    const items: TimelineItem[] = [];
+    for (const event of session.events ?? []) {
+      const last = items[items.length - 1];
+      switch (event.type) {
+        case 'session_start':
+          items.push({ kind: 'start', label: 'სესია დაიწყო', at: event.created_at, fields: [] });
+          break;
+        case 'step_view': {
+          const label =
+            event.step === 'processing'
+              ? 'დამუშავება'
+              : (this.steps.find((s) => s.key === event.step)?.label ?? event.step);
+          if (last?.kind === 'step' && last.step === event.step) break;
+          items.push({ kind: 'step', step: event.step, label, at: event.created_at, fields: [] });
+          break;
+        }
+        case 'field_change': {
+          if (!last || !event.field || this.hiddenFields.has(event.field)) break;
+          const label = this.fieldLabel(event.field);
+          if (!last.fields.includes(label)) last.fields.push(label);
+          break;
+        }
+        case 'purchase':
+          items.push({ kind: 'purchase', label: 'შეკვეთა გაფორმდა', at: event.created_at, fields: [] });
+          break;
+      }
+    }
+    let previousDay = '';
+    for (const item of items) {
+      const day = new Date(item.at).toDateString();
+      item.newDay = day !== previousDay;
+      previousDay = day;
+    }
+    return items;
+  }
+
+  sessionDuration(session: CheckoutSession): string {
+    const events = session.events ?? [];
+    if (events.length < 2) return '-';
+    const ms =
+      new Date(events[events.length - 1].created_at).getTime() - new Date(events[0].created_at).getTime();
+    const minutes = Math.round(ms / 60000);
+    if (minutes < 1) return '< 1 წთ';
+    if (minutes < 60) return `${minutes} წთ`;
+    const hours = Math.floor(minutes / 60);
+    return minutes % 60 ? `${hours} სთ ${minutes % 60} წთ` : `${hours} სთ`;
+  }
+
+  cartQuantity(session: CheckoutSession): number {
+    return (session.cart ?? []).reduce((sum, item) => sum + item.quantity, 0);
+  }
+
+  readonly copiedId = signal<string | null>(null);
+
+  copySessionId(id: string): void {
+    if (typeof navigator === 'undefined') return;
+    navigator.clipboard.writeText(id).then(() => {
+      this.copiedId.set(id);
+      setTimeout(() => {
+        if (this.copiedId() === id) this.copiedId.set(null);
+      }, 2000);
+    });
   }
 
   readonly steps: { key: CheckoutStepKey; label: string }[] = [

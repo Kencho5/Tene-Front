@@ -2,52 +2,57 @@
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <h1 class="text-platinum-100 text-xl font-semibold tracking-tight sm:text-2xl">ანალიტიკა</h1>
 
-    <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-      <div class="min-w-0 sm:w-[170px]">
-        <app-dropdown
-          [items]="datePresets"
-          [selectedValue]="selectedPreset()"
-          (selectedValueChange)="selectPreset($event)"
-          placeholder="პერიოდი"
-          customClass="!h-11 sm:!h-9 !text-[15px] sm:!text-sm !rounded-lg !border-hairline-strong/70 !px-3 shadow-[0_1px_1px_rgba(33,33,33,0.04)]"
-        />
-      </div>
-      <div class="border-hairline-strong/70 flex h-11 items-center gap-2 rounded-lg border bg-white px-3 shadow-[0_1px_1px_rgba(33,33,33,0.04)] sm:h-9">
-        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" class="text-platinum-50 shrink-0" aria-hidden="true">
-          <path d="M6.667 2.5v2.5M13.333 2.5v2.5M3.333 7.5h13.334M4.167 4.167h11.666c.46 0 .834.373.834.833v11.667c0 .46-.373.833-.834.833H4.167a.833.833 0 0 1-.834-.833V5c0-.46.373-.833.834-.833Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <label class="sr-only" for="analytics-from">დან</label>
-        <input
-          id="analytics-from"
-          type="date"
-          [value]="fromDate()"
-          (change)="onFromDateChange($event)"
-          [max]="toDate() || null"
-          class="text-platinum-90 min-w-0 flex-1 bg-transparent text-[15px] outline-hidden sm:flex-none sm:text-sm"
-        />
-        <span class="text-platinum-30" aria-hidden="true">-</span>
-        <label class="sr-only" for="analytics-to">მდე</label>
-        <input
-          id="analytics-to"
-          type="date"
-          [value]="toDate()"
-          (change)="onToDateChange($event)"
-          [min]="fromDate() || null"
-          class="text-platinum-90 min-w-0 flex-1 bg-transparent text-[15px] outline-hidden sm:flex-none sm:text-sm"
-        />
-        @if (fromDate() || toDate()) {
-          <button
-            type="button"
-            (click)="clearDates()"
-            aria-label="თარიღის გასუფთავება"
-            class="text-platinum-40 hover:text-platinum-70 -mr-1 inline-flex size-8 shrink-0 items-center justify-center rounded-md sm:size-6"
-          >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M12 4 4 12M4 4l8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-            </svg>
-          </button>
-        }
-      </div>
+    <div class="grid grid-cols-2 gap-3 sm:flex">
+      <label for="analytics-preset" class="sr-only">პერიოდი</label>
+      <hlm-select
+        class="sm:w-[160px]"
+        [value]="selectedPreset() || null"
+        (valueChange)="selectPreset($event ?? undefined)"
+        [itemToString]="presetToString"
+      >
+        <hlm-select-trigger buttonId="analytics-preset" class="w-full">
+          <hlm-select-value placeholder="პერიოდი" />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal>
+          @for (preset of datePresets; track preset.value) {
+            <hlm-select-item [value]="preset.value">{{ preset.label }}</hlm-select-item>
+          }
+        </hlm-select-content>
+      </hlm-select>
+
+      <hlm-popover
+        align="end"
+        sideOffset="6"
+        [state]="rangeOpen() ? 'open' : 'closed'"
+        (stateChanged)="onRangeOpenChange($event === 'open')"
+      >
+        <button
+          hlmPopoverTrigger
+          hlmBtn
+          variant="outline"
+          type="button"
+          aria-label="თარიღის შერჩევა"
+          class="border-input bg-input/10 hover:bg-input/25 aria-expanded:bg-input/25 w-full min-w-0 justify-start font-normal sm:w-auto sm:min-w-[180px]"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="text-muted-foreground shrink-0" aria-hidden="true">
+            <rect x="2" y="3" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4" />
+            <path d="M2 6.5h12M5.5 1.75v2.5M10.5 1.75v2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+          <span class="truncate">{{ rangeLabel() }}</span>
+        </button>
+        <hlm-popover-content *hlmPopoverPortal="let ctx" class="w-auto max-w-[calc(100vw-2rem)] gap-0 p-0">
+          <div class="flex justify-center p-2 md:p-3">
+            <hlm-calendar-range
+              [numberOfMonths]="rangeMonths()"
+              [startDate]="rangeStart()"
+              [endDate]="rangeEnd()"
+              [max]="today"
+              (startDateChange)="onRangeStartChange($event)"
+              (endDateChange)="onRangeEndChange($event)"
+            />
+          </div>
+        </hlm-popover-content>
+      </hlm-popover>
     </div>
   </div>
 
@@ -56,7 +61,7 @@
       <dt class="text-platinum-50 text-sm sm:text-[13px]">სულ ნახვები</dt>
       <dd class="text-platinum-100 mt-1 text-xl font-semibold tabular-nums sm:text-2xl">
         @if (analyticsResource.isLoading()) {
-          <span class="block h-8 w-20 animate-pulse rounded-sm bg-neutral-100"></span>
+          <hlm-skeleton class="block h-8 w-20 rounded-sm" />
         } @else {
           {{ totalViews() | number }}
         }
@@ -66,7 +71,7 @@
       <dt class="text-platinum-50 text-sm sm:text-[13px]">ავტორიზებული მნახველები</dt>
       <dd class="text-platinum-100 mt-1 text-xl font-semibold tabular-nums sm:text-2xl">
         @if (analyticsResource.isLoading()) {
-          <span class="block h-8 w-16 animate-pulse rounded-sm bg-neutral-100"></span>
+          <hlm-skeleton class="block h-8 w-16 rounded-sm" />
         } @else {
           {{ totalLoggedInViewers() | number }}
         }
@@ -76,7 +81,7 @@
       <dt class="text-platinum-50 text-sm sm:text-[13px]">საშუალო კონვერსია</dt>
       <dd class="text-platinum-100 mt-1 text-xl font-semibold tabular-nums sm:text-2xl">
         @if (analyticsResource.isLoading()) {
-          <span class="block h-8 w-16 animate-pulse rounded-sm bg-neutral-100"></span>
+          <hlm-skeleton class="block h-8 w-16 rounded-sm" />
         } @else {
           {{ avgConversion() | number: '1.2-2' }}%
         }
@@ -86,7 +91,7 @@
       <dt class="text-platinum-50 text-sm sm:text-[13px]">პიკის საათი</dt>
       <dd class="text-platinum-100 mt-1 text-xl font-semibold tabular-nums sm:text-2xl">
         @if (analyticsResource.isLoading()) {
-          <span class="block h-8 w-16 animate-pulse rounded-sm bg-neutral-100"></span>
+          <hlm-skeleton class="block h-8 w-16 rounded-sm" />
         } @else if (peakHour(); as peak) {
           {{ formatHour(peak.hour) }}
           <span class="text-platinum-50 ml-1 text-sm font-normal">{{ peak.views | number }} ნახვა</span>
@@ -104,7 +109,7 @@
     </div>
     <div class="mt-4 h-[260px] sm:h-[300px]">
       @if (analyticsResource.isLoading()) {
-        <div class="size-full animate-pulse rounded-lg bg-neutral-50"></div>
+        <hlm-skeleton class="block size-full rounded-lg" />
       } @else if (viewsByDay().length > 0) {
         <canvas #viewsByDayCanvas aria-label="ნახვები დღეების მიხედვით" role="img"></canvas>
       } @else {
@@ -120,7 +125,7 @@
     </div>
     <div class="mt-4 h-[240px] sm:h-[280px]">
       @if (analyticsResource.isLoading()) {
-        <div class="size-full animate-pulse rounded-lg bg-neutral-50"></div>
+        <hlm-skeleton class="block size-full rounded-lg" />
       } @else if (data().views_by_hour.length > 0) {
         <canvas #viewsByHourCanvas aria-label="ნახვები საათების მიხედვით" role="img"></canvas>
       } @else {
@@ -134,7 +139,7 @@
       <h2 class="text-platinum-100 text-base font-semibold">ყველაზე ნახვადი</h2>
       <div class="mt-4 h-[280px]">
         @if (analyticsResource.isLoading()) {
-          <div class="size-full animate-pulse rounded-lg bg-neutral-50"></div>
+          <hlm-skeleton class="block size-full rounded-lg" />
         } @else if (data().most_viewed.length > 0) {
           <canvas #mostViewedCanvas aria-label="ყველაზე ნახვადი პროდუქტები" role="img"></canvas>
         } @else {
@@ -147,7 +152,7 @@
       <h2 class="text-platinum-100 text-base font-semibold">კონვერსია</h2>
       <div class="mt-4 h-[280px]">
         @if (analyticsResource.isLoading()) {
-          <div class="size-full animate-pulse rounded-lg bg-neutral-50"></div>
+          <hlm-skeleton class="block size-full rounded-lg" />
         } @else if (data().conversion_rates.length > 0) {
           <canvas #conversionCanvas aria-label="კონვერსია პროდუქტების მიხედვით" role="img"></canvas>
         } @else {
@@ -162,22 +167,24 @@
       <section class="min-w-0">
         <h2 class="text-platinum-100 text-base font-semibold">ტრენდული ამ კვირაში</h2>
         @if (data().trending_this_week.length > 0) {
-          <table class="mt-3 w-full">
-            <thead>
-              <tr class="border-hairline-strong/70 border-b">
-                <th scope="col" class="text-platinum-50 w-full py-2 pr-3 text-left text-[13px] font-medium">პროდუქტი</th>
-                <th scope="col" class="text-platinum-50 py-2 pl-3 text-right text-[13px] font-medium">ნახვები</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (product of data().trending_this_week; track product.product_id) {
-                <tr class="border-hairline-strong/50 border-b">
-                  <td class="text-platinum-90 max-w-0 truncate py-3 pr-3 text-[15px]" [title]="product.product_name">{{ product.product_name }}</td>
-                  <td class="text-platinum-90 py-3 pl-3 text-right text-[15px] font-medium tabular-nums">{{ product.views | number }}</td>
+          <div hlmTableContainer class="mt-3">
+            <table hlmTable>
+              <thead hlmTableHeader>
+                <tr hlmTableRow class="border-border hover:bg-transparent">
+                  <th hlmTableHead scope="col" class="text-platinum-50 w-full ps-0 pe-3 text-[13px]">პროდუქტი</th>
+                  <th hlmTableHead scope="col" class="text-platinum-50ps-3 pe-0 text-right text-[13px]">ნახვები</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody hlmTableBody>
+                @for (product of data().trending_this_week; track product.product_id) {
+                  <tr hlmTableRow class="border-hairline-strong/50">
+                    <td hlmTableCell class="text-platinum-90 max-w-0 truncate py-3 ps-0 pe-3 text-[15px] sm:text-sm" [title]="product.product_name">{{ product.product_name }}</td>
+                    <td hlmTableCell class="text-platinum-90 py-3 ps-3 pe-0 text-right text-[15px] font-medium tabular-nums sm:text-sm">{{ product.views | number }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         } @else {
           <ng-container *ngTemplateOutlet="emptyTable" />
         }
@@ -186,26 +193,28 @@
       <section class="border-hairline-strong/50 min-w-0 border-t pt-6 lg:border-t-0 lg:pt-0">
         <h2 class="text-platinum-100 text-base font-semibold">მნახველების ტიპი</h2>
         @if (data().unique_viewers.length > 0) {
-          <table class="mt-3 w-full">
-            <thead>
-              <tr class="border-hairline-strong/70 border-b">
-                <th scope="col" class="text-platinum-50 w-full py-2 pr-3 text-left text-[13px] font-medium">პროდუქტი</th>
-                <th scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px] font-medium whitespace-nowrap">ავტორიზ.</th>
-                <th scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px] font-medium whitespace-nowrap">ანონიმ.</th>
-                <th scope="col" class="text-platinum-50 py-2 pl-3 text-right text-[13px] font-medium">სულ</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (product of data().unique_viewers; track product.product_id) {
-                <tr class="border-hairline-strong/50 border-b">
-                  <td class="text-platinum-90 max-w-0 truncate py-3 pr-3 text-[15px]" [title]="product.product_name">{{ product.product_name }}</td>
-                  <td class="text-platinum-60 px-3 py-3 text-right text-[15px] tabular-nums">{{ product.logged_in_viewers | number }}</td>
-                  <td class="text-platinum-60 px-3 py-3 text-right text-[15px] tabular-nums">{{ product.anonymous_views | number }}</td>
-                  <td class="text-platinum-90 py-3 pl-3 text-right text-[15px] font-medium tabular-nums">{{ product.total_views | number }}</td>
+          <div hlmTableContainer class="mt-3">
+            <table hlmTable>
+              <thead hlmTableHeader>
+                <tr hlmTableRow class="border-border hover:bg-transparent">
+                  <th hlmTableHead scope="col" class="text-platinum-50 w-full ps-0 pe-3 text-[13px]">პროდუქტი</th>
+                  <th hlmTableHead scope="col" class="text-platinum-50px-3 text-right text-[13px]">ავტორიზ.</th>
+                  <th hlmTableHead scope="col" class="text-platinum-50px-3 text-right text-[13px]">ანონიმ.</th>
+                  <th hlmTableHead scope="col" class="text-platinum-50ps-3 pe-0 text-right text-[13px]">სულ</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody hlmTableBody>
+                @for (product of data().unique_viewers; track product.product_id) {
+                  <tr hlmTableRow class="border-hairline-strong/50">
+                    <td hlmTableCell class="text-platinum-90 max-w-0 truncate py-3 ps-0 pe-3 text-[15px] sm:text-sm" [title]="product.product_name">{{ product.product_name }}</td>
+                    <td hlmTableCell class="text-platinum-60 px-3 py-3 text-right text-[15px] tabular-nums sm:text-sm">{{ product.logged_in_viewers | number }}</td>
+                    <td hlmTableCell class="text-platinum-60 px-3 py-3 text-right text-[15px] tabular-nums sm:text-sm">{{ product.anonymous_views | number }}</td>
+                    <td hlmTableCell class="text-platinum-90 py-3 ps-3 pe-0 text-right text-[15px] font-medium tabular-nums sm:text-sm">{{ product.total_views | number }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         } @else {
           <ng-container *ngTemplateOutlet="emptyTable" />
         }
@@ -215,34 +224,42 @@
     <section class="border-hairline-strong/50 border-t pt-6">
       <h2 class="text-platinum-100 text-base font-semibold">მაღალი ნახვები, დაბალი გაყიდვები</h2>
       @if (data().high_views_low_sales.length > 0) {
-        <table class="mt-3 w-full">
-          <thead>
-            <tr class="border-hairline-strong/70 border-b">
-              <th scope="col" class="text-platinum-50 w-full py-2 pr-3 text-left text-[13px] font-medium">პროდუქტი</th>
-              <th scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px] font-medium">ნახვები</th>
-              <th scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px] font-medium">გაყიდული</th>
-              <th scope="col" class="text-platinum-50 hidden py-2 pl-3 text-right text-[13px] font-medium whitespace-nowrap sm:table-cell">თანაფარდობა</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (product of data().high_views_low_sales; track product.product_id) {
-              <tr class="border-hairline-strong/50 border-b">
-                <td class="text-platinum-90 max-w-0 truncate py-3 pr-3 text-[15px]" [title]="product.product_name">{{ product.product_name }}</td>
-                <td class="text-platinum-90 px-3 py-3 text-right text-[15px] font-medium tabular-nums">{{ product.views | number }}</td>
-                <td class="px-3 py-3 text-right text-[15px] tabular-nums" [class]="product.sold === 0 ? 'text-valencia-70 font-medium' : 'text-platinum-60'">
-                  {{ product.sold | number }}
-                </td>
-                <td class="text-platinum-60 hidden py-3 pl-3 text-right text-[15px] tabular-nums sm:table-cell">
-                  @if (product.sold > 0) {
-                    {{ product.views / product.sold | number: '1.0-0' }}:1
-                  } @else {
-                    -
-                  }
-                </td>
+        <div hlmTableContainer class="mt-3">
+          <table hlmTable>
+            <thead hlmTableHeader>
+              <tr hlmTableRow class="border-border hover:bg-transparent">
+                <th hlmTableHead scope="col" class="text-platinum-50 w-full ps-0 pe-3 text-[13px]">პროდუქტი</th>
+                <th hlmTableHead scope="col" class="text-platinum-50px-3 text-right text-[13px]">ნახვები</th>
+                <th hlmTableHead scope="col" class="text-platinum-50px-3 text-right text-[13px] max-sm:pe-0">გაყიდული</th>
+                <th hlmTableHead scope="col" class="text-platinum-50 hidden ps-3 pe-0 text-right text-[13px] sm:table-cell">თანაფარდობა</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody hlmTableBody>
+              @for (product of data().high_views_low_sales; track product.product_id) {
+                <tr hlmTableRow class="border-hairline-strong/50">
+                  <td hlmTableCell class="text-platinum-90 max-w-0 truncate py-3 ps-0 pe-3 text-[15px] sm:text-sm" [title]="product.product_name">{{ product.product_name }}</td>
+                  <td hlmTableCell class="text-platinum-90 px-3 py-3 text-right text-[15px] font-medium tabular-nums sm:text-sm">{{ product.views | number }}</td>
+                  <td
+                    hlmTableCell
+                    class="px-3 py-3 text-right text-[15px] tabular-nums max-sm:pe-0 sm:text-sm"
+                    [class.text-destructive]="product.sold === 0"
+                    [class.font-medium]="product.sold === 0"
+                    [class.text-platinum-60]="product.sold !== 0"
+                  >
+                    {{ product.sold | number }}
+                  </td>
+                  <td hlmTableCell class="text-platinum-60 hidden py-3 ps-3 pe-0 text-right text-[15px] tabular-nums sm:table-cell sm:text-sm">
+                    @if (product.sold > 0) {
+                      {{ product.views / product.sold | number: '1.0-0' }}:1
+                    } @else {
+                      -
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       } @else {
         <ng-container *ngTemplateOutlet="emptyTable" />
       }
@@ -251,11 +268,11 @@
 </div>
 
 <ng-template #emptyChart>
-  <div class="flex size-full items-center justify-center rounded-lg border border-dashed border-hairline-strong/70">
+  <div class="border-input flex size-full items-center justify-center rounded-lg border border-dashed">
     <p class="text-platinum-50 text-sm">მონაცემები არ არის</p>
   </div>
 </ng-template>
 
 <ng-template #emptyTable>
-  <p class="text-platinum-50 mt-3 rounded-lg border border-dashed border-hairline-strong/70 py-10 text-center text-sm">მონაცემები არ არის</p>
+  <p class="text-platinum-50 border-input mt-3 rounded-lg border border-dashed py-10 text-center text-sm">მონაცემები არ არის</p>
 </ng-template>

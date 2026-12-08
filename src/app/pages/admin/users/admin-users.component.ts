@@ -14,14 +14,30 @@ import { SharedModule } from '@shared/shared.module';
 import { catchError, finalize, of, tap } from 'rxjs';
 import { UserRole } from '@core/interfaces/admin/users.interface';
 import { ComboboxItems } from '@core/interfaces/combobox.interface';
-import { DropdownComponent } from '@shared/components/ui/dropdown/dropdown.component';
+import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { HlmTableImports } from '@spartan-ng/helm/table';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 
 @Component({
   selector: 'app-admin-users',
   imports: [
     SharedModule,
     PaginationComponent,
-    DropdownComponent,
+    HlmAlertDialogImports,
+    HlmAvatarImports,
+    HlmButtonImports,
+    HlmInputImports,
+    HlmSelectImports,
+    HlmSkeletonImports,
+    HlmSpinnerImports,
+    HlmTableImports,
+    HlmTooltipImports,
   ],
   templateUrl: './admin-users.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,6 +53,7 @@ export class AdminUsersComponent {
   readonly isDeleteModalOpen = signal<boolean>(false);
   readonly userToDelete = signal<number | null>(null);
   readonly updatingRole = signal<number | null>(null);
+  readonly isDeleting = signal<boolean>(false);
 
   readonly roleOptions: ComboboxItems[] = [
     { label: 'მომხმარებელი', value: 'user' },
@@ -44,6 +61,9 @@ export class AdminUsersComponent {
     { label: 'ლოჯისტიკა', value: 'logistics' },
     { label: 'ადმინი', value: 'admin' },
   ];
+
+  readonly roleToString = (value: string) =>
+    this.roleOptions.find((option) => option.value === value)?.label ?? '';
 
   readonly params = toSignal(this.route.queryParams, {
     initialValue: {} as Params,
@@ -115,17 +135,19 @@ export class AdminUsersComponent {
   }
 
   closeDeleteModal(): void {
+    if (this.isDeleting()) return;
     this.isDeleteModalOpen.set(false);
     this.userToDelete.set(null);
   }
 
   confirmDelete(): void {
     const userId = this.userToDelete();
-    if (userId === null) return;
+    if (userId === null || this.isDeleting()) return;
 
     let toastParams: [string, string, number, 'success' | 'error'] | null =
       null;
 
+    this.isDeleting.set(true);
     this.adminService
       .deleteUser(userId)
       .pipe(
@@ -146,6 +168,7 @@ export class AdminUsersComponent {
           if (toastParams) {
             this.toastService.add(...toastParams);
           }
+          this.isDeleting.set(false);
           this.closeDeleteModal();
         }),
       )

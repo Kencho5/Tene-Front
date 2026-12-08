@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-5">
   <h1 class="text-platinum-100 text-xl font-semibold tracking-tight sm:text-2xl">
     მომხმარებლები
-    <span class="text-platinum-50 ml-1 text-base font-normal tabular-nums">{{ totalUsers() }}</span>
+    <span class="text-platinum-50 font-body ml-1 text-lg font-normal tabular-nums">{{ totalUsers() }}</span>
   </h1>
 
   <div class="relative w-full sm:max-w-sm">
@@ -11,30 +11,34 @@
       height="16"
       viewBox="0 0 16 16"
       fill="none"
-      class="text-platinum-50 pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 sm:left-3"
+      class="text-muted-foreground pointer-events-none absolute top-1/2 left-4 -translate-y-1/2"
       aria-hidden="true"
     >
       <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4" />
       <path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
     </svg>
     <input
+      hlmInput
       id="user-search"
       type="text"
       autocomplete="off"
       [value]="searchQuery()"
       (input)="onSearchInput($event)"
       placeholder="ელ. ფოსტა ან ID"
-      class="border-hairline-strong/70 text-platinum-100 placeholder:text-platinum-50 focus:border-green-60 focus:ring-green-60/15 h-11 w-full rounded-lg border bg-white pr-10 pl-10 text-[15px] text-ellipsis shadow-[0_1px_1px_rgba(33,33,33,0.04)] outline-hidden focus:ring-3 sm:h-9 sm:pr-9 sm:pl-9 sm:text-sm"
+      class="ps-10 pe-11 text-ellipsis"
     />
     @if (searchQuery()) {
       <button
+        hlmBtn
+        variant="ghost"
+        size="icon-xs"
         type="button"
         (click)="clearSearch()"
         aria-label="ძიების გასუფთავება"
-        class="text-platinum-40 hover:text-platinum-70 absolute top-1/2 right-1.5 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-md sm:size-7"
+        class="text-muted-foreground absolute top-1/2 right-1.5 -translate-y-1/2"
       >
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M12 4 4 12M4 4l8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M12 4 4 12M4 4l8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
         </svg>
       </button>
     }
@@ -45,10 +49,10 @@
       @if (searchResponse.isLoading()) {
         @for (skeleton of [1, 2, 3, 4, 5]; track skeleton) {
           <li class="flex items-center gap-3 py-4">
-            <div class="size-11 animate-pulse rounded-full bg-neutral-100"></div>
+            <hlm-skeleton class="size-10 rounded-full" />
             <div class="flex-1 space-y-2">
-              <div class="h-4 w-36 animate-pulse rounded-sm bg-neutral-100"></div>
-              <div class="h-3.5 w-48 animate-pulse rounded-sm bg-neutral-100"></div>
+              <hlm-skeleton class="h-4 w-36 rounded-sm" />
+              <hlm-skeleton class="h-3.5 w-48 rounded-sm" />
             </div>
           </li>
         }
@@ -58,7 +62,7 @@
         @for (user of users(); track user.id) {
           <li class="py-4">
             <div class="flex items-start gap-3">
-              <ng-container *ngTemplateOutlet="avatar; context: { $implicit: user.name, size: 'size-10 text-[15px]' }" />
+              <ng-container *ngTemplateOutlet="avatar; context: { $implicit: user.name, size: 'lg' }" />
               <div class="min-w-0 flex-1">
                 <p class="text-platinum-90 truncate text-[15px]">{{ user.name }}</p>
                 <p class="text-platinum-50 truncate text-sm">{{ user.email }}</p>
@@ -67,87 +71,77 @@
               <ng-container *ngTemplateOutlet="actions; context: { $implicit: user }" />
             </div>
             <div class="mt-3">
-              <app-dropdown
-                [selectedValue]="user.role"
-                (selectedValueChange)="onRoleChange(user.id, $event)"
-                [items]="roleOptions"
-                [disabled]="updatingRole() === user.id"
-                customClass="!h-11 !rounded-lg !border-hairline-strong/70 !px-3 !text-[15px] shadow-[0_1px_1px_rgba(33,33,33,0.04)]"
-              />
+              <ng-container *ngTemplateOutlet="rolePicker; context: { $implicit: user, id: 'role-m-' + user.id, compact: false }" />
             </div>
           </li>
         }
       }
     </ul>
 
-    <table class="hidden w-full md:table">
-      <thead>
-        <tr class="border-hairline-strong/70 border-b">
-          <th scope="col" class="text-platinum-50 w-full py-2 pr-3 pl-2 text-left text-[13px] font-medium whitespace-nowrap">მომხმარებელი</th>
-          <th scope="col" class="text-platinum-50 px-3 py-2 text-left text-[13px] font-medium whitespace-nowrap">ID</th>
-          <th scope="col" class="text-platinum-50 hidden px-3 py-2 text-left text-[13px] font-medium whitespace-nowrap lg:table-cell">რეგისტრაცია</th>
-          <th scope="col" class="text-platinum-50 px-3 py-2 text-left text-[13px] font-medium whitespace-nowrap">როლი</th>
-          <th scope="col" class="py-2 pr-2 pl-3"><span class="sr-only">მოქმედებები</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        @if (searchResponse.isLoading()) {
-          @for (skeleton of [1, 2, 3, 4, 5, 6]; track skeleton) {
-            <tr class="border-hairline-strong/50 border-b">
-              <td class="py-4 pr-3 pl-2">
-                <div class="flex items-center gap-3">
-                  <div class="size-9 animate-pulse rounded-full bg-neutral-100"></div>
-                  <div class="space-y-1.5">
-                    <div class="h-3.5 w-36 animate-pulse rounded-sm bg-neutral-100"></div>
-                    <div class="h-3 w-48 animate-pulse rounded-sm bg-neutral-100"></div>
-                  </div>
-                </div>
-              </td>
-              <td class="px-3 py-4"><div class="h-3.5 w-10 animate-pulse rounded-sm bg-neutral-100"></div></td>
-              <td class="hidden px-3 py-4 lg:table-cell"><div class="h-3.5 w-20 animate-pulse rounded-sm bg-neutral-100"></div></td>
-              <td class="px-3 py-4"><div class="h-8 w-[160px] animate-pulse rounded-md bg-neutral-100"></div></td>
-              <td class="py-4 pr-2 pl-3"></td>
-            </tr>
-          }
-        } @else if (users().length === 0) {
-          <tr>
-            <td colspan="5"><ng-container *ngTemplateOutlet="emptyState" /></td>
+    <div hlmTableContainer class="hidden md:block">
+      <table hlmTable>
+        <thead hlmTableHeader>
+          <tr hlmTableRow class="border-border hover:bg-transparent">
+            <th hlmTableHead scope="col" class="text-platinum-50 w-full py-2 pr-3 pl-2 text-[13px]">მომხმარებელი</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-[13px]">ID</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 hidden px-3 py-2 text-[13px] lg:table-cell">რეგისტრაცია</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-[13px]">როლი</th>
+            <th hlmTableHead scope="col" class="py-2 pr-2 pl-3"><span class="sr-only">მოქმედებები</span></th>
           </tr>
-        } @else {
-          @for (user of users(); track user.id) {
-            <tr class="border-hairline-strong/50 border-b hover:bg-neutral-50">
-              <td class="w-full max-w-0 py-4 pr-3 pl-2">
-                <div class="flex min-w-[220px] items-center gap-3">
-                  <ng-container *ngTemplateOutlet="avatar; context: { $implicit: user.name, size: 'size-9 text-sm' }" />
-                  <div class="min-w-0">
-                    <p class="text-platinum-90 truncate text-[15px]">{{ user.name }}</p>
-                    <p class="text-platinum-50 mt-0.5 truncate text-[13px]">{{ user.email }}</p>
+        </thead>
+        <tbody hlmTableBody>
+          @if (searchResponse.isLoading()) {
+            @for (skeleton of [1, 2, 3, 4, 5, 6]; track skeleton) {
+              <tr hlmTableRow class="border-hairline-strong/50">
+                <td hlmTableCell class="py-4 pr-3 pl-2">
+                  <div class="flex items-center gap-3">
+                    <hlm-skeleton class="size-9 rounded-full" />
+                    <div class="space-y-1.5">
+                      <hlm-skeleton class="h-3.5 w-36 rounded-sm" />
+                      <hlm-skeleton class="h-3 w-48 rounded-sm" />
+                    </div>
                   </div>
-                </div>
-              </td>
-              <td class="text-platinum-60 px-3 py-4 text-[15px] whitespace-nowrap tabular-nums">#{{ user.id }}</td>
-              <td class="text-platinum-60 hidden px-3 py-4 text-[15px] whitespace-nowrap tabular-nums lg:table-cell">
-                {{ formatDate(user.created_at) }}
-              </td>
-              <td class="px-3 py-4">
-                <div class="w-[170px]">
-                  <app-dropdown
-                    [selectedValue]="user.role"
-                    (selectedValueChange)="onRoleChange(user.id, $event)"
-                    [items]="roleOptions"
-                    [disabled]="updatingRole() === user.id"
-                    customClass="!h-9 !gap-1.5 !rounded-lg !border-transparent !bg-transparent !px-2 !py-0 !text-[15px] !text-platinum-70 hover:!border-hairline-strong/70 hover:!bg-white"
-                  />
-                </div>
-              </td>
-              <td class="py-4 pr-2 pl-3">
-                <ng-container *ngTemplateOutlet="actions; context: { $implicit: user }" />
-              </td>
+                </td>
+                <td hlmTableCell class="px-3 py-4"><hlm-skeleton class="h-3.5 w-10 rounded-sm" /></td>
+                <td hlmTableCell class="hidden px-3 py-4 lg:table-cell"><hlm-skeleton class="h-3.5 w-20 rounded-sm" /></td>
+                <td hlmTableCell class="px-3 py-4"><hlm-skeleton class="h-9 w-[170px]" /></td>
+                <td hlmTableCell class="py-4 pr-2 pl-3"></td>
+              </tr>
+            }
+          } @else if (users().length === 0) {
+            <tr hlmTableRow class="hover:bg-transparent">
+              <td hlmTableCell colspan="5" class="whitespace-normal"><ng-container *ngTemplateOutlet="emptyState" /></td>
             </tr>
+          } @else {
+            @for (user of users(); track user.id) {
+              <tr hlmTableRow class="border-hairline-strong/50">
+                <td hlmTableCell class="w-full max-w-0 py-4 pr-3 pl-2">
+                  <div class="flex min-w-[220px] items-center gap-3">
+                    <ng-container *ngTemplateOutlet="avatar; context: { $implicit: user.name, size: 'default' }" />
+                    <div class="min-w-0">
+                      <p class="text-platinum-90 truncate text-[15px]">{{ user.name }}</p>
+                      <p class="text-platinum-50 mt-0.5 truncate text-[13px]">{{ user.email }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td hlmTableCell class="text-platinum-60 px-3 py-4 text-[15px] tabular-nums">#{{ user.id }}</td>
+                <td hlmTableCell class="text-platinum-60 hidden px-3 py-4 text-[15px] tabular-nums lg:table-cell">
+                  {{ formatDate(user.created_at) }}
+                </td>
+                <td hlmTableCell class="px-3 py-4">
+                  <div class="w-[170px]">
+                    <ng-container *ngTemplateOutlet="rolePicker; context: { $implicit: user, id: 'role-' + user.id, compact: true }" />
+                  </div>
+                </td>
+                <td hlmTableCell class="py-4 pr-2 pl-3">
+                  <ng-container *ngTemplateOutlet="actions; context: { $implicit: user }" />
+                </td>
+              </tr>
+            }
           }
-        }
-      </tbody>
-    </table>
+        </tbody>
+      </table>
+    </div>
 
     <app-pagination
       [currentPage]="currentPage()"
@@ -163,31 +157,59 @@
 </div>
 
 <ng-template #avatar let-name let-size="size">
-  <span
-    class="bg-neutral-100 text-platinum-70 flex shrink-0 items-center justify-center rounded-full font-medium uppercase"
-    [class]="size"
-    aria-hidden="true"
+  <hlm-avatar [size]="size" aria-hidden="true">
+    <span hlmAvatarFallback class="text-platinum-70 bg-muted font-medium uppercase">
+      {{ (name || '?').trim().charAt(0) }}
+    </span>
+  </hlm-avatar>
+</ng-template>
+
+<ng-template #rolePicker let-user let-id="id" let-compact="compact">
+  <label [for]="id" class="sr-only">{{ user.name }}: როლი</label>
+  <hlm-select
+    [value]="user.role"
+    (valueChange)="onRoleChange(user.id, $event ?? undefined)"
+    [itemToString]="roleToString"
+    [disabled]="updatingRole() === user.id"
   >
-    {{ (name || '?').trim().charAt(0) }}
-  </span>
+    <hlm-select-trigger
+      [buttonId]="id"
+      [class]="compact ? 'text-platinum-70 hover:border-input w-full border-transparent bg-transparent px-2' : 'w-full'"
+    >
+      <hlm-select-value />
+    </hlm-select-trigger>
+    <hlm-select-content *hlmSelectPortal>
+      @for (option of roleOptions; track option.value) {
+        <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
+      }
+    </hlm-select-content>
+  </hlm-select>
 </ng-template>
 
 <ng-template #actions let-user>
   <div class="flex shrink-0 items-center justify-end gap-0.5">
     <a
+      hlmBtn
+      variant="ghost"
+      size="icon-sm"
       [routerLink]="['/admin/users', user.id, 'edit']"
       [attr.aria-label]="user.name + ': რედაქტირება'"
-      class="text-platinum-40 hover:text-platinum-80 inline-flex size-10 items-center justify-center rounded-md hover:bg-neutral-100 md:size-8"
+      hlmTooltip="რედაქტირება"
+      class="text-platinum-40 hover:text-platinum-80"
     >
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <path d="M11.33 2A1.88 1.88 0 0 1 14 4.67l-9 9-3.67 1 1-3.67 9-9Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
     </a>
     <button
+      hlmBtn
+      variant="ghost"
+      size="icon-sm"
       type="button"
       (click)="openDeleteModal(user.id)"
       [attr.aria-label]="user.name + ': წაშლა'"
-      class="text-platinum-40 hover:text-valencia-70 hover:bg-valencia-10 inline-flex size-10 items-center justify-center rounded-md md:size-8"
+      hlmTooltip="წაშლა"
+      class="text-platinum-40 hover:bg-destructive/10 hover:text-destructive"
     >
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <path d="M2.67 4h10.66M6.33 4V2.67h3.34V4M4 4l.67 9.33h6.66L12 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
@@ -198,60 +220,46 @@
 
 <ng-template #emptyState>
   <div class="flex flex-col items-center px-4 py-16 text-center">
-    <span class="flex size-10 items-center justify-center rounded-full bg-neutral-100">
+    <span class="bg-muted flex size-10 items-center justify-center rounded-full">
       <svg width="18" height="18" viewBox="0 0 16 16" fill="none" class="text-platinum-50" aria-hidden="true">
         <circle cx="8" cy="5.5" r="2.75" stroke="currentColor" stroke-width="1.4" />
         <path d="M2.75 13.5c.6-2.3 2.75-3.75 5.25-3.75s4.65 1.45 5.25 3.75" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
       </svg>
     </span>
-    <p class="text-platinum-90 mt-3 text-[15px] font-medium sm:text-sm">მომხმარებლები ვერ მოიძებნა</p>
-    <p class="text-platinum-50 mt-1 text-sm sm:text-[13px]">სცადეთ სხვა ელ. ფოსტა ან ID</p>
+    <p class="text-platinum-100 mt-3 text-sm font-medium">მომხმარებლები ვერ მოიძებნა</p>
+    <p class="text-platinum-50 mt-1 text-sm">სცადეთ სხვა ელ. ფოსტა ან ID</p>
     @if (searchQuery()) {
-      <button
-        type="button"
-        (click)="clearSearch()"
-        class="text-platinum-80 border-hairline-strong/70 mt-4 inline-flex h-10 items-center rounded-lg border bg-white px-3.5 text-sm font-medium shadow-[0_1px_1px_rgba(33,33,33,0.04)] hover:bg-neutral-50 sm:h-8"
-      >
+      <button hlmBtn variant="outline" size="sm" type="button" (click)="clearSearch()" class="mt-4">
         ძიების გასუფთავება
       </button>
     }
   </div>
 </ng-template>
 
-@if (isDeleteModalOpen()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
-    <div class="bg-platinum-100/30 absolute inset-0" (click)="closeDeleteModal()" aria-hidden="true"></div>
-    <div
-      role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="delete-user-title"
-      aria-describedby="delete-user-desc"
-      class="relative w-full max-w-[420px] rounded-xl bg-white shadow-[0_0_0_1px_rgba(33,33,33,0.06),0_16px_48px_rgba(33,33,33,0.16)]"
-    >
-      <div class="px-5 pt-5">
-        <h2 id="delete-user-title" class="text-platinum-100 text-base font-semibold">მომხმარებლის წაშლა</h2>
-        <p id="delete-user-desc" class="text-platinum-60 mt-1.5 text-sm">
-          დარწმუნებული ხართ, რომ გსურთ მომხმარებლის
-          <span class="text-platinum-100 font-semibold">#{{ userToDelete() }}</span>
-          წაშლა? ეს მოქმედება შეუქცევადია.
-        </p>
-      </div>
-      <div class="border-hairline-strong/70 mt-5 flex items-center justify-end gap-2 rounded-b-xl border-t bg-neutral-50 px-5 py-3">
-        <button
-          type="button"
-          (click)="closeDeleteModal()"
-          class="text-platinum-80 border-hairline-strong/70 inline-flex h-9 items-center rounded-lg border bg-white px-3.5 text-sm font-medium shadow-[0_1px_1px_rgba(33,33,33,0.04)] hover:bg-neutral-50"
-        >
-          გაუქმება
-        </button>
-        <button
-          type="button"
-          (click)="confirmDelete()"
-          class="bg-valencia-60 hover:bg-valencia-70 inline-flex h-9 items-center rounded-lg px-3.5 text-sm font-medium text-white"
-        >
-          წაშლა
-        </button>
-      </div>
-    </div>
-  </div>
-}
+<hlm-alert-dialog [state]="isDeleteModalOpen() ? 'open' : 'closed'" (closed)="closeDeleteModal()">
+  <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx" class="sm:max-w-[420px]">
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle class="font-body text-base font-semibold">მომხმარებლის წაშლა</h2>
+      <p hlmAlertDialogDescription>
+        დარწმუნებული ხართ, რომ გსურთ მომხმარებლის
+        <span class="text-foreground font-semibold">#{{ userToDelete() }}</span>
+        წაშლა? ეს მოქმედება შეუქცევადია.
+      </p>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button hlmAlertDialogCancel [disabled]="isDeleting()">გაუქმება</button>
+      <button
+        hlmBtn
+        type="button"
+        (click)="confirmDelete()"
+        [disabled]="isDeleting()"
+        class="bg-destructive hover:bg-valencia-70 text-white"
+      >
+        @if (isDeleting()) {
+          <hlm-spinner />
+        }
+        წაშლა
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

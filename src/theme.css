@@ -1,0 +1,164 @@
+
+@utility container {
+  margin-inline: auto;
+
+  @media (width >=--theme(--breakpoint-sm)) {
+    max-width: none;
+  }
+
+  @media (width >=640px) {
+    max-width: 640px;
+  }
+
+  @media (width >=768px) {
+    max-width: 768px;
+  }
+
+  @media (width >=1024px) {
+    max-width: 1024px;
+  }
+
+  @media (width >=1280px) {
+    max-width: 1280px;
+  }
+}
+
+@theme {
+  --color-green-10: #f4faf5;
+  --color-green-20: #e1f5e4;
+  --color-green-30: #beecc6;
+  --color-green-40: #95dfa4;
+  --color-green-50: #67d283;
+  --color-green-60: #20c45f;
+  --color-green-70: #0fa44d;
+  --color-green-80: #17843f;
+  --color-green-90: #09471f;
+  --color-green-100: #002a0e;
+
+  --color-cream-10: #fefbec;
+  --color-cream-20: #fedec8;
+  --color-cream-30: #f7c152;
+  --color-cream-40: #f5a623;
+  --color-cream-50: #ef8611;
+  --color-cream-60: #d3640c;
+  --color-cream-70: #af440e;
+  --color-cream-80: #8f3511;
+  --color-cream-90: #692a0b;
+  --color-cream-100: #431505;
+
+  --color-pear-10: #fefee7;
+  --color-pear-20: #f8f8b1;
+  --color-pear-30: #f3f990;
+  --color-pear-40: #d7e63d;
+  --color-pear-50: #bbcc17;
+  --color-pear-60: #91a308;
+  --color-pear-70: #6c7d0e;
+  --color-pear-80: #566212;
+  --color-pear-90: #3e480b;
+  --color-pear-100: #272e05;
+
+  --color-dolly-10: #fef9e2;
+  --color-dolly-20: #fdf3c5;
+  --color-dolly-30: #fceca6;
+  --color-dolly-40: #fae277;
+  --color-dolly-50: #fcdb2f;
+  --color-dolly-60: #d3b72a;
+  --color-dolly-70: #ac951e;
+  --color-dolly-80: #8d7a1c;
+  --color-dolly-90: #5c4f11;
+  --color-dolly-100: #393004;
+
+  --color-valencia-10: #fff3ed;
+  --color-valencia-20: #ffe2d4;
+  --color-valencia-30: #ff9771;
+  --color-valencia-40: #ff5226;
+  --color-valencia-50: #fe3711;
+  --color-valencia-60: #ff1e07;
+  --color-valencia-70: #c61008;
+  --color-valencia-80: #90100f;
+  --color-valencia-90: #5c0b08;
+  --color-valencia-100: #290800;
+
+  --color-platinum-10: #f6f6f6;
+  --color-platinum-20: #e7e7e7;
+  --color-platinum-30: #d1d1d1;
+  --color-platinum-40: #888888;
+  --color-platinum-50: #6d6d6d;
+  --color-platinum-60: #505050;
+  --color-platinum-70: #4f4f4f;
+  --color-platinum-80: #454545;
+  --color-platinum-90: #333333;
+  --color-platinum-100: #212121;
+
+  --color-surface-10: #fbfaf7;
+  --color-surface-20: #f5f3ee;
+  --color-surface-30: #ece9e0;
+
+  --color-ink-10: #f4f5f7;
+  --color-ink-20: #e3e6eb;
+  --color-ink-30: #c4c9d4;
+  --color-ink-40: #8b93a4;
+  --color-ink-50: #5b6577;
+  --color-ink-60: #3e4757;
+  --color-ink-70: #2c3340;
+  --color-ink-80: #1d222c;
+
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-info: #0284c7;
+
+  --color-hairline: #ecf1f7;
+  --color-hairline-strong: #dde5ee;
+
+  --font-heading: Mark-Geo;
+  --font-body: NotoSans-Geo;
+
+  --shadow-low: 0px 1px 8px 0px #14141414, 0px 0px 1px 0px #1414141f;
+}
+
+@layer base {
+
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer base {
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading;
+    font-weight: 600;
+  }
+
+  body,
+  p,
+  a,
+  span,
+  div,
+  button,
+  input,
+  textarea,
+  select,
+  label {
+    @apply font-body;
+  }
+
+}

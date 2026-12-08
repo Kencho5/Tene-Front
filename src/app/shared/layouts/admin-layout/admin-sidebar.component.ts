@@ -1,32 +1,31 @@
-import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
-import { NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideX } from '@ng-icons/lucide';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
 import { AdminNavSection } from './admin-nav';
 import { AdminNavIconComponent } from './admin-nav-icon.component';
 
 @Component({
   selector: 'app-admin-sidebar',
-  imports: [RouterLink, RouterLinkActive, NgOptimizedImage, NgTemplateOutlet, AdminNavIconComponent],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    NgOptimizedImage,
+    NgIcon,
+    HlmButton,
+    HlmSidebarImports,
+    AdminNavIconComponent,
+  ],
+  providers: [provideIcons({ lucideX })],
   templateUrl: './admin-sidebar.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    class:
-      'fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col border-r border-neutral-200/80 bg-neutral-50 transition-[width,translate] duration-200 ease-out lg:relative lg:translate-x-0 lg:shadow-none lg:data-collapsed:w-16',
-    '[class.-translate-x-full]': '!mobileOpen()',
-    '[class.shadow-xl]': 'mobileOpen()',
-    '[attr.data-collapsed]': 'collapsed() || null',
-    '(keydown.escape)': 'mobileOpen.set(false)',
-  },
+  host: { class: 'contents' },
 })
 export class AdminSidebarComponent {
-  readonly sections = input.required<AdminNavSection[]>();  readonly collapsed = model(false);
-  readonly mobileOpen = model(false);
+  protected readonly sidebar = inject(HlmSidebarService);
 
-  protected toggleCollapsed(): void {
-    this.collapsed.update((value) => !value);
-  }
-
-  protected closeMobile(): void {
-    this.mobileOpen.set(false);
-  }
+  readonly sections = input.required<AdminNavSection[]>();
 }
