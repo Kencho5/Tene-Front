@@ -125,48 +125,16 @@
           />
         </label>
 
-        <div>
-          <div class="mb-1.5 flex items-center justify-between gap-2">
-            <span class="text-platinum-70 text-sm font-medium">ფასდაკლება</span>
-            <div role="radiogroup" aria-label="ფასდაკლების ტიპი" class="flex h-9 rounded-md bg-neutral-100 p-0.5 sm:h-7">
-              <button
-                type="button"
-                role="radio"
-                [attr.aria-checked]="discountMode() === 'percent'"
-                (click)="setDiscountMode('percent')"
-                class="text-platinum-60 hover:text-platinum-90 aria-checked:text-platinum-100 rounded px-3 text-sm tabular-nums aria-checked:bg-white aria-checked:font-medium aria-checked:shadow-[0_0_0_1px_rgba(33,33,33,0.06),0_1px_2px_rgba(33,33,33,0.08)] sm:px-2.5 sm:text-[13px]"
-              >
-                %
-              </button>
-              <button
-                type="button"
-                role="radio"
-                [attr.aria-checked]="discountMode() === 'final'"
-                (click)="setDiscountMode('final')"
-                class="text-platinum-60 hover:text-platinum-90 aria-checked:text-platinum-100 rounded px-3 text-sm aria-checked:bg-white aria-checked:font-medium aria-checked:shadow-[0_0_0_1px_rgba(33,33,33,0.06),0_1px_2px_rgba(33,33,33,0.08)] sm:px-2.5 sm:text-[13px]"
-              >
-                საბოლოო ფასი
-              </button>
-            </div>
-          </div>
-          @if (discountMode() === 'percent') {
-            <app-input
-              [formField]="productForm.discount"
-              [error]="submitted() && productForm.discount().invalid()"
-              customClass="!h-11 sm:!h-10 !text-[15px] sm:!text-sm !rounded-lg !px-3 shadow-[0_1px_1px_rgba(33,33,33,0.04)]"
-              type="number"
-              placeholder="0 %"
-            />
-          } @else {
-            <app-input
-              [formField]="productForm.discounted_price"
-              [error]="submitted() && productForm.discounted_price().invalid()"
-              customClass="!h-11 sm:!h-10 !text-[15px] sm:!text-sm !rounded-lg !px-3 shadow-[0_1px_1px_rgba(33,33,33,0.04)]"
-              type="number"
-              placeholder="0.00 ₾"
-            />
-          }
-        </div>
+        <label class="block">
+          <span class="text-platinum-70 mb-1.5 block text-sm font-medium">ფასდაკლებული ფასი (₾)</span>
+          <app-input
+            [formField]="productForm.discounted_price"
+            [error]="submitted() && productForm.discounted_price().invalid()"
+            customClass="!h-11 sm:!h-10 !text-[15px] sm:!text-sm !rounded-lg !px-3 shadow-[0_1px_1px_rgba(33,33,33,0.04)]"
+            type="number"
+            placeholder="0.00"
+          />
+        </label>
       </div>
     </section>
 

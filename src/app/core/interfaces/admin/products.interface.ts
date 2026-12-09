@@ -3,7 +3,6 @@ export interface ProductFormData {
   name: string;
   description: string;
   price: number;
-  discount: number;
   discounted_price: number;
   brand_id: number | null;
   cable_type_id: number | null;

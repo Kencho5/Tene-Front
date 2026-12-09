@@ -144,14 +144,11 @@ export class AdminProductFormComponent {
     })),
   );
 
-  readonly discountMode = signal<'percent' | 'final'>('percent');
-
   readonly productModel = signal<ProductFormData>({
     sku: '',
     name: '',
     description: '',
     price: null as any,
-    discount: null as any,
     discounted_price: null as any,
     brand_id: null as any,
     cable_type_id: null,
@@ -167,22 +164,10 @@ export class AdminProductFormComponent {
     required(fieldPath.name, { message: 'სახელი აუცილებელია' });
     required(fieldPath.price, { message: 'ფასი აუცილებელია' });
     min(fieldPath.price, 0, { message: 'ფასი უნდა იყოს დადებითი' });
-    min(fieldPath.discount, 0, {
-      message: 'ფასდაკლება უნდა იყოს 0-დან 100-მდე',
-    });
     min(fieldPath.discounted_price, 0, {
       message: 'ფასდაკლებული ფასი უნდა იყოს 0-დან ფასამდე',
     });
   });
-
-  setDiscountMode(mode: 'percent' | 'final'): void {
-    this.discountMode.set(mode);
-    this.productModel.update((m) => ({
-      ...m,
-      discount: null as any,
-      discounted_price: null as any,
-    }));
-  }
 
   constructor() {
     this.loadCategoryOptions();
@@ -253,8 +238,10 @@ export class AdminProductFormComponent {
       name: product.name,
       description: product.description ?? '',
       price: product.price,
-      discount: product.discount,
-      discounted_price: null as any,
+      discounted_price:
+        product.discount > 0 && product.discounted_price != null
+          ? Number(product.discounted_price)
+          : (null as any),
       brand_id: product.brand_id,
       cable_type_id: product.cable_type_id ?? null,
       warranty: product.warranty,
@@ -267,7 +254,6 @@ export class AdminProductFormComponent {
     this.searchTerms.set(seo?.search_terms ?? []);
     this.faqs.set(seo?.faqs ?? []);
     this.videos.set(videos.map((v) => v.url));
-    this.discountMode.set('percent');
     if (this.categoryOptions().length > 0 && categories.length > 0) {
       this.selectedCategoryIds.set(categories.map((c) => c.id));
     }
@@ -492,18 +478,16 @@ export class AdminProductFormComponent {
       return false;
     }
 
-    if (this.discountMode() === 'final') {
-      const dp = this.productModel().discounted_price;
-      const price = this.productModel().price;
-      if (dp != null && (dp as any) !== '' && Number(dp) > Number(price)) {
-        this.toastService.add(
-          'პროდუქტის დამატება ვერ მოხერხდა',
-          'ფასდაკლებული ფასი არ უნდა აღემატებოდეს ფასს',
-          5000,
-          'error',
-        );
-        return false;
-      }
+    const dp = this.productModel().discounted_price;
+    const price = this.productModel().price;
+    if (dp != null && (dp as any) !== '' && Number(dp) > Number(price)) {
+      this.toastService.add(
+        'პროდუქტის დამატება ვერ მოხერხდა',
+        'ფასდაკლებული ფასი არ უნდა აღემატებოდეს ფასს',
+        5000,
+        'error',
+      );
+      return false;
     }
 
     if (!this.isEditMode() && this.images().length === 0) {
@@ -560,16 +544,10 @@ export class AdminProductFormComponent {
       },
     };
 
-    if (this.discountMode() === 'percent') {
-      if (productData.discount != null && productData.discount !== ('' as any)) {
-        payload.discount = Number(productData.discount) || 0;
-      } else if (!this.isEditMode()) {
-        payload.discount = 0;
-      }
+    if (productData.discounted_price != null && productData.discounted_price !== ('' as any)) {
+      payload.discounted_price = Number(productData.discounted_price);
     } else {
-      if (productData.discounted_price != null && productData.discounted_price !== ('' as any)) {
-        payload.discounted_price = Number(productData.discounted_price);
-      }
+      payload.discount = 0;
     }
 
     return payload;
