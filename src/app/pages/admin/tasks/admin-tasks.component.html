@@ -37,7 +37,7 @@
     [value]="mobileState()"
     (valueChange)="onMobileStateChange($event)"
     aria-label="სტატუსები"
-    class="no-scrollbar -mx-4 flex justify-start overflow-x-auto px-4 md:hidden"
+    class="no-scrollbar -mx-4 flex w-auto min-w-0 justify-start overflow-x-auto px-4 md:hidden"
   >
     @for (col of columns; track col.state) {
       <button
