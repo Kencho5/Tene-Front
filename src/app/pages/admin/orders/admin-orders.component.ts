@@ -108,6 +108,7 @@ export class AdminOrdersComponent {
     { label: 'გაგზავნილია', value: 'shipped' },
     { label: 'გაგზავნილია (ლოკაცია) - დღესვე', value: 'shipped_location_same_day' },
     { label: 'გაგზავნილია (ლოკაცია) - მომდევნო სამუშაო დღე', value: 'shipped_location_next_day' },
+    { label: 'გაგზავნილია ლოკაცია (რუსთავი-ფონიჭალა)', value: 'shipped_location_rustavi_ponichala' },
     { label: 'გაგზავნილია (ონვეი)', value: 'shipped_onway' },
     { label: 'გაგზავნილია-იმავე დღე', value: 'shipped_same_day' },
     { label: 'გაგზავნილია-1 საათში', value: 'shipped_one_hour' },
@@ -490,6 +491,8 @@ export class AdminOrdersComponent {
         return 'გაგზავნილია (ლოკაცია) - დღესვე';
       case 'shipped_location_next_day':
         return 'გაგზავნილია (ლოკაცია) - მომდევნო სამუშაო დღე';
+      case 'shipped_location_rustavi_ponichala':
+        return 'გაგზავნილია ლოკაცია (რუსთავი-ფონიჭალა)';
       case 'shipped_onway':
         return 'გაგზავნილია (ონვეი)';
       case 'shipped_same_day':

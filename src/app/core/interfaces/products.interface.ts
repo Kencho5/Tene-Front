@@ -189,6 +189,7 @@ export type OrderStatus =
   | 'shipped_location'
   | 'shipped_location_same_day'
   | 'shipped_location_next_day'
+  | 'shipped_location_rustavi_ponichala'
   | 'shipped_onway'
   | 'shipped_same_day'
   | 'shipped_one_hour'

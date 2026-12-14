@@ -677,7 +677,7 @@
                   [class]="statusDotClass(order.status)"
                   aria-hidden="true"
                 ></span>
-                <div class="w-[190px]" (click)="$event.stopPropagation()">
+                <div class="w-[240px]" (click)="$event.stopPropagation()">
                   <ng-container
                     *ngTemplateOutlet="statusPicker; context: { $implicit: order, compact: true }"
                   />
@@ -784,13 +784,13 @@
       [variant]="compact ? 'ghost' : 'outline'"
       [class]="
         compact
-          ? 'hover:border-border hover:bg-background w-full justify-between px-3 font-normal'
-          : 'w-full justify-between font-normal'
+          ? 'hover:border-border hover:bg-background h-auto min-h-10 w-full justify-between px-3 py-2 text-left font-normal whitespace-normal'
+          : 'h-auto min-h-10 w-full justify-between py-2 text-left font-normal whitespace-normal'
       "
     >
-      <hlm-combobox-value placeholder="სტატუსი" class="truncate" />
+      <hlm-combobox-value placeholder="სტატუსი" class="min-w-0" />
     </hlm-combobox-trigger>
-    <hlm-combobox-content *hlmComboboxPortal class="min-w-72">
+    <hlm-combobox-content *hlmComboboxPortal class="w-max max-w-[calc(100vw-2rem)] min-w-72">
       <hlm-combobox-input showTrigger="false" placeholder="ძებნა..." />
       <hlm-combobox-empty>ვერ მოიძებნა</hlm-combobox-empty>
       <div hlmComboboxList>
