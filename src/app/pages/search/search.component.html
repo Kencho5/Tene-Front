@@ -897,7 +897,7 @@
         class="mb-4 flex min-h-[42px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
       >
         <h1 class="text-platinum-100 text-base font-bold sm:text-lg md:text-xl">
-          პროდუქტები @if (totalProducts() > 0) { @for (total of [totalProducts()]; track total) {
+          {{ heading() }} @if (totalProducts() > 0) { @for (total of [totalProducts()]; track total) {
           <span
             class="text-platinum-40 inline-block text-xs font-normal tabular-nums transition-opacity sm:text-sm"
             [class.opacity-50]="searchResponse.isLoading()"
@@ -937,6 +937,10 @@
           </button>
         </div>
       </div>
+
+      @if (showCategoryContent() && categoryContent()?.intro; as intro) {
+      <p class="text-platinum-60 mb-5 max-w-[720px] text-sm leading-relaxed">{{ intro }}</p>
+      }
 
       <!-- Product Grid -->
       <div
@@ -988,6 +992,26 @@
           (limitChange)="onLimitChangeValue($event)"
         />
       </div>
+      }
+
+      @if (showCategoryContent() && categoryContent()?.faqs?.length) {
+      <section class="border-hairline mt-12 max-w-[720px] border-t pt-8">
+        <h2 class="text-platinum-100 text-lg font-semibold">ხშირად დასმული კითხვები</h2>
+        <dl class="mt-5 space-y-4">
+          @for (faq of categoryContent()?.faqs; track faq.question) {
+          <div class="border-hairline border-b pb-4 last:border-0">
+            <dt class="text-platinum-100 text-[15px] font-semibold">{{ faq.question }}</dt>
+            <dd class="text-platinum-60 mt-2 text-[14px] leading-[1.65]">{{ faq.answer }}</dd>
+          </div>
+          }
+        </dl>
+        <a
+          routerLink="/where-to-buy"
+          class="text-green-60 hover:text-green-70 text-sm font-medium transition-colors"
+        >
+          სად იყიდება ტენე
+        </a>
+      </section>
       }
     </div>
   </div>

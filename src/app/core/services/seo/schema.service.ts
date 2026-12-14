@@ -1,7 +1,15 @@
 import { Injectable, inject, Renderer2, RendererFactory2 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 
-const SITE_ORIGIN = 'https://tene.ge';
+const WEEK_DAYS = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
 
 @Injectable({ providedIn: 'root' })
 export class SchemaService {
@@ -46,7 +54,6 @@ export class SchemaService {
       url: data.url,
       seller: { '@type': 'Organization', name: 'Tene' },
       shippingDetails: this.shippingDetails(data.currency),
-      hasMerchantReturnPolicy: this.returnPolicy(),
     };
 
     let offers: object;
@@ -285,7 +292,7 @@ export class SchemaService {
       '@type': 'OfferShippingDetails',
       shippingRate: {
         '@type': 'MonetaryAmount',
-        value: '0',
+        value: '6',
         currency,
       },
       shippingDestination: {
@@ -295,19 +302,8 @@ export class SchemaService {
       deliveryTime: {
         '@type': 'ShippingDeliveryTime',
         handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' },
-        transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' },
+        transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 4, unitCode: 'DAY' },
       },
-    };
-  }
-
-  private returnPolicy(): object {
-    return {
-      '@type': 'MerchantReturnPolicy',
-      applicableCountry: 'GE',
-      returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-      merchantReturnDays: 14,
-      returnMethod: 'https://schema.org/ReturnByMail',
-      returnFees: 'https://schema.org/FreeReturn',
     };
   }
 
@@ -319,12 +315,14 @@ export class SchemaService {
 
   private parseOpeningHours(spec: string): object {
     // spec example: "Mo-Sa 10:00-20:00"
-    const match = spec.match(/^([A-Za-z,-]+)\s+(\d{2}:\d{2})-(\d{2}:\d{2})$/);
+    const match = spec.match(/^([A-Z][a-z])(?:-([A-Z][a-z]))?\s+(\d{2}:\d{2})-(\d{2}:\d{2})$/);
     if (!match) return { description: spec };
+    const [, first, last = first, opens, closes] = match;
+    const codes = WEEK_DAYS.map((day) => day.slice(0, 2));
     return {
-      dayOfWeek: match[1],
-      opens: match[2],
-      closes: match[3],
+      dayOfWeek: WEEK_DAYS.slice(codes.indexOf(first), codes.indexOf(last) + 1),
+      opens,
+      closes,
     };
   }
 

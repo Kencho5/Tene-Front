@@ -6,7 +6,7 @@
   <!-- City Header -->
   <div class="mt-4 mb-8">
     <h1 class="text-platinum-100 text-xl font-bold sm:text-2xl md:text-3xl">
-      ტექნიკის მაღაზია {{ data.name }}ში
+      USB კაბელები და დამტენები {{ cityLocative() }}
     </h1>
     <p class="text-platinum-60 mt-2 max-w-2xl text-sm leading-relaxed sm:text-base">
       {{ data.description }}
@@ -15,6 +15,21 @@
 
   <!-- Store Info Cards -->
   <div class="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    @if (data.hasPhysicalStore) {
+    <div class="border-hairline rounded-2xl border p-5">
+      <h2 class="text-platinum-100 mb-2 text-sm font-bold">ტენეს მაღაზია</h2>
+      <address class="text-platinum-60 space-y-1 text-sm not-italic">
+        <p>{{ data.name }}, {{ data.address }}</p>
+        <p>{{ data.workingHours }}</p>
+        <p>
+          <a [href]="'tel:' + data.phone" class="text-green-60 hover:text-green-70">{{
+            data.phoneLabel
+          }}</a>
+        </p>
+      </address>
+    </div>
+    }
+
     <!-- Delivery Info -->
     <div class="border-hairline rounded-2xl border p-5">
       <div class="mb-2 flex items-center gap-2">
@@ -54,7 +69,7 @@
         </svg>
         <h3 class="text-platinum-100 text-sm font-bold">ონლაინ შეკვეთა</h3>
       </div>
-      <p class="text-platinum-60 text-sm">შეუკვეთეთ 24/7 და მიიღეთ მიწოდება {{ data.name }}ში</p>
+      <p class="text-platinum-60 text-sm">შეუკვეთეთ 24/7 და მიიღეთ მიწოდება {{ cityLocative() }}</p>
     </div>
   </div>
 

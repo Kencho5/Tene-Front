@@ -18,6 +18,7 @@ import { ProductsService } from '@core/services/products/products.service';
 import { SeoService } from '@core/services/seo/seo.service';
 import { SchemaService } from '@core/services/seo/schema.service';
 import { ProductSearchResponse, ProductFacets } from '@core/interfaces/products.interface';
+import { getProductPageUrl } from '@utils/product-url';
 
 @Component({
   selector: 'app-brand',
@@ -92,7 +93,7 @@ export class BrandComponent {
 
       const slug = this.slug();
       const countLabel = total > 0 ? `${total}+ პროდუქტი` : 'ფართო არჩევანი';
-      const title = `${brand.name} — ფასები და კატალოგი | Tene`;
+      const title = `${brand.name}: ფასები და კატალოგი | Tene`;
       const description = `${brand.name} საქართველოში: ${countLabel}, ოფიციალური გარანტია, სწრაფი მიწოდება. შეიძინეთ ${brand.name}-ის ორიგინალური პროდუქცია Tene-ზე.`;
       const url = `https://tene.ge/brand/${slug}`;
 
@@ -116,7 +117,7 @@ export class BrandComponent {
       this.schemaService.addBrandSchema({
         name: brand.name,
         url,
-        description: `${brand.name} პროდუქცია — ოფიციალური დისტრიბუტორი საქართველოში.`,
+        description: `${brand.name} პროდუქცია Tene-ზე.`,
       });
 
       this.schemaService.addCollectionSchema({
@@ -126,7 +127,7 @@ export class BrandComponent {
         total,
         items: this.products().slice(0, 10).map((p) => ({
           name: p.data.name,
-          url: `https://tene.ge/products/${p.data.id}`,
+          url: getProductPageUrl(p),
         })),
       });
     });

@@ -876,13 +876,13 @@ export class ProductComponent {
 
     const title = adminTitle
       ? `${adminTitle}${variantSuffix}`
-      : `${product.data.name}${variantSuffix} — ${price}₾ | Tene`;
+      : `${product.data.name}${variantSuffix}, ${price}₾ | Tene`;
 
     const valueProps = inStock
       ? 'ოფიციალური გარანტია, სწრაფი მიწოდება საქართველოს მასშტაბით.'
       : 'პროდუქტი დროებით არ არის მარაგში.';
     const brandPart = product.data.brand_name ? `${product.data.brand_name} ` : '';
-    const categoryPart = categoryKeyword ? `${categoryKeyword} — ` : '';
+    const categoryPart = categoryKeyword ? `${categoryKeyword}: ` : '';
     const computedDescription =
       adminDescription ??
       `${categoryPart}${brandPart}${product.data.name} ფასი ${price}₾. ${valueProps} შეუკვეთეთ Tene-ზე.`;
@@ -942,7 +942,7 @@ export class ProductComponent {
 
     const breadcrumbItems = this.breadcrumbs().map((item) => ({
       name: item.label,
-      url: `https://tene.ge${item.route ?? ''}`,
+      url: item.route ? `https://tene.ge${item.route}` : canonicalUrl,
     }));
 
     this.schemaService.addBreadcrumbSchema(breadcrumbItems);
@@ -969,7 +969,16 @@ export class ProductComponent {
   readonly deliveryOpen = signal(false);
 
   readonly deliveryOptions = [
-    { title: 'თბილისი · 1 საათში', detail: '9:00–17:30 · ყოველდღე კვირის გარდა', price: 15 },
+    {
+      title: 'თბილისი · 1 საათში',
+      detail: 'ვაკე-საბურთალო, დიდუბე-ჩუღურეთი, ძველი თბილისი',
+      price: 15,
+    },
+    {
+      title: 'თბილისი · 1 საათში',
+      detail: 'ისანი-სამგორი, გლდანი-ნაძალადევი',
+      price: 25,
+    },
     {
       title: 'თბილისი · იმავე დღეს',
       detail: 'შეკვეთა 00:00–11:00 · ყოველდღე კვირის გარდა',

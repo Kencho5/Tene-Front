@@ -17,6 +17,9 @@ import { ProductsService } from '@core/services/products/products.service';
 import { SeoService } from '@core/services/seo/seo.service';
 import { SchemaService } from '@core/services/seo/schema.service';
 import { ProductSearchResponse } from '@core/interfaces/products.interface';
+import { STORE_INFO } from '@utils/store-info';
+
+const FEATURED_CATEGORY_IDS = '66,3';
 
 interface CityData {
   slug: string;
@@ -25,6 +28,7 @@ interface CityData {
   hasPhysicalStore: boolean;
   address?: string;
   phone?: string;
+  phoneLabel?: string;
   workingHours?: string;
   deliveryInfo: string;
 }
@@ -34,16 +38,19 @@ const CITY_DATA: Record<string, CityData> = {
     slug: 'tbilisi',
     name: 'თბილისი',
     description:
-      'ტექნიკის მაღაზია თბილისში — USB კაბელები, დამტენები, მობილურები, ყურსასმენები და აქსესუარები. ოფიციალური გარანტია, უფასო მიწოდება 100₾+ შეკვეთაზე, 1-2 სამუშაო დღეში.',
+      'ტენეს მაღაზია სოხუმის ქუჩა 4/6ა-შია. გვაქვს USB კაბელები, დამტენები, ყურსასმენები და მობილურის აქსესუარები. ვმუშაობთ ორშაბათიდან შაბათის ჩათვლით, 9:00-დან 18:00-მდე.',
     hasPhysicalStore: true,
-    address: 'თბილისი',
-    deliveryInfo: 'მიწოდება თბილისის მასშტაბით 1-2 სამუშაო დღეში',
+    address: STORE_INFO.streetAddress,
+    phone: STORE_INFO.phone,
+    phoneLabel: STORE_INFO.phoneLabel,
+    workingHours: STORE_INFO.hoursLabel,
+    deliveryInfo: 'მეორე სამუშაო დღეს 6₾, 1 საათში 15₾ ან 25₾ (უბნის მიხედვით).',
   },
   batumi: {
     slug: 'batumi',
     name: 'ბათუმი',
     description:
-      'ტექნიკის ონლაინ მაღაზია ბათუმში — USB კაბელები, დამტენები, მობილურები და აქსესუარები. შეუკვეთეთ ონლაინ, მიიღეთ ბათუმში 2-4 სამუშაო დღეში.',
+      'შეუკვეთეთ USB კაბელი, დამტენი, მობილური ან აქსესუარი ონლაინ და ბათუმში 2-4 სამუშაო დღეში მოგიტანთ.',
     hasPhysicalStore: false,
     deliveryInfo: 'მიწოდება ბათუმში 2-4 სამუშაო დღეში',
   },
@@ -51,7 +58,7 @@ const CITY_DATA: Record<string, CityData> = {
     slug: 'kutaisi',
     name: 'ქუთაისი',
     description:
-      'ტექნიკის ონლაინ მაღაზია ქუთაისში — USB კაბელები, დამტენები, მობილურები და აქსესუარები. ოფიციალური გარანტია, მიწოდება ქუთაისში 2-4 დღეში.',
+      'შეუკვეთეთ USB კაბელი, დამტენი, მობილური ან აქსესუარი ონლაინ და ქუთაისში 2-4 სამუშაო დღეში მოგიტანთ.',
     hasPhysicalStore: false,
     deliveryInfo: 'მიწოდება ქუთაისში 2-4 სამუშაო დღეში',
   },
@@ -59,7 +66,7 @@ const CITY_DATA: Record<string, CityData> = {
     slug: 'rustavi',
     name: 'რუსთავი',
     description:
-      'ტექნიკის ონლაინ მაღაზია რუსთავში — USB კაბელები, დამტენები, მობილურები და აქსესუარები. სწრაფი მიწოდება რუსთავში 1-2 დღეში, ოფიციალური გარანტია.',
+      'შეუკვეთეთ USB კაბელი, დამტენი, მობილური ან აქსესუარი ონლაინ და რუსთავში 1-2 სამუშაო დღეში მოგიტანთ.',
     hasPhysicalStore: false,
     deliveryInfo: 'მიწოდება რუსთავში 1-2 სამუშაო დღეში',
   },
@@ -67,7 +74,7 @@ const CITY_DATA: Record<string, CityData> = {
     slug: 'poti',
     name: 'ფოთი',
     description:
-      'ტექნიკის ონლაინ მაღაზია ფოთში — USB კაბელები, დამტენები, მობილურები და აქსესუარები. შეუკვეთეთ ონლაინ, მიიღეთ ფოთში 3-5 დღეში.',
+      'შეუკვეთეთ USB კაბელი, დამტენი, მობილური ან აქსესუარი ონლაინ და ფოთში 3-5 სამუშაო დღეში მოგიტანთ.',
     hasPhysicalStore: false,
     deliveryInfo: 'მიწოდება ფოთში 3-5 სამუშაო დღეში',
   },
@@ -89,6 +96,8 @@ export class StoreComponent {
 
   readonly cityData = computed(() => CITY_DATA[this.city()] ?? null);
 
+  readonly cityLocative = computed(() => `${this.cityData()?.name.replace(/ი$/, '') ?? ''}ში`);
+
   readonly otherCities = computed(() => {
     const current = this.city();
     return Object.values(CITY_DATA).filter((c) => c.slug !== current);
@@ -99,7 +108,9 @@ export class StoreComponent {
     params: () => this.cityData(),
     stream: ({ params: data }) => {
       if (!data) return of({ products: [], total: 0, limit: 0, offset: 0 } as ProductSearchResponse);
-      return this.productsService.searchProduct('in_stock=true&limit=12');
+      return this.productsService.searchProduct(
+        `in_stock=true&limit=12&sort_by=views_desc&parent_category_id=${FEATURED_CATEGORY_IDS}`,
+      );
     },
   });
 
@@ -124,7 +135,7 @@ export class StoreComponent {
       }
 
       const url = `https://tene.ge/store/${data.slug}`;
-      const title = `ტექნიკის მაღაზია ${data.name}ში — USB კაბელები, დამტენები | Tene`;
+      const title = `USB კაბელები და დამტენები ${this.cityLocative()} | Tene`;
 
       this.seoService.setMetaTags({
         title,
@@ -145,14 +156,15 @@ export class StoreComponent {
 
       if (data.hasPhysicalStore) {
         this.schemaService.addLocalBusinessSchema({
-          name: `Tene — ${data.name}`,
+          name: 'Tene',
           url,
           description: data.description,
           image: 'https://tene.ge/logo.svg',
           telephone: data.phone,
           addressLocality: data.name,
           streetAddress: data.address,
-          openingHours: ['Mo-Sa 10:00-20:00'],
+          geo: STORE_INFO.geo,
+          openingHours: STORE_INFO.openingHours,
           priceRange: '₾₾',
         });
       } else {

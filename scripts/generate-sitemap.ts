@@ -9,6 +9,7 @@ interface SitemapEntry {
   url: string;
   priority: string;
   changefreq: string;
+  lastmod?: string;
 }
 
 const escapeXml = (str: string) =>
@@ -73,15 +74,13 @@ async function fetchAllBlogs(): Promise<any[]> {
 }
 
 function buildSitemap(entries: SitemapEntry[]): string {
-  const currentDate = new Date().toISOString().split('T')[0];
-
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
   xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
 
   for (const entry of entries) {
     xml += '  <url>\n';
     xml += `    <loc>${escapeXml(BASE_URL + entry.url)}</loc>\n`;
-    xml += `    <lastmod>${currentDate}</lastmod>\n`;
+    if (entry.lastmod) xml += `    <lastmod>${entry.lastmod.split('T')[0]}</lastmod>\n`;
     xml += `    <changefreq>${entry.changefreq}</changefreq>\n`;
     xml += `    <priority>${entry.priority}</priority>\n`;
     xml += '  </url>\n';
@@ -96,7 +95,7 @@ async function main() {
 
   const entries: SitemapEntry[] = [
     { url: '', priority: '1.0', changefreq: 'daily' },
-    { url: '/products', priority: '0.9', changefreq: 'daily' },
+    { url: '/where-to-buy', priority: '0.7', changefreq: 'weekly' },
     { url: '/bins', priority: '0.7', changefreq: 'weekly' },
     { url: '/contact', priority: '0.4', changefreq: 'monthly' },
     { url: '/about', priority: '0.4', changefreq: 'monthly' },
@@ -140,9 +139,10 @@ async function main() {
       const id = p.data?.id;
       if (!name || !id) continue;
       entries.push({
-        url: `/products/${generateProductSlug(name)}/${id}`,
+        url: `/products/${p.seo?.slug?.trim() || generateProductSlug(name)}/${id}`,
         priority: '0.6',
         changefreq: 'weekly',
+        lastmod: p.data.updated_at,
       });
     }
     console.log(`  ${products.length} products`);
@@ -155,6 +155,7 @@ async function main() {
         url: `/blog/${blog.slug}`,
         priority: '0.6',
         changefreq: 'weekly',
+        lastmod: blog.updated_at,
       });
     }
     console.log(`  ${blogs.length} blogs`);

@@ -15,6 +15,8 @@ import { ProductCardComponent } from '@shared/components/ui/product-card/product
 import { SharedModule } from '@shared/shared.module';
 import { productTopCategoryCards, productBrandCards } from '@utils/productsCards';
 import { SeoService } from '@core/services/seo/seo.service';
+import { SchemaService } from '@core/services/seo/schema.service';
+import { SITE_ORIGIN, STORE_INFO } from '@utils/store-info';
 import { DragScrollDirective } from '@core/directives/drag-scroll.directive';
 import { CategoryTreeNode } from '@core/interfaces/categories.interface';
 import { ProductResponse } from '@core/interfaces/products.interface';
@@ -37,6 +39,7 @@ export class ProductsComponent implements OnInit {
   private readonly productsService = inject(ProductsService);
   private readonly categoriesService = inject(CategoriesService);
   private readonly seoService = inject(SeoService);
+  private readonly schemaService = inject(SchemaService);
   private readonly slidersService = inject(SlidersService);
 
   readonly sliders = rxResource({
@@ -71,13 +74,29 @@ export class ProductsComponent implements OnInit {
 
   ngOnInit(): void {
     this.seoService.setMetaTags({
-      title: 'სუპერსწრაფი დამტენები 1 საათში დატენიან შენ ტელეფონს',
+      title: 'ტენეს USB კაბელები და დამტენები | თბილისში 1 საათში მოგიტანთ',
       description:
-        'სრული კატალოგი: USB Type-C, Lightning და Micro-USB კაბელები, სწრაფი დამტენები, ყურსასმენები, მობილურები და აქსესუარები. ოფიციალური გარანტია, მიწოდება საქართველოს მასშტაბით.',
+        'ტენეს USB კაბელები, სწრაფი დამტენები, ყურსასმენები და მობილურის აქსესუარები. მაღაზია თბილისში, სოხუმის ქუჩა 4/6ა. მიწოდება მთელ საქართველოში.',
       url: 'https://tene.ge/',
       type: 'website',
       keywords:
         'USB კაბელი ფასი, Type-C კაბელი ყიდვა, Lightning კაბელი, სწრაფი დამტენი, ყურსასმენი, მობილური აქსესუარები, ტექნიკის კატალოგი, Tene',
+    });
+
+    this.schemaService.clearSchemas();
+    this.schemaService.addWebsiteSchema({ name: 'Tene', url: SITE_ORIGIN });
+    this.schemaService.addOrganizationSchema({
+      name: 'Tene',
+      url: SITE_ORIGIN,
+      logo: `${SITE_ORIGIN}/logo.svg`,
+      description: 'ქართული ბრენდი ტენე ყიდის USB კაბელებს, დამტენებს და მობილურის აქსესუარებს.',
+      address: {
+        locality: STORE_INFO.city,
+        country: 'GE',
+        streetAddress: STORE_INFO.streetAddress,
+      },
+      contactPoint: { telephone: STORE_INFO.phone, contactType: 'customer service' },
+      sameAs: STORE_INFO.sameAs,
     });
   }
 

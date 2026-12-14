@@ -59,7 +59,7 @@ export class BlogComponent {
       this.seoService.setMetaTags({
         title: 'ბლოგი | Tene',
         description:
-          'Tene-ს ბლოგი — სიახლეები, რჩევები და გზამკვლევები ტექნოლოგიებზე, გაჯეტებსა და აქსესუარებზე.',
+          'ტენეს ბლოგი: სიახლეები და რჩევები კაბელებზე, დამტენებსა და სხვა ტექნიკაზე.',
         url,
         type: 'website',
       });

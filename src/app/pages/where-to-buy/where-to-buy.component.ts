@@ -2,6 +2,9 @@ import { Component, computed, DestroyRef, inject, linkedSignal, signal } from '@
 import { rxResource } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
 import { SharedModule } from '@shared/shared.module';
+import { SeoService } from '@core/services/seo/seo.service';
+import { SchemaService } from '@core/services/seo/schema.service';
+import { SITE_ORIGIN } from '@utils/store-info';
 import { retailers } from '@utils/retailers';import { Coordinates, StoreLocation } from '@core/interfaces/store-location.interface';
 import { StoreLocationsService } from '@core/services/store-locations/store-locations.service';
 
@@ -70,6 +73,13 @@ export class WhereToBuyComponent {
   );
 
   constructor() {
+    inject(SchemaService).clearSchemas();
+    inject(SeoService).setMetaTags({
+      title: 'სად იყიდება ტენე: მაღაზიების მისამართები | Tene',
+      description:
+        'ტენეს კაბელები და დამტენები საქართველოში 2500 მაღაზიაში იყიდება. ჩაწერეთ მისამართი და ნახეთ, რომელია თქვენთან ახლოს.',
+      url: `${SITE_ORIGIN}/where-to-buy`,
+    });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.debounceTimer));
   }
 

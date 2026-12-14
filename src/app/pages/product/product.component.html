@@ -775,7 +775,7 @@
               <div class="min-w-0 flex-1">
                 <p class="text-[14px] leading-snug sm:text-[13px]">
                   <span class="text-platinum-100 font-bold">თბილისში 1 საათში მიწოდება</span>
-                  <span class="text-platinum-60">— 15₾</span>
+                  <span class="text-platinum-60">15₾-დან</span>
                 </p>
                 <p class="text-platinum-40 mt-0.5 text-[13px] sm:text-[12px]">
                   9:00–17:30 · ყოველდღე კვირის გარდა
@@ -811,7 +811,7 @@
             <!-- Expanded: full option table -->
             @if (deliveryOpen()) {
             <div class="border-hairline mt-4 border-t">
-              @for (opt of deliveryOptions; track opt.title) {
+              @for (opt of deliveryOptions; track $index) {
               <div class="border-hairline flex items-baseline justify-between gap-4 border-b py-3">
                 <div class="min-w-0">
                   <p class="text-platinum-100 text-[14px] font-medium sm:text-[13px]">
@@ -869,8 +869,7 @@
         </div>
 
         <!-- Specs content -->
-        @if (activeTab() === 'specifications') {
-        <div class="pt-8">
+        <div class="pt-8" [hidden]="activeTab() !== 'specifications'">
           @for (spec of product.data.specifications | keyvalue; track spec.key; let isFirst =
           $first) {
           <div [class]="isFirst ? '' : 'mt-9'">
@@ -897,8 +896,8 @@
           }
         </div>
 
-        } @else if (product.data.description) {
-        <div class="pt-8">
+        @if (product.data.description) {
+        <div class="pt-8" [hidden]="activeTab() !== 'description'">
           <div
             class="product-description text-platinum-60 max-w-[720px] text-[14px] leading-[1.7] sm:text-[14px]"
             [innerHTML]="product.data.description"

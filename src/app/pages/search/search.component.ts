@@ -27,8 +27,9 @@ import { CableType } from '@core/interfaces/admin/cable-types.interface';
 import { SeoService } from '@core/services/seo/seo.service';
 import { SchemaService } from '@core/services/seo/schema.service';
 import { findCategoryBySlug, resolveCategoryRoute } from '@utils/category';
-
-const SITE_ORIGIN = 'https://tene.ge';
+import { getCategoryContent } from '@utils/category-content';
+import { getProductPageUrl } from '@utils/product-url';
+import { SITE_ORIGIN } from '@utils/store-info';
 
 @Component({
   selector: 'app-search',
@@ -148,11 +149,18 @@ export class SearchComponent {
     const children = this.selectedChildren();
     const parent = this.selectedParent();
     const query = this.searchTerm().trim();
+    const categoryTitle = this.categoryContent()?.title;
 
-    if (children.length) return `${children.map((c) => c.name).join(', ')} — ფასები, ყიდვა ონლაინ | Tene`;
-    if (parent) return `${parent.name} — ფასები, ყიდვა ონლაინ | Tene`;
-    if (query) return `${query} — ძიების შედეგები | Tene`;
+    if (categoryTitle && children.length <= 1) return categoryTitle;
+    if (children.length || parent) return `${this.seoSubject()}: ფასები და ონლაინ ყიდვა | Tene`;
+    if (query) return `${query}: ძიების შედეგები | Tene`;
     return 'პროდუქტების ძიება | Tene';
+  });
+
+  readonly seoSubject = computed(() => {
+    const children = this.selectedChildren();
+    if (children.length) return children.map((c) => c.name).join(', ');
+    return this.selectedParent()?.name || this.searchTerm().trim() || 'პროდუქტები';
   });
 
   constructor() {
@@ -161,7 +169,10 @@ export class SearchComponent {
       const total = this.totalProducts();
       const slug = this.categorySlug();
       const countLabel = total > 0 ? `${total}+ პროდუქტი` : 'ფართო არჩევანი';
-      const description = `${title.split(' — ')[0]}: ${countLabel}, ოფიციალური გარანტია, სწრაფი მიწოდება საქართველოს მასშტაბით. შეადარეთ ფასები Tene.ge-ზე.`;
+      const content = this.categoryContent();
+      const description =
+        content?.description ??
+        `${this.seoSubject()}: ${countLabel}, ოფიციალური გარანტია, სწრაფი მიწოდება საქართველოს მასშტაბით. შეადარეთ ფასები Tene.ge-ზე.`;
       const url = slug ? `${SITE_ORIGIN}/${slug}` : `${SITE_ORIGIN}/search`;
 
       this.seoService.setMetaTags({ title, description, url, type: 'website' });
@@ -186,9 +197,13 @@ export class SearchComponent {
           total,
           items: products.map((p) => ({
             name: p.data.name,
-            url: `${SITE_ORIGIN}/products/${p.data.id}`,
+            url: getProductPageUrl(p),
           })),
         });
+      }
+
+      if (this.showCategoryContent()) {
+        this.schemaService.addFaqSchema(content?.faqs ?? []);
       }
     });
 
@@ -233,6 +248,15 @@ export class SearchComponent {
     const slug = this.categorySlug();
     return slug ? findCategoryBySlug(this.categoryTree.value(), slug) : null;
   });
+
+  readonly categoryContent = computed(() => {
+    const match = this.slugCategory();
+    return match ? getCategoryContent(match.node) : null;
+  });
+
+  readonly heading = computed(() => this.categoryContent()?.heading ?? 'პროდუქტები');
+
+  readonly showCategoryContent = computed(() => this.offset() === 0 && !this.searchTerm().trim());
 
   readonly categoryReady = computed(() => !this.categorySlug() || !!this.slugCategory());
 
