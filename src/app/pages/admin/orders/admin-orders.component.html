@@ -1212,9 +1212,10 @@
     <button
       hlmBtn
       variant="destructive"
+      size="sm"
       type="button"
       (click)="openDeleteModal(order)"
-      class="w-full max-sm:order-6"
+      class="mt-2 self-end max-sm:order-6"
     >
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <path
@@ -1390,16 +1391,30 @@
       <p hlmAlertDialogDescription>
         დარწმუნებული ხართ, რომ გსურთ შეკვეთა
         <span class="text-foreground font-semibold">#{{ order.id }}</span>
-        -ის წაშლა? ეს მოქმედება შეუქცევადია.
+        -ის წაშლა?
       </p>
     </hlm-alert-dialog-header>
+    <label
+      hlmLabel
+      for="delete-acknowledge"
+      class="flex cursor-pointer items-center gap-3 font-normal"
+    >
+      <hlm-checkbox
+        inputId="delete-acknowledge"
+        class="size-5"
+        [checked]="deleteAcknowledged()"
+        [disabled]="isDeleting()"
+        (checkedChange)="deleteAcknowledged.set($event)"
+      />
+      მესმის, რომ ეს მოქმედება შეუქცევადია
+    </label>
     <hlm-alert-dialog-footer>
       <button hlmAlertDialogCancel [disabled]="isDeleting()">გაუქმება</button>
       <button
         hlmBtn
         type="button"
         (click)="confirmDelete()"
-        [disabled]="isDeleting()"
+        [disabled]="!deleteAcknowledged() || isDeleting()"
         class="bg-destructive hover:bg-valencia-70 text-white"
       >
         @if (isDeleting()) {

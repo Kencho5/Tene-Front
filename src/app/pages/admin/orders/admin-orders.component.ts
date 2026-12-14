@@ -246,6 +246,7 @@ export class AdminOrdersComponent {
 
   readonly orderToDelete = signal<Order | null>(null);
   readonly isDeleting = signal(false);
+  readonly deleteAcknowledged = signal(false);
   readonly canDelete = computed(() => this.authService.isAdmin());
 
   private readonly statusOverrides = signal<Record<number, OrderStatus>>({});
@@ -809,6 +810,7 @@ export class AdminOrdersComponent {
   }
 
   openDeleteModal(order: Order): void {
+    this.deleteAcknowledged.set(false);
     this.orderToDelete.set(order);
   }
 
@@ -819,7 +821,7 @@ export class AdminOrdersComponent {
 
   confirmDelete(): void {
     const order = this.orderToDelete();
-    if (!order || this.isDeleting()) return;
+    if (!order || !this.deleteAcknowledged() || this.isDeleting()) return;
 
     this.isDeleting.set(true);
     this.adminService.deleteOrder(order.id).subscribe({
