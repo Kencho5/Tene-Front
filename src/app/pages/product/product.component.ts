@@ -105,6 +105,15 @@ export class ProductComponent {
 
   readonly product = computed(() => this.productResource.value());
 
+  private readonly ginventorIds: Record<string, number> = {
+    'a1d3d079-530b-416d-8ea6-62c1794eef71': 39637,
+  };
+
+  readonly installmentUrl = computed(() => {
+    const ginventorId = this.ginventorIds[this.product_id()];
+    return ginventorId ? `https://ginventor.ge/product.php?id=${ginventorId}&buy` : null;
+  });
+
   readonly imageLoading = signal(true);
   readonly selectedColor = signal<string | null>(null);
   readonly selectedImageId = signal<string | null>(null);

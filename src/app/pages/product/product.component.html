@@ -573,6 +573,16 @@
                 ყიდვა
               </button>
             </div>
+            @if (installmentUrl(); as url) {
+            <a
+              [href]="url"
+              target="_blank"
+              rel="noopener"
+              class="border-dolly-50 text-platinum-100 hover:bg-dolly-50 mt-3 flex h-12 w-full items-center justify-center rounded-full border-2 text-[16px] font-semibold tracking-wide uppercase transition-colors duration-200 sm:h-11 sm:text-[15px]"
+            >
+              განვადებით ყიდვა
+            </a>
+            }
           </div>
 
           @for (view of comboViews(); track view.offer.id) {
