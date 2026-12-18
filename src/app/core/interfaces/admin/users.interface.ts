@@ -1,4 +1,4 @@
-export type UserRole = 'user' | 'admin' | 'operator' | 'logistics';
+export type UserRole = 'user' | 'admin' | 'operator' | 'logistics' | 'partner';
 
 export interface UserQuery {
   id?: number;

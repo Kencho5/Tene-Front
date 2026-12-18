@@ -1,0 +1,65 @@
+<div class="flex flex-col gap-6">
+  <div>
+    <h1 class="text-platinum-100 text-xl font-semibold tracking-tight sm:text-2xl">ანგარიშსწორება</h1>
+    <p class="text-platinum-50 mt-1 text-sm">საკომისიო ირიცხება შეკვეთის ჩაბარების შემდეგ და გეგზავნებათ საბანკო ანგარიშზე.</p>
+  </div>
+
+  <dl class="grid grid-cols-3 gap-px overflow-hidden rounded-xl bg-[var(--color-border)] shadow-[0_0_0_1px_var(--color-border)]">
+    <div class="bg-background px-4 py-4">
+      <dt class="text-platinum-50 text-[13px]">ბალანსი</dt>
+      <dd class="text-green-70 mt-1 text-lg font-semibold tabular-nums sm:text-xl">{{ formatTetri(profile()?.balance) }}</dd>
+    </div>
+    <div class="bg-background px-4 py-4">
+      <dt class="text-platinum-50 text-[13px]">დარიცხული</dt>
+      <dd class="text-platinum-100 mt-1 text-lg font-semibold tabular-nums sm:text-xl">{{ formatTetri(profile()?.earned) }}</dd>
+    </div>
+    <div class="bg-background px-4 py-4">
+      <dt class="text-platinum-50 text-[13px]">გაცემული</dt>
+      <dd class="text-platinum-100 mt-1 text-lg font-semibold tabular-nums sm:text-xl">{{ formatTetri(profile()?.paid) }}</dd>
+    </div>
+  </dl>
+
+  <div hlmTableContainer>
+    <table hlmTable class="min-w-[520px]">
+      <thead hlmTableHeader>
+        <tr hlmTableRow class="border-border hover:bg-transparent">
+          <th hlmTableHead scope="col" class="text-platinum-50 py-2 pr-3 pl-2 text-[13px]">თარიღი</th>
+          <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-[13px]">შენიშვნა</th>
+          <th hlmTableHead scope="col" class="text-platinum-50 py-2 pr-2 pl-3 text-right text-[13px]">თანხა</th>
+        </tr>
+      </thead>
+      <tbody hlmTableBody>
+        @if (payoutsResource.isLoading() && payouts().length === 0) {
+          @for (row of [1, 2, 3]; track row) {
+            <tr hlmTableRow class="border-hairline-strong/50 hover:bg-transparent">
+              <td hlmTableCell class="py-3.5 pr-3 pl-2"><hlm-skeleton class="block h-3.5 w-28 rounded-sm" /></td>
+              <td hlmTableCell class="px-3"><hlm-skeleton class="block h-3.5 w-40 rounded-sm" /></td>
+              <td hlmTableCell class="pr-2"><hlm-skeleton class="ml-auto block h-3.5 w-16 rounded-sm" /></td>
+            </tr>
+          }
+        } @else if (payoutsResource.error()) {
+          <tr hlmTableRow class="hover:bg-transparent">
+            <td hlmTableCell colspan="3" class="px-4 py-12 text-center whitespace-normal">
+              <p class="text-platinum-90 text-sm font-medium">ჩატვირთვა ვერ მოხერხდა</p>
+              <button hlmBtn variant="outline" type="button" (click)="payoutsResource.reload()" class="mt-4">თავიდან ცდა</button>
+            </td>
+          </tr>
+        } @else if (payouts().length === 0) {
+          <tr hlmTableRow class="hover:bg-transparent">
+            <td hlmTableCell colspan="3" class="px-4 py-12 text-center whitespace-normal">
+              <p class="text-platinum-90 text-sm font-medium">გადარიცხვები ჯერ არ ყოფილა</p>
+            </td>
+          </tr>
+        } @else {
+          @for (payout of payouts(); track payout.id) {
+            <tr hlmTableRow class="border-hairline-strong/50">
+              <td hlmTableCell class="text-platinum-80 py-3 pr-3 pl-2 tabular-nums">{{ formatDateTime(payout.created_at) }}</td>
+              <td hlmTableCell class="text-platinum-70 px-3 py-3 whitespace-normal">{{ payout.note || '—' }}</td>
+              <td hlmTableCell class="text-platinum-100 py-3 pr-2 pl-3 text-right font-medium tabular-nums">{{ formatTetri(payout.amount) }}</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

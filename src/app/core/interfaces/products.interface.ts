@@ -193,6 +193,7 @@ export type OrderStatus =
   | 'shipped_onway'
   | 'shipped_same_day'
   | 'shipped_one_hour'
+  | 'delivered'
   | 'sold_on_site'
   | 'finance_cleared'
   | 'refunded'
@@ -239,7 +240,19 @@ export interface Order {
   is_product_exchange: boolean;
   is_fina_cleared: boolean;
   is_payment_received: boolean;
+  partner_id: number | null;
+  partner_commission: number | null;
+  external_order_id: string | null;
   created_by?: OrderCreator;
+  partner?: OrderPartner;
+}
+
+export interface OrderPartner {
+  id: number;
+  company_name: string;
+  name: string;
+  email: string;
+  phone_number: string | null;
 }
 
 export type OrderSource = 'web' | 'admin';
@@ -271,6 +284,7 @@ export interface OrderItem {
   combo_title?: string | null;
   combo_group?: string | null;
   regular_price?: number | string | null;
+  partner_price?: string | null;
 }
 
 export interface OrderSearchResponse {

@@ -17,7 +17,8 @@ export type AdminNavIcon =
   | 'companies'
   | 'pickups'
   | 'invoices'
-  | 'reports';
+  | 'reports'
+  | 'partners';
 
 export interface AdminNavItem {
   label: string;
@@ -67,11 +68,32 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
     ],
   },
   {
+    title: 'დროფშიპინგი',
+    items: [{ label: 'პარტნიორები', route: '/admin/partners', icon: 'partners' }],
+  },
+  {
     title: 'კონტენტი',
     items: [
       { label: 'ბლოგი', route: '/admin/blogs', icon: 'blogs' },
       { label: 'სლაიდერები', route: '/admin/sliders', icon: 'sliders' },
     ],
+  },
+];
+
+export const PARTNER_NAV_SECTIONS: AdminNavSection[] = [
+  {
+    items: [
+      { label: 'მიმოხილვა', route: '/partner/dashboard', icon: 'analytics' },
+      { label: 'შეკვეთები', route: '/partner/orders', icon: 'orders' },
+    ],
+  },
+  {
+    title: 'კატალოგი',
+    items: [{ label: 'პროდუქტები', route: '/partner/catalog', icon: 'products' }],
+  },
+  {
+    title: 'ფინანსები',
+    items: [{ label: 'ანგარიშსწორება', route: '/partner/payouts', icon: 'invoices' }],
   },
 ];
 

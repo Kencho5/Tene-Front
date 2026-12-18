@@ -1,0 +1,317 @@
+<form class="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,1fr)_340px]" (submit)="submit($event)" novalidate>
+  <div class="min-w-0">
+    <h1 class="text-platinum-100 text-xl font-semibold tracking-tight sm:text-2xl">ახალი შეკვეთა</h1>
+    <p class="text-platinum-50 mt-1 text-sm">შეკვეთა გაიგზავნება თქვენი კლიენტის მისამართზე, თანხას კურიერი მიიღებს კლიენტისგან.</p>
+
+    <section class="border-hairline-strong/50 mt-6 border-b pb-8">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-platinum-100 text-base font-semibold">პროდუქტები</h2>
+        <a hlmBtn variant="outline" size="sm" routerLink="/partner/catalog">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 3.33v9.34M3.33 8h9.34" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          დამატება
+        </a>
+      </div>
+
+      @if (lines().length === 0) {
+        <div class="mt-5 flex flex-col items-center rounded-xl px-4 py-12 text-center shadow-[0_0_0_1px_var(--color-border)]">
+          <p class="text-platinum-90 text-sm font-medium">შეკვეთა ცარიელია</p>
+          <p class="text-muted-foreground mt-1 text-sm">აირჩიეთ პროდუქტები კატალოგიდან</p>
+          <a hlmBtn routerLink="/partner/catalog" class="mt-4">კატალოგის გახსნა</a>
+        </div>
+      } @else {
+        <ul class="divide-border mt-5 divide-y rounded-xl shadow-[0_0_0_1px_var(--color-border)]">
+          @for (line of lines(); track line.product_id + (line.color ?? ''); let i = $index) {
+            <li class="grid gap-3 p-3 sm:grid-cols-[48px_minmax(0,1fr)_auto] sm:items-center sm:gap-4 sm:p-4">
+              @if (imageUrl(line); as src) {
+                <img [src]="src" alt="" width="48" height="48" class="bg-muted hidden size-12 rounded-lg object-contain sm:block" />
+              } @else {
+                <span class="bg-muted hidden size-12 rounded-lg sm:block"></span>
+              }
+
+              <div class="min-w-0">
+                <p class="text-platinum-90 line-clamp-2 text-sm font-medium">{{ line.product_name }}</p>
+                <p class="text-platinum-50 mt-0.5 text-[13px] tabular-nums">
+                  SKU {{ line.sku }}
+                  @if (quoteLine(i); as q) {
+                    · საცალო {{ formatMoney(q.retail_price) }} · თქვენი ფასი
+                    <span class="text-green-70 font-medium">{{ formatMoney(q.partner_price) }}</span>
+                  }
+                </p>
+                @if (line.colors.length > 1) {
+                  <hlm-select class="mt-2 w-40" [value]="line.color" (valueChange)="setColor(i, $event)">
+                    <hlm-select-trigger class="h-8 w-full" [attr.aria-label]="'ფერი: ' + line.product_name">
+                      <hlm-select-value placeholder="აირჩიეთ ფერი" />
+                    </hlm-select-trigger>
+                    <hlm-select-content *hlmSelectPortal>
+                      @for (color of line.colors; track color) {
+                        <hlm-select-item [value]="color">{{ color }}</hlm-select-item>
+                      }
+                    </hlm-select-content>
+                  </hlm-select>
+                } @else if (line.color) {
+                  <p class="text-platinum-60 mt-0.5 text-[13px]">ფერი: {{ line.color }}</p>
+                }
+              </div>
+
+              <div class="flex items-end gap-2">
+                <div class="w-20">
+                  <label hlmLabel [for]="'qty-' + i" class="text-platinum-50 mb-1 text-xs">რაოდ.</label>
+                  <input hlmInput [id]="'qty-' + i" type="number" min="1" inputmode="numeric" class="h-9 tabular-nums" [value]="line.quantity" (change)="setQuantity(i, $any($event.target).value)" />
+                </div>
+                <div class="w-28">
+                  <label hlmLabel [for]="'price-' + i" class="text-platinum-50 mb-1 text-xs">გასაყიდი ფასი</label>
+                  <input
+                    hlmInput
+                    [id]="'price-' + i"
+                    type="text"
+                    inputmode="decimal"
+                    class="h-9 tabular-nums"
+                    [placeholder]="quoteLine(i)?.retail_price ?? ''"
+                    [value]="line.sale_price"
+                    (change)="setSalePrice(i, $any($event.target).value)"
+                  />
+                </div>
+                <button hlmBtn variant="ghost" size="icon-sm" type="button" (click)="draft.remove(i)" [attr.aria-label]="'წაშლა: ' + line.product_name" class="text-muted-foreground mb-0.5">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M12 4 4 12M4 4l8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+        <p class="text-muted-foreground mt-2.5 text-[13px] sm:text-xs">
+          გასაყიდი ფასი ცარიელის შემთხვევაში ემთხვევა საცალოს. თქვენი საკომისიო = გასაყიდი ფასი − თქვენი ფასი.
+        </p>
+      }
+    </section>
+
+    <section class="border-hairline-strong/50 border-b py-8">
+      <h2 class="text-platinum-100 text-base font-semibold">მიმღები კლიენტი</h2>
+
+      <div class="mt-5 grid gap-x-4 gap-y-6 *:min-w-0 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <hlm-toggle-group
+            type="single"
+            spacing="1"
+            [nullable]="false"
+            [value]="model().customer_type"
+            (valueChange)="setCustomerType($event)"
+            aria-label="კლიენტის ტიპი"
+            class="bg-muted grid w-full auto-cols-fr grid-flow-col rounded-xl p-1 sm:max-w-sm"
+          >
+            @for (item of customerTypes; track item.value) {
+              <button hlmToggleGroupItem [value]="item.value" class="text-muted-foreground w-full min-w-0 rounded-lg px-2 hover:bg-transparent">
+                <span class="truncate">{{ item.label }}</span>
+              </button>
+            }
+          </hlm-toggle-group>
+        </div>
+
+        @if (model().customer_type === 'individual') {
+          <div>
+            <label hlmLabel for="r-name" class="text-platinum-80 mb-2.5">სახელი <span class="text-destructive">*</span></label>
+            <input hlmInput id="r-name" type="text" autocomplete="off" [formField]="recipientForm.name" [forceInvalid]="submitted() && !!errors().name" />
+            @if (submitted() && errors().name) {
+              <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">{{ errors().name }}</p>
+            }
+          </div>
+          <div>
+            <label hlmLabel for="r-surname" class="text-platinum-80 mb-2.5">გვარი <span class="text-destructive">*</span></label>
+            <input hlmInput id="r-surname" type="text" autocomplete="off" [formField]="recipientForm.surname" [forceInvalid]="submitted() && !!errors().surname" />
+            @if (submitted() && errors().surname) {
+              <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">{{ errors().surname }}</p>
+            }
+          </div>
+        } @else {
+          <div>
+            <span hlmLabel id="r-org-type-label" class="text-platinum-80 mb-2.5">ფორმა</span>
+            <hlm-select [value]="model().organization_type" (valueChange)="setOrgType($event)" [itemToString]="orgTypeToString">
+              <hlm-select-trigger class="w-full" aria-labelledby="r-org-type-label">
+                <hlm-select-value />
+              </hlm-select-trigger>
+              <hlm-select-content *hlmSelectPortal>
+                @for (option of organizationTypes; track option.value) {
+                  <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
+                }
+              </hlm-select-content>
+            </hlm-select>
+          </div>
+          <div>
+            <label hlmLabel for="r-org-name" class="text-platinum-80 mb-2.5">დასახელება <span class="text-destructive">*</span></label>
+            <input hlmInput id="r-org-name" type="text" autocomplete="off" [formField]="recipientForm.organization_name" [forceInvalid]="submitted() && !!errors().organization_name" />
+            @if (submitted() && errors().organization_name) {
+              <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">{{ errors().organization_name }}</p>
+            }
+          </div>
+          <div>
+            <label hlmLabel for="r-org-code" class="text-platinum-80 mb-2.5">საიდენტიფიკაციო კოდი <span class="text-destructive">*</span></label>
+            <input hlmInput id="r-org-code" type="text" inputmode="numeric" autocomplete="off" class="tabular-nums" [formField]="recipientForm.organization_code" [forceInvalid]="submitted() && !!errors().organization_code" />
+            @if (submitted() && errors().organization_code) {
+              <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">{{ errors().organization_code }}</p>
+            }
+          </div>
+        }
+
+        <div>
+          <label hlmLabel for="r-phone" class="text-platinum-80 mb-2.5">ტელეფონი <span class="text-destructive">*</span></label>
+          <input hlmInput id="r-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="5XX XX XX XX" class="tabular-nums" [formField]="recipientForm.phone_number" [forceInvalid]="submitted() && !!errors().phone_number" />
+          @if (submitted() && errors().phone_number) {
+            <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">{{ errors().phone_number }}</p>
+          }
+        </div>
+        <div>
+          <label hlmLabel for="r-phone-2" class="text-platinum-80 mb-2.5">დამატებითი ტელეფონი</label>
+          <input hlmInput id="r-phone-2" type="tel" inputmode="tel" autocomplete="off" class="tabular-nums" [formField]="recipientForm.secondary_phone_number" />
+        </div>
+        <div class="sm:col-span-2">
+          <label hlmLabel for="r-email" class="text-platinum-80 mb-2.5">კლიენტის ელფოსტა</label>
+          <input hlmInput id="r-email" type="email" autocomplete="off" [formField]="recipientForm.email" [forceInvalid]="submitted() && !!errors().email" />
+          @if (submitted() && errors().email) {
+            <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">{{ errors().email }}</p>
+          } @else {
+            <p class="text-muted-foreground mt-2.5 text-[13px] sm:text-xs">ცარიელის შემთხვევაში დადასტურება გამოიგზავნება თქვენს ელფოსტაზე</p>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="border-hairline-strong/50 border-b py-8">
+      <h2 class="text-platinum-100 text-base font-semibold">მიწოდება</h2>
+
+      <div class="mt-5 grid gap-x-4 gap-y-6 *:min-w-0 sm:grid-cols-2">
+        <div>
+          <span hlmLabel id="r-city-label" class="text-platinum-80 mb-2.5">ქალაქი <span class="text-destructive">*</span></span>
+          <hlm-select [value]="model().city" (valueChange)="setCity($event)" [itemToString]="cityToString">
+            <hlm-select-trigger class="w-full" aria-labelledby="r-city-label" [class.border-destructive]="submitted() && !!errors().city">
+              <hlm-select-value placeholder="აირჩიეთ ქალაქი" />
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal class="max-h-72">
+              @for (option of cityOptions; track option.value) {
+                <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
+              }
+            </hlm-select-content>
+          </hlm-select>
+          @if (submitted() && errors().city) {
+            <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">{{ errors().city }}</p>
+          }
+        </div>
+
+        @if (isTbilisi()) {
+          <div>
+            <span hlmLabel id="r-region-label" class="text-platinum-80 mb-2.5">რაიონი <span class="text-destructive">*</span></span>
+            <hlm-select [value]="model().region" (valueChange)="setRegion($event)" [itemToString]="regionToString">
+              <hlm-select-trigger class="w-full" aria-labelledby="r-region-label" [class.border-destructive]="submitted() && !!errors().region">
+                <hlm-select-value placeholder="აირჩიეთ რაიონი" />
+              </hlm-select-trigger>
+              <hlm-select-content *hlmSelectPortal>
+                @for (option of regionOptions; track option.value) {
+                  <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
+                }
+              </hlm-select-content>
+            </hlm-select>
+            @if (submitted() && errors().region) {
+              <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">{{ errors().region }}</p>
+            }
+          </div>
+
+          <div class="sm:col-span-2">
+            <span hlmLabel id="r-time-label" class="text-platinum-80 mb-2.5">მიწოდების დრო</span>
+            <hlm-toggle-group
+              type="single"
+              spacing="1"
+              [nullable]="false"
+              [value]="model().delivery_time"
+              (valueChange)="setDeliveryTime($event)"
+              aria-labelledby="r-time-label"
+              class="bg-muted grid w-full auto-cols-fr grid-flow-col rounded-xl p-1 sm:max-w-sm"
+            >
+              <button hlmToggleGroupItem value="next_day" class="text-muted-foreground w-full rounded-lg px-2 hover:bg-transparent">მეორე დღეს</button>
+              <button hlmToggleGroupItem value="same_day" class="text-muted-foreground w-full rounded-lg px-2 hover:bg-transparent">იმავე დღეს</button>
+            </hlm-toggle-group>
+          </div>
+        }
+
+        <div class="sm:col-span-2">
+          <label hlmLabel for="r-address" class="text-platinum-80 mb-2.5">მისამართი <span class="text-destructive">*</span></label>
+          <input hlmInput id="r-address" type="text" autocomplete="off" placeholder="ქუჩა, ნომერი" [formField]="recipientForm.address" [forceInvalid]="submitted() && !!errors().address" />
+          @if (submitted() && errors().address) {
+            <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">{{ errors().address }}</p>
+          }
+        </div>
+        <div class="sm:col-span-2">
+          <label hlmLabel for="r-details" class="text-platinum-80 mb-2.5">დეტალები</label>
+          <input hlmInput id="r-details" type="text" autocomplete="off" placeholder="სადარბაზო, სართული, ბინა" [formField]="recipientForm.details" />
+        </div>
+      </div>
+    </section>
+
+    <section class="py-8">
+      <h2 class="text-platinum-100 text-base font-semibold">დამატებითი</h2>
+      <div class="mt-5 grid gap-x-4 gap-y-6 *:min-w-0 sm:grid-cols-2">
+        <div>
+          <label hlmLabel for="r-external" class="text-platinum-80 mb-2.5">შეკვეთის ნომერი თქვენს სისტემაში</label>
+          <input hlmInput id="r-external" type="text" autocomplete="off" [formField]="recipientForm.external_order_id" />
+          <p class="text-muted-foreground mt-2.5 text-[13px] sm:text-xs">იცავს ერთი და იგივე შეკვეთის განმეორებით გაფორმებისგან</p>
+        </div>
+        <div class="sm:col-span-2">
+          <label hlmLabel for="r-comment" class="text-platinum-80 mb-2.5">კომენტარი კურიერისთვის</label>
+          <textarea hlmTextarea id="r-comment" rows="3" class="w-full" [formField]="recipientForm.comment"></textarea>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="lg:sticky lg:top-0 lg:self-start">
+    <div class="rounded-xl p-5 shadow-[0_0_0_1px_var(--color-border)]">
+      <h2 class="text-platinum-100 text-base font-semibold">შეჯამება</h2>
+
+      @if (lines().length === 0) {
+        <p class="text-muted-foreground mt-3 text-sm">დაამატეთ პროდუქტები ფასის სანახავად</p>
+      } @else if (quoteError()) {
+        <p class="text-destructive mt-3 text-sm" role="alert">{{ quoteError() }}</p>
+      } @else if (quote(); as q) {
+        <dl class="mt-4 space-y-2.5 text-sm" [class.opacity-60]="quoteResource.isLoading()" aria-live="polite">
+          <div class="flex justify-between gap-3">
+            <dt class="text-platinum-60">პროდუქტები (კლიენტისთვის)</dt>
+            <dd class="text-platinum-90 tabular-nums">{{ formatMoney(q.subtotal) }}</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-platinum-60">მიწოდება</dt>
+            <dd class="text-platinum-90 tabular-nums">{{ formatMoney(q.delivery_price) }}</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-platinum-60">კურიერთან გადახდის საკომისიო</dt>
+            <dd class="text-platinum-90 tabular-nums">{{ formatMoney(q.cash_on_delivery_fee) }}</dd>
+          </div>
+          <div class="border-border flex justify-between gap-3 border-t pt-2.5">
+            <dt class="text-platinum-100 font-medium">კლიენტი გადაიხდის</dt>
+            <dd class="text-platinum-100 font-semibold tabular-nums">{{ formatMoney(q.total) }}</dd>
+          </div>
+          <div class="bg-green-10 -mx-2 mt-3 flex justify-between gap-3 rounded-lg px-2 py-2">
+            <dt class="text-green-80 font-medium">თქვენი საკომისიო</dt>
+            <dd class="text-green-80 font-semibold tabular-nums">{{ formatMoney(q.commission) }}</dd>
+          </div>
+        </dl>
+        <p class="text-muted-foreground mt-3 text-[13px] sm:text-xs">საკომისიო დაირიცხება შეკვეთის ჩაბარების შემდეგ.</p>
+      } @else {
+        <div class="mt-4 space-y-3">
+          <hlm-skeleton class="block h-4 w-full rounded-sm" />
+          <hlm-skeleton class="block h-4 w-3/4 rounded-sm" />
+          <hlm-skeleton class="block h-4 w-2/3 rounded-sm" />
+        </div>
+      }
+
+      <button hlmBtn type="submit" class="mt-5 w-full" [disabled]="isSaving() || lines().length === 0">
+        @if (isSaving()) {
+          <hlm-spinner class="size-4" />
+          იგზავნება...
+        } @else {
+          შეკვეთის გაფორმება
+        }
+      </button>
+    </div>
+  </aside>
+</form>

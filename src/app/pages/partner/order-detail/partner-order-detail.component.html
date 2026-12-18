@@ -1,0 +1,112 @@
+<div class="mx-auto max-w-4xl">
+  <a routerLink="/partner/orders" class="text-platinum-60 hover:text-green-70 inline-flex items-center gap-1.5 text-sm">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    შეკვეთები
+  </a>
+
+  @if (orderResource.isLoading() && !order()) {
+    <div class="mt-4 space-y-4">
+      <hlm-skeleton class="block h-8 w-48 rounded-md" />
+      <hlm-skeleton class="block h-40 w-full rounded-xl" />
+      <hlm-skeleton class="block h-56 w-full rounded-xl" />
+    </div>
+  } @else if (orderResource.error()) {
+    <div class="mt-6 rounded-xl px-4 py-16 text-center shadow-[0_0_0_1px_var(--color-border)]">
+      <p class="text-platinum-90 text-sm font-medium">შეკვეთა ვერ მოიძებნა</p>
+      <a hlmBtn variant="outline" routerLink="/partner/orders" class="mt-4">შეკვეთების სია</a>
+    </div>
+  } @else if (order(); as o) {
+    <div class="mt-3 flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h1 class="text-platinum-100 text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">#{{ o.order_id }}</h1>
+        <p class="text-platinum-50 mt-1 text-sm tabular-nums">
+          {{ formatDateTime(o.created_at) }}
+          @if (o.external_order_id) {
+            · თქვენი ნომერი {{ o.external_order_id }}
+          }
+        </p>
+      </div>
+      <span class="text-platinum-90 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm shadow-[0_0_0_1px_var(--color-border)]">
+        <span class="size-2 rounded-full" [class]="statusDot(o.status)" aria-hidden="true"></span>
+        {{ statusLabel(o.status) }}
+      </span>
+    </div>
+
+    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      <section class="rounded-xl p-5 shadow-[0_0_0_1px_var(--color-border)]">
+        <h2 class="text-platinum-50 text-[13px] font-medium">მიმღები</h2>
+        <p class="text-platinum-100 mt-2 font-medium">{{ customerName(o) }}</p>
+        <p class="text-platinum-70 mt-1 text-sm tabular-nums">
+          {{ o.phone_number }}
+          @if (o.secondary_phone_number) {
+            · {{ o.secondary_phone_number }}
+          }
+        </p>
+        <p class="text-platinum-70 mt-1 text-sm">{{ o.email }}</p>
+        <p class="text-platinum-90 mt-3 text-sm">
+          {{ cityLabel(o.city) }}
+          @if (regionLabel(o.region); as region) {
+            <span>· {{ region }}</span>
+          }
+        </p>
+        <p class="text-platinum-70 text-sm">{{ o.address }} @if (o.details) { · {{ o.details }} }</p>
+        @if (o.comment) {
+          <p class="text-platinum-60 mt-3 text-sm italic">„{{ o.comment }}“</p>
+        }
+      </section>
+
+      <section class="rounded-xl p-5 shadow-[0_0_0_1px_var(--color-border)]">
+        <h2 class="text-platinum-50 text-[13px] font-medium">ფინანსები</h2>
+        <dl class="mt-3 space-y-2 text-sm">
+          <div class="flex justify-between gap-3">
+            <dt class="text-platinum-60">კლიენტი იხდის</dt>
+            <dd class="text-platinum-100 font-medium tabular-nums">{{ formatTetri(o.amount) }}</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-platinum-60">მიწოდება</dt>
+            <dd class="text-platinum-80 tabular-nums">{{ formatTetri(o.delivery_price) }}</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-platinum-60">გადახდა</dt>
+            <dd class="text-platinum-80">კურიერთან</dd>
+          </div>
+          <div class="border-border flex justify-between gap-3 border-t pt-2">
+            <dt class="text-platinum-100 font-medium">საკომისიო</dt>
+            <dd class="text-green-70 font-semibold tabular-nums">{{ formatTetri(o.partner_commission) }}</dd>
+          </div>
+          <p class="text-platinum-50 text-[13px]">{{ commissionLabel() }}</p>
+        </dl>
+      </section>
+    </div>
+
+    <section class="mt-4 rounded-xl shadow-[0_0_0_1px_var(--color-border)]">
+      <h2 class="text-platinum-50 px-5 pt-4 text-[13px] font-medium">პროდუქტები</h2>
+      <ul class="divide-border divide-y">
+        @for (item of o.items; track item.id) {
+          <li class="flex items-center gap-3 px-5 py-3">
+            @if (imageUrl(item); as src) {
+              <img [src]="src" alt="" width="44" height="44" class="bg-muted size-11 shrink-0 rounded-lg object-contain" />
+            }
+            <div class="min-w-0 flex-1">
+              <p class="text-platinum-90 truncate text-sm font-medium">{{ item.product_name }}</p>
+              <p class="text-platinum-50 text-[13px] tabular-nums">
+                {{ item.quantity }} × {{ formatMoney(item.price_at_purchase) }}
+                @if (item.partner_price) {
+                  · თქვენი ფასი {{ formatMoney(item.partner_price) }}
+                }
+                @if (item.color) {
+                  · {{ item.color }}
+                }
+              </p>
+            </div>
+            @if (lineCommission(item); as commission) {
+              <span class="text-green-70 shrink-0 text-sm font-medium tabular-nums">+{{ formatMoney(commission) }}</span>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

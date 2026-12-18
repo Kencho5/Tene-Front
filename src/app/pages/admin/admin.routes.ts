@@ -245,6 +245,36 @@ export const ADMIN_ROUTES: Routes = [
           ),
       },
       {
+        path: 'partners',
+        canActivate: [adminOnlyGuard],
+        loadComponent: () =>
+          import('./partners/admin-partners.component').then((m) => m.AdminPartnersComponent),
+      },
+      {
+        path: 'partners/new',
+        canActivate: [adminOnlyGuard],
+        loadComponent: () =>
+          import('./partner-form/admin-partner-form.component').then(
+            (m) => m.AdminPartnerFormComponent,
+          ),
+      },
+      {
+        path: 'partners/:id/edit',
+        canActivate: [adminOnlyGuard],
+        loadComponent: () =>
+          import('./partner-form/admin-partner-form.component').then(
+            (m) => m.AdminPartnerFormComponent,
+          ),
+      },
+      {
+        path: 'partners/:id',
+        canActivate: [adminOnlyGuard],
+        loadComponent: () =>
+          import('./partner-detail/admin-partner-detail.component').then(
+            (m) => m.AdminPartnerDetailComponent,
+          ),
+      },
+      {
         path: 'pickups',
         canActivate: [pickupsGuard],
         loadComponent: () =>

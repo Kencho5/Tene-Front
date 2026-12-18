@@ -21,7 +21,7 @@ const GEORGIAN_TO_LATIN: Record<string, string> = {
 
 export const RESERVED_CATEGORY_SLUGS = new Set([
   'bins', 'cart', 'checkout', 'products', 'search', 'category', 'brand', 'store', '404',
-  'contact', 'where-to-buy', 'about', 'blog', 'coming-soon', 'auth', 'profile', 'admin',
+  'contact', 'where-to-buy', 'about', 'blog', 'coming-soon', 'auth', 'profile', 'admin', 'partner',
   'sitemap.xml', 'robots.txt',
 ]);
 

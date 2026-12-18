@@ -1,0 +1,128 @@
+<div class="flex flex-col gap-8">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div class="min-w-0">
+      @if (profile(); as partner) {
+        <h1 class="text-platinum-100 truncate text-xl font-semibold tracking-tight sm:text-2xl">{{ partner.company_name }}</h1>
+        <p class="text-platinum-50 mt-1 text-sm">
+          პარტნიორის ფასდაკლება <span class="text-platinum-90 font-medium tabular-nums">{{ discount() | number: '1.0-2' }}%</span>
+          @if (!partner.is_active) {
+            · <span class="text-destructive">ანგარიში შეჩერებულია</span>
+          }
+        </p>
+      } @else {
+        <hlm-skeleton class="block h-7 w-56 rounded-md" />
+        <hlm-skeleton class="mt-2 block h-4 w-40 rounded-sm" />
+      }
+    </div>
+    <div class="flex gap-2">
+      <a hlmBtn variant="outline" routerLink="/partner/catalog">კატალოგი</a>
+      <a hlmBtn routerLink="/partner/orders/new">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 3.33v9.34M3.33 8h9.34" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        ახალი შეკვეთა
+      </a>
+    </div>
+  </div>
+
+  @if (profileResource.error()) {
+    <div class="rounded-xl px-4 py-10 text-center shadow-[0_0_0_1px_var(--color-border)]">
+      <p class="text-platinum-90 text-sm font-medium">პარტნიორის მონაცემების ჩატვირთვა ვერ მოხერხდა</p>
+      <p class="text-muted-foreground mt-1 text-sm">დაუკავშირდით ადმინისტრაციას, თუ პრობლემა განმეორდება</p>
+      <button hlmBtn variant="outline" type="button" (click)="profileResource.reload()" class="mt-4">თავიდან ცდა</button>
+    </div>
+  } @else {
+    <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-[var(--color-border)] shadow-[0_0_0_1px_var(--color-border)] lg:grid-cols-4">
+      <div class="bg-background px-4 py-4 sm:px-5">
+        <dt class="text-platinum-50 text-[13px]">ბალანსი</dt>
+        <dd class="text-green-70 mt-1.5 text-xl font-semibold tabular-nums sm:text-2xl">
+          @if (profile(); as p) { {{ formatTetri(p.balance) }} } @else { <hlm-skeleton class="block h-7 w-24 rounded-md" /> }
+        </dd>
+        <dd class="text-platinum-50 mt-1 text-[13px]">გასაცემი საკომისიო</dd>
+      </div>
+      <div class="bg-background px-4 py-4 sm:px-5">
+        <dt class="text-platinum-50 text-[13px]">მოლოდინში</dt>
+        <dd class="text-platinum-100 mt-1.5 text-xl font-semibold tabular-nums sm:text-2xl">
+          @if (profile(); as p) { {{ formatTetri(p.pending) }} } @else { <hlm-skeleton class="block h-7 w-24 rounded-md" /> }
+        </dd>
+        <dd class="text-platinum-50 mt-1 text-[13px]">დაირიცხება ჩაბარების შემდეგ</dd>
+      </div>
+      <div class="bg-background px-4 py-4 sm:px-5">
+        <dt class="text-platinum-50 text-[13px]">სულ დარიცხული</dt>
+        <dd class="text-platinum-100 mt-1.5 text-xl font-semibold tabular-nums sm:text-2xl">
+          @if (profile(); as p) { {{ formatTetri(p.earned) }} } @else { <hlm-skeleton class="block h-7 w-24 rounded-md" /> }
+        </dd>
+        <dd class="text-platinum-50 mt-1 text-[13px]">ჩაბარებული შეკვეთებიდან</dd>
+      </div>
+      <div class="bg-background px-4 py-4 sm:px-5">
+        <dt class="text-platinum-50 text-[13px]">გაცემული</dt>
+        <dd class="text-platinum-100 mt-1.5 text-xl font-semibold tabular-nums sm:text-2xl">
+          @if (profile(); as p) { {{ formatTetri(p.paid) }} } @else { <hlm-skeleton class="block h-7 w-24 rounded-md" /> }
+        </dd>
+        <dd class="text-platinum-50 mt-1 text-[13px]">
+          <a routerLink="/partner/payouts" class="hover:text-green-70 underline-offset-2 hover:underline">ისტორია</a>
+        </dd>
+      </div>
+    </dl>
+  }
+
+  <section>
+    <div class="mb-3 flex items-center justify-between gap-3">
+      <h2 class="text-platinum-100 text-base font-semibold">ბოლო შეკვეთები</h2>
+      <a routerLink="/partner/orders" class="text-green-70 text-sm font-medium hover:underline">ყველა</a>
+    </div>
+
+    <div hlmTableContainer>
+      <table hlmTable class="min-w-[640px]">
+        <thead hlmTableHeader>
+          <tr hlmTableRow class="border-border hover:bg-transparent">
+            <th hlmTableHead scope="col" class="text-platinum-50 py-2 pr-3 pl-2 text-[13px]">შეკვეთა</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-[13px]">მიმღები</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-[13px]">სტატუსი</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 py-2 pr-2 pl-3 text-right text-[13px]">საკომისიო</th>
+          </tr>
+        </thead>
+        <tbody hlmTableBody>
+          @if (recentOrders.isLoading() && orders().length === 0) {
+            @for (row of [1, 2, 3]; track row) {
+              <tr hlmTableRow class="border-hairline-strong/50 hover:bg-transparent">
+                <td hlmTableCell class="py-3.5 pr-3 pl-2"><hlm-skeleton class="block h-3.5 w-24 rounded-sm" /></td>
+                <td hlmTableCell class="px-3"><hlm-skeleton class="block h-3.5 w-32 rounded-sm" /></td>
+                <td hlmTableCell class="px-3"><hlm-skeleton class="block h-3.5 w-20 rounded-sm" /></td>
+                <td hlmTableCell class="pr-2"><hlm-skeleton class="ml-auto block h-3.5 w-16 rounded-sm" /></td>
+              </tr>
+            }
+          } @else if (orders().length === 0) {
+            <tr hlmTableRow class="hover:bg-transparent">
+              <td hlmTableCell colspan="4" class="px-4 py-12 text-center whitespace-normal">
+                <p class="text-platinum-90 text-sm font-medium">შეკვეთები ჯერ არ გაქვთ</p>
+                <p class="text-muted-foreground mt-1 text-sm">აირჩიეთ პროდუქტი კატალოგიდან და გააფორმეთ პირველი შეკვეთა</p>
+                <a hlmBtn routerLink="/partner/orders/new" class="mt-4">ახალი შეკვეთა</a>
+              </td>
+            </tr>
+          } @else {
+            @for (order of orders(); track order.id) {
+              <tr hlmTableRow class="border-hairline-strong/50">
+                <td hlmTableCell class="py-3 pr-3 pl-2">
+                  <a [routerLink]="['/partner/orders', order.order_id]" class="text-platinum-90 hover:text-green-70 font-medium tabular-nums">#{{ order.order_id }}</a>
+                  <p class="text-platinum-50 mt-0.5 text-[13px] tabular-nums">{{ formatDate(order.created_at) }}</p>
+                </td>
+                <td hlmTableCell class="text-platinum-80 px-3 py-3">{{ customerName(order) }}</td>
+                <td hlmTableCell class="px-3 py-3">
+                  <span class="text-platinum-80 inline-flex items-center gap-2 text-sm">
+                    <span class="size-1.5 rounded-full" [class]="statusDot(order.status)" aria-hidden="true"></span>
+                    {{ statusLabel(order.status) }}
+                  </span>
+                </td>
+                <td hlmTableCell class="py-3 pr-2 pl-3 text-right tabular-nums">
+                  <span class="text-platinum-100 font-medium">{{ formatTetri(order.partner_commission) }}</span>
+                  <span class="text-platinum-50 block text-[13px]">{{ commissionLabel(order) }}</span>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

@@ -57,6 +57,7 @@ export class AdminUserFormComponent {
     { label: 'მომხმარებელი', value: 'user' },
     { label: 'ოპერატორი', value: 'operator' },
     { label: 'ლოჯისტიკა', value: 'logistics' },
+    { label: 'პარტნიორი', value: 'partner' },
     { label: 'ადმინი', value: 'admin' },
   ];
 

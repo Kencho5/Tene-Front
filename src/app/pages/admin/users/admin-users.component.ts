@@ -59,6 +59,7 @@ export class AdminUsersComponent {
     { label: 'მომხმარებელი', value: 'user' },
     { label: 'ოპერატორი', value: 'operator' },
     { label: 'ლოჯისტიკა', value: 'logistics' },
+    { label: 'პარტნიორი', value: 'partner' },
     { label: 'ადმინი', value: 'admin' },
   ];
 
@@ -222,6 +223,7 @@ export class AdminUsersComponent {
     if (role === 'admin') return 'ადმინისტრატორი';
     if (role === 'operator') return 'ოპერატორი';
     if (role === 'logistics') return 'ლოჯისტიკა';
+    if (role === 'partner') return 'პარტნიორი';
     return 'მომხმარებელი';
   }
 

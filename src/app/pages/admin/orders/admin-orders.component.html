@@ -590,7 +590,9 @@
                     }
                   </div>
                   <p class="text-platinum-50 mt-0.5 truncate text-[13px]">
-                    #{{ order.id }} @if (order.items.length > 1) { · +{{ order.items.length - 1 }}
+                    #{{ order.id }} @if (order.partner; as partner) {
+                    <span class="text-green-70 font-medium xl:hidden">· {{ partner.company_name }}</span>
+                    } @if (order.items.length > 1) { · +{{ order.items.length - 1 }}
                     სხვა } · {{ formatDate(order.created_at) }}, {{ formatTime(order.created_at) }}
                   </p>
                 </div>
@@ -599,7 +601,11 @@
 
             <td hlmTableCell class="hidden w-[180px] max-w-[180px] px-3 py-4 xl:table-cell">
               <p class="text-platinum-60 truncate text-[15px]">{{ customerName(order) }}</p>
-              @if (order.email) {
+              @if (order.partner; as partner) {
+              <p class="text-green-70 mt-0.5 truncate text-[13px] font-medium" [title]="'პარტნიორი: ' + partner.company_name">
+                პარტნიორი · {{ partner.company_name }}
+              </p>
+              } @else if (order.email) {
               <p class="text-platinum-50 mt-0.5 truncate text-[13px]" [title]="order.email">
                 {{ order.email }}
               </p>
@@ -843,6 +849,9 @@
       <div class="flex min-w-0 flex-wrap items-center gap-2">
         <h3 class="text-platinum-100 font-body text-base font-semibold">შეკვეთა #{{ order.id }}</h3>
         <span class="text-platinum-50 truncate font-mono text-xs">{{ order.order_id }}</span>
+        @if (order.partner_id) {
+        <span hlmBadge class="bg-green-10 text-green-80 font-normal">პარტნიორის შეკვეთა</span>
+        }
         @if (order.is_installment_sale) {
         <span hlmBadge variant="outline" class="font-normal">
           გაყიდულია განვადებით
@@ -940,6 +949,39 @@
     </div>
     }
 
+    @if (order.partner; as partner) {
+    <section class="border-hairline-strong/70 bg-green-10/40 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-lg border px-4 py-3 max-sm:order-3">
+      <div class="min-w-0">
+        <p class="text-platinum-50 text-[13px]">შემკვეთი პარტნიორი</p>
+        <a [routerLink]="['/admin/partners', partner.id]" class="text-platinum-100 hover:text-green-70 text-sm font-semibold">{{ partner.company_name }}</a>
+        <p class="text-platinum-60 truncate text-[13px]">
+          {{ partner.name }} · {{ partner.email }}
+          @if (partner.phone_number) {
+          · <span class="tabular-nums">{{ partner.phone_number }}</span>
+          }
+        </p>
+      </div>
+      <dl class="flex gap-6 text-sm">
+        @if (order.external_order_id) {
+        <div>
+          <dt class="text-platinum-50 text-[13px]">გარე ნომერი</dt>
+          <dd class="text-platinum-100 font-mono">{{ order.external_order_id }}</dd>
+        </div>
+        }
+        <div>
+          <dt class="text-platinum-50 text-[13px]">პარტნიორის ჯამი</dt>
+          <dd class="text-platinum-100 tabular-nums">{{ formatItemAmount(partnerSubtotal(order)) }} {{ order.currency }}</dd>
+        </div>
+        <div>
+          <dt class="text-platinum-50 text-[13px]">საკომისიო</dt>
+          <dd class="text-green-80 font-semibold tabular-nums">
+            {{ formatAmount(order.partner_commission ?? 0) }} {{ order.currency }}
+          </dd>
+        </div>
+      </dl>
+    </section>
+    }
+
     <div
       class="max-sm:border-hairline-strong/70 max-sm:divide-hairline-strong/70 grid grid-cols-1 max-sm:order-3 max-sm:divide-y max-sm:rounded-lg max-sm:border max-sm:bg-white max-sm:[&_dl]:py-1.5 max-sm:[&_dl>div]:py-1 max-sm:[&_dt]:w-24 max-sm:[&_h4]:border-b-0 max-sm:[&_h4]:pt-3 max-sm:[&_h4]:pb-0 sm:gap-3 lg:grid-cols-3"
     >
@@ -947,7 +989,7 @@
         <h4
           class="text-platinum-100 font-body border-hairline-strong/70 border-b px-4 py-2.5 text-sm font-semibold"
         >
-          მომხმარებელი
+          {{ order.partner_id ? 'მიმღები კლიენტი' : 'მომხმარებელი' }}
         </h4>
         <dl class="space-y-0.5 py-2">
           @if (order.customer_type !== 'company') {

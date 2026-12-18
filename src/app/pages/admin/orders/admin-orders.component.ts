@@ -52,7 +52,8 @@ type FlagKey =
   | 'is_fina_cleared'
   | 'is_payment_received'
   | 'is_installment_sale'
-  | 'is_product_exchange';
+  | 'is_product_exchange'
+  | 'is_partner';
 
 interface FilterChip {
   key: string;
@@ -112,6 +113,7 @@ export class AdminOrdersComponent {
     { label: 'გაგზავნილია (ონვეი)', value: 'shipped_onway' },
     { label: 'გაგზავნილია-იმავე დღე', value: 'shipped_same_day' },
     { label: 'გაგზავნილია-1 საათში', value: 'shipped_one_hour' },
+    { label: 'ჩაბარებულია', value: 'delivered' },
     { label: 'ადგილიდან გაყიდვა', value: 'sold_on_site' },
     { label: 'FINA-ში გატარებულია', value: 'finance_cleared' },
     { label: 'თანხა დაბრუნებულია', value: 'refunded' },
@@ -155,6 +157,7 @@ export class AdminOrdersComponent {
     { key: 'is_payment_received', label: 'თანხა მიღებულია' },
     { key: 'is_installment_sale', label: 'გაყიდულია განვადებით' },
     { key: 'is_product_exchange', label: 'პროდუქტის შეცვლა' },
+    { key: 'is_partner', label: 'პარტნიორის შეკვეთა' },
   ];
 
   readonly triStateOptions: ComboboxItems[] = [
@@ -334,6 +337,16 @@ export class AdminOrdersComponent {
       });
     }
 
+    const partnerId = (this.params()['partner_id'] as string) ?? '';
+    if (partnerId) {
+      const partner = this.orders().find((o) => String(o.partner_id) === partnerId)?.partner;
+      chips.push({
+        key: 'partner_id',
+        value: partnerId,
+        label: `პარტნიორი: ${partner?.company_name ?? partnerId}`,
+      });
+    }
+
     const min = (this.params()['min_amount'] as string) ?? '';
     const max = (this.params()['max_amount'] as string) ?? '';
     if (min) chips.push({ key: 'min_amount', value: min, label: `${min} ₾-დან` });
@@ -500,6 +513,8 @@ export class AdminOrdersComponent {
         return 'გაგზავნილია-იმავე დღე';
       case 'shipped_one_hour':
         return 'გაგზავნილია-1 საათში';
+      case 'delivered':
+        return 'ჩაბარებულია';
       case 'sold_on_site':
         return 'ადგილიდან გაყიდვა';
       case 'refunded':
@@ -566,6 +581,7 @@ export class AdminOrdersComponent {
       is_payment_received: '',
       is_installment_sale: '',
       is_product_exchange: '',
+      is_partner: '',
     };
   }
 
@@ -621,6 +637,7 @@ export class AdminOrdersComponent {
       is_payment_received: flags.is_payment_received || undefined,
       is_installment_sale: flags.is_installment_sale || undefined,
       is_product_exchange: flags.is_product_exchange || undefined,
+      is_partner: flags.is_partner || undefined,
       city: this.draftCity() || undefined,
       created_by_user_id: this.draftUploadedBy() || undefined,
       min_amount: this.draftMinAmount() || undefined,
@@ -669,6 +686,8 @@ export class AdminOrdersComponent {
       is_payment_received: undefined,
       is_installment_sale: undefined,
       is_product_exchange: undefined,
+      is_partner: undefined,
+      partner_id: undefined,
       city: undefined,
       created_by_user_id: undefined,
       min_amount: undefined,
@@ -978,8 +997,8 @@ export class AdminOrdersComponent {
   }
 
   constructor() {
-    const { from_date, to_date } = this.route.snapshot.queryParams;
-    if (!from_date && !to_date) {
+    const { from_date, to_date, partner_id, is_partner } = this.route.snapshot.queryParams;
+    if (!from_date && !to_date && !partner_id && !is_partner) {
       this.selectPreset('today', true);
     }
   }
@@ -1157,6 +1176,7 @@ export class AdminOrdersComponent {
     switch (status) {
       case 'approved':
       case 'shipped':
+      case 'delivered':
       case 'finance_cleared':
       case 'sold_on_site':
         return 'bg-success';
@@ -1176,6 +1196,13 @@ export class AdminOrdersComponent {
   subtotal(order: Order): number {
     return order.items.reduce(
       (sum, item) => sum + Number(item.price_at_purchase) * item.quantity,
+      0,
+    );
+  }
+
+  partnerSubtotal(order: Order): number {
+    return order.items.reduce(
+      (sum, item) => sum + Number(item.partner_price ?? item.price_at_purchase) * item.quantity,
       0,
     );
   }

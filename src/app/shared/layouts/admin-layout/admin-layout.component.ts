@@ -17,7 +17,13 @@ import { LoadingService } from '@core/services/loading.service';
 import { AdminThemeService } from '@core/services/admin/admin-theme.service';
 import { HlmSidebarImports, HlmSidebarService, provideHlmSidebarConfig } from '@spartan-ng/helm/sidebar';
 import { SpinnerComponent } from '@shared/components/ui/spinner/spinner.component';
-import { ADMIN_NAV_SECTIONS, AdminNavSection, LOGISTICS_ROUTES, OPERATOR_ROUTES } from './admin-nav';
+import {
+  ADMIN_NAV_SECTIONS,
+  AdminNavSection,
+  LOGISTICS_ROUTES,
+  OPERATOR_ROUTES,
+  PARTNER_NAV_SECTIONS,
+} from './admin-nav';
 import { AdminSidebarComponent } from './admin-sidebar.component';
 import { AdminHeaderComponent } from './admin-header.component';
 
@@ -50,6 +56,9 @@ export class AdminLayoutComponent {
   protected readonly navSections = computed<AdminNavSection[]>(() => {
     if (this.authService.isAdmin()) {
       return ADMIN_NAV_SECTIONS;
+    }
+    if (this.authService.isPartner()) {
+      return PARTNER_NAV_SECTIONS;
     }
     const allowed = this.authService.isLogistics() ? LOGISTICS_ROUTES : OPERATOR_ROUTES;
     return ADMIN_NAV_SECTIONS.map((section) => ({

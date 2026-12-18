@@ -1,0 +1,134 @@
+<div class="flex flex-col gap-5">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-platinum-100 text-xl font-semibold tracking-tight sm:text-2xl">
+        პარტნიორები
+        <span class="text-platinum-50 font-body ml-1 text-lg font-normal tabular-nums">{{ total() }}</span>
+      </h1>
+      @if (totalBalance() > 0) {
+        <p class="text-platinum-50 mt-1 text-sm">გასაცემი ბალანსი გვერდზე: <span class="text-platinum-90 font-medium tabular-nums">{{ formatTetri(totalBalance()) }}</span></p>
+      }
+    </div>
+    <div class="flex gap-2">
+      <a hlmBtn variant="outline" routerLink="/admin/orders" [queryParams]="{ is_partner: true, source: 'all' }">პარტნიორების შეკვეთები</a>
+      <a hlmBtn routerLink="/admin/partners/new">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 3.33v9.34M3.33 8h9.34" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        ახალი პარტნიორი
+      </a>
+    </div>
+  </div>
+
+  <div class="grid gap-3 *:min-w-0 sm:flex sm:items-center">
+    <div class="relative w-full sm:max-w-sm sm:flex-1">
+      <label for="partner-search" class="sr-only">პარტნიორის ძიება</label>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="text-muted-foreground pointer-events-none absolute top-1/2 left-4 -translate-y-1/2" aria-hidden="true">
+        <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4" />
+        <path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+      </svg>
+      <input hlmInput id="partner-search" type="text" autocomplete="off" [value]="searchQuery()" (input)="onSearchInput($event)" placeholder="კომპანია, სახელი ან ელფოსტა" class="ps-10 text-ellipsis" />
+    </div>
+
+    <label for="partner-active" class="sr-only">სტატუსი</label>
+    <hlm-select class="sm:w-[180px]" [value]="activeFilter()" (valueChange)="onActiveChange($event)" [itemToString]="activeToString">
+      <hlm-select-trigger buttonId="partner-active" class="w-full">
+        <hlm-select-value placeholder="ყველა" />
+      </hlm-select-trigger>
+      <hlm-select-content *hlmSelectPortal>
+        @for (option of activeOptions; track option.value) {
+          <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
+        }
+      </hlm-select-content>
+    </hlm-select>
+
+    @if (hasFilters()) {
+      <button hlmBtn variant="ghost" type="button" (click)="clearFilters()" class="text-platinum-60 justify-self-start">ფილტრის გასუფთავება</button>
+    }
+  </div>
+
+  <div>
+    <div hlmTableContainer>
+      <table hlmTable class="min-w-[820px]">
+        <thead hlmTableHeader>
+          <tr hlmTableRow class="border-border hover:bg-transparent">
+            <th hlmTableHead scope="col" class="text-platinum-50 py-2 pr-3 pl-2 text-[13px]">პარტნიორი</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">ფასდაკლება</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">შეკვეთები</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">მოლოდინში</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">გაცემული</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 py-2 pr-2 pl-3 text-right text-[13px]">ბალანსი</th>
+          </tr>
+        </thead>
+        <tbody hlmTableBody>
+          @if (partnersResource.isLoading() && partners().length === 0) {
+            @for (row of [1, 2, 3, 4]; track row) {
+              <tr hlmTableRow class="border-hairline-strong/50 hover:bg-transparent">
+                <td hlmTableCell class="py-3.5 pr-3 pl-2">
+                  <hlm-skeleton class="block h-3.5 w-40 rounded-sm" />
+                  <hlm-skeleton class="mt-1.5 block h-3 w-28 rounded-sm" />
+                </td>
+                @for (cell of [1, 2, 3, 4, 5]; track cell) {
+                  <td hlmTableCell class="px-3"><hlm-skeleton class="ml-auto block h-3.5 w-14 rounded-sm" /></td>
+                }
+              </tr>
+            }
+          } @else if (partnersResource.error()) {
+            <tr hlmTableRow class="hover:bg-transparent">
+              <td hlmTableCell colspan="6" class="px-4 py-16 text-center whitespace-normal">
+                <p class="text-platinum-90 text-sm font-medium">პარტნიორების ჩატვირთვა ვერ მოხერხდა</p>
+                <button hlmBtn variant="outline" type="button" (click)="partnersResource.reload()" class="mt-4">თავიდან ცდა</button>
+              </td>
+            </tr>
+          } @else if (partners().length === 0) {
+            <tr hlmTableRow class="hover:bg-transparent">
+              <td hlmTableCell colspan="6" class="px-4 py-16 text-center whitespace-normal">
+                <p class="text-platinum-90 text-sm font-medium">პარტნიორები ვერ მოიძებნა</p>
+                @if (hasFilters()) {
+                  <button hlmBtn variant="outline" type="button" (click)="clearFilters()" class="mt-4">ფილტრის გასუფთავება</button>
+                } @else {
+                  <p class="text-muted-foreground mt-1 text-sm">დაარეგისტრირეთ პირველი დროფშიპინგ პარტნიორი</p>
+                  <a hlmBtn routerLink="/admin/partners/new" class="mt-4">ახალი პარტნიორი</a>
+                }
+              </td>
+            </tr>
+          } @else {
+            @for (partner of partners(); track partner.user_id) {
+              <tr hlmTableRow class="border-hairline-strong/50">
+                <td hlmTableCell class="py-3 pr-3 pl-2">
+                  <a [routerLink]="['/admin/partners', partner.user_id]" class="text-platinum-90 hover:text-green-70 block text-[15px] font-medium sm:text-sm">{{ partner.company_name }}</a>
+                  <p class="text-platinum-50 mt-0.5 text-[13px]">
+                    {{ partner.name }} · {{ partner.email }}
+                    @if (!partner.is_active) {
+                      · <span class="text-destructive">შეჩერებული</span>
+                    }
+                  </p>
+                </td>
+                <td hlmTableCell class="text-platinum-80 px-3 py-3 text-right tabular-nums">{{ toNumber(partner.discount_percent) | number: '1.0-2' }}%</td>
+                <td hlmTableCell class="text-platinum-80 px-3 py-3 text-right tabular-nums">{{ partner.order_count }}</td>
+                <td hlmTableCell class="text-platinum-70 px-3 py-3 text-right tabular-nums">{{ formatTetri(partner.pending) }}</td>
+                <td hlmTableCell class="text-platinum-70 px-3 py-3 text-right tabular-nums">{{ formatTetri(partner.paid) }}</td>
+                <td hlmTableCell class="py-3 pr-2 pl-3 text-right tabular-nums">
+                  <span class="font-semibold" [class.text-green-70]="partner.balance > 0" [class.text-platinum-40]="partner.balance <= 0">{{ formatTetri(partner.balance) }}</span>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (total() > 0) {
+      <app-pagination
+        [currentPage]="currentPage()"
+        [totalPages]="totalPages()"
+        [totalItems]="total()"
+        [showingFrom]="showingFrom()"
+        [showingTo]="showingTo()"
+        [limit]="limit()"
+        (pageChange)="onPageChange($event)"
+        (limitChange)="onLimitChange($event)"
+      />
+    }
+  </div>
+</div>

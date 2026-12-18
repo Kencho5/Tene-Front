@@ -1,0 +1,134 @@
+<div class="mx-auto max-w-3xl">
+  <h1 class="text-platinum-100 mb-6 text-xl font-semibold tracking-tight sm:mb-8 sm:text-2xl">
+    {{ isEditMode ? 'პარტნიორის რედაქტირება' : 'ახალი პარტნიორი' }}
+  </h1>
+
+  @if (isLoading()) {
+    <div class="space-y-6">
+      @for (row of [1, 2, 3, 4]; track row) {
+        <div class="space-y-2.5">
+          <hlm-skeleton class="block h-3.5 w-28 rounded-sm" />
+          <hlm-skeleton class="block h-10 w-full rounded-lg" />
+        </div>
+      }
+    </div>
+  } @else {
+    <form (submit)="onSubmit($event)" novalidate>
+      <section class="border-hairline-strong/50 border-b pb-8">
+        <h2 class="text-platinum-100 text-base font-semibold">ანგარიში</h2>
+
+        @if (isEditMode) {
+          <p class="text-platinum-80 mt-4 text-sm">{{ accountLabel() }}</p>
+        } @else {
+          <div class="mt-5">
+            <label hlmLabel for="partner-user" class="text-platinum-80 mb-2.5">
+              მომხმარებელი <span class="text-destructive">*</span>
+            </label>
+            <hlm-autocomplete
+              [search]="userQuery()"
+              (searchChange)="onUserSearch($event)"
+              (valueChange)="onUserPicked($event)"
+              [itemToString]="userToString"
+            >
+              <hlm-autocomplete-input inputId="partner-user" placeholder="მოძებნეთ ელფოსტით" showClear />
+              <hlm-autocomplete-content *hlmAutocompletePortal>
+                @if (!userQuery().trim()) {
+                  <div hlmAutocompleteStatus>შეიყვანეთ ელფოსტა</div>
+                } @else if (usersResource.isLoading()) {
+                  <div hlmAutocompleteStatus>იძებნება...</div>
+                } @else {
+                  <hlm-autocomplete-empty>მომხმარებელი ვერ მოიძებნა</hlm-autocomplete-empty>
+                }
+                <div hlmAutocompleteList aria-label="მომხმარებლები">
+                  @for (user of userResults(); track user.id) {
+                    <hlm-autocomplete-item [value]="user">
+                      <span class="min-w-0 flex-1">
+                        <span class="text-platinum-90 block truncate">{{ user.name }}</span>
+                        <span class="text-muted-foreground block truncate text-xs">{{ user.email }}</span>
+                      </span>
+                    </hlm-autocomplete-item>
+                  }
+                </div>
+              </hlm-autocomplete-content>
+            </hlm-autocomplete>
+            <p class="text-muted-foreground mt-2.5 text-[13px] sm:text-xs">
+              პარტნიორი ჯერ უნდა დარეგისტრირდეს საიტზე. როლი ავტომატურად შეიცვლება „პარტნიორით“.
+            </p>
+          </div>
+        }
+      </section>
+
+      <section class="border-hairline-strong/50 border-b py-8">
+        <h2 class="text-platinum-100 text-base font-semibold">კომპანია</h2>
+
+        <div class="mt-5 grid gap-x-4 gap-y-6 *:min-w-0 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label hlmLabel for="partner-company" class="text-platinum-80 mb-2.5">
+              დასახელება <span class="text-destructive">*</span>
+            </label>
+            <input hlmInput id="partner-company" type="text" [formField]="partnerForm.company_name" [forceInvalid]="submitted() && partnerForm.company_name().invalid()" placeholder="მაგ. შპს ონლაინ მაღაზია" />
+            @if (submitted() && partnerForm.company_name().invalid()) {
+              <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">დასახელება აუცილებელია</p>
+            }
+          </div>
+          <div>
+            <label hlmLabel for="partner-website" class="text-platinum-80 mb-2.5">ვებგვერდი</label>
+            <input hlmInput id="partner-website" type="url" [formField]="partnerForm.website" placeholder="https://" />
+          </div>
+          <div>
+            <label hlmLabel for="partner-phone" class="text-platinum-80 mb-2.5">ტელეფონი</label>
+            <input hlmInput id="partner-phone" type="tel" inputmode="tel" class="tabular-nums" [formField]="partnerForm.phone_number" />
+          </div>
+        </div>
+      </section>
+
+      <section class="border-hairline-strong/50 border-b py-8">
+        <h2 class="text-platinum-100 text-base font-semibold">პირობები</h2>
+
+        <div class="mt-5 grid gap-x-4 gap-y-6 *:min-w-0 sm:grid-cols-2">
+          <div>
+            <label hlmLabel for="partner-discount" class="text-platinum-80 mb-2.5">
+              პარტნიორის ფასდაკლება <span class="text-destructive">*</span>
+            </label>
+            <hlm-input-group>
+              <input hlmInputGroupInput id="partner-discount" type="text" inputmode="decimal" class="tabular-nums" [formField]="partnerForm.discount_percent" />
+              <hlm-input-group-addon align="inline-end">%</hlm-input-group-addon>
+            </hlm-input-group>
+            <p class="text-muted-foreground mt-2.5 text-[13px] sm:text-xs">საცალო ფასს აკლდება ეს პროცენტი — სხვაობა პარტნიორის საკომისიოა</p>
+          </div>
+          <div>
+            <label hlmLabel for="partner-iban" class="text-platinum-80 mb-2.5">IBAN</label>
+            <input hlmInput id="partner-iban" type="text" autocomplete="off" class="font-mono uppercase" [formField]="partnerForm.iban" placeholder="GE00XX0000000000000000" />
+          </div>
+        </div>
+
+        <div class="divide-border mt-6 divide-y rounded-lg shadow-[0_0_0_1px_var(--color-border)]">
+          <label for="partner-active" class="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-4 py-3">
+            <span class="min-w-0">
+              <span class="text-platinum-90 block text-sm">აქტიური</span>
+              <span class="text-muted-foreground block text-[13px] sm:text-xs">შეჩერებული პარტნიორი ვერ გააფორმებს ახალ შეკვეთას</span>
+            </span>
+            <hlm-switch id="partner-active" [checked]="model().is_active" (checkedChange)="partnerForm.is_active().value.set($event)" aria-label="აქტიური" />
+          </label>
+        </div>
+
+        <div class="mt-6">
+          <label hlmLabel for="partner-note" class="text-platinum-80 mb-2.5">შენიშვნა</label>
+          <textarea hlmTextarea id="partner-note" rows="3" class="w-full" [formField]="partnerForm.note" placeholder="შიდა შენიშვნა, შეთანხმების დეტალები"></textarea>
+        </div>
+      </section>
+
+      <div class="flex flex-col-reverse gap-2 pt-6 sm:flex-row sm:justify-end">
+        <button hlmBtn variant="outline" type="button" (click)="cancel()">გაუქმება</button>
+        <button hlmBtn type="submit" [disabled]="isSaving()">
+          @if (isSaving()) {
+            <hlm-spinner class="size-4" />
+            ინახება...
+          } @else {
+            {{ isEditMode ? 'შენახვა' : 'დამატება' }}
+          }
+        </button>
+      </div>
+    </form>
+  }
+</div>

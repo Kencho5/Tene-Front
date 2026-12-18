@@ -46,6 +46,10 @@ export class AuthService {
     const user = this.userSignal();
     return user?.role === 'logistics' && this.isAuthenticated();
   });
+  readonly isPartner = computed(() => {
+    const user = this.userSignal();
+    return user?.role === 'partner' && this.isAuthenticated();
+  });
   readonly hasAdminAccess = computed(() => this.isAdmin() || this.isOperator() || this.isLogistics());
 
   constructor() {
@@ -92,6 +96,8 @@ export class AuthService {
       this.router.navigate(['/admin/pickups']);
     } else if (user.role === 'admin' || user.role === 'operator') {
       this.router.navigate(['/admin']);
+    } else if (user.role === 'partner') {
+      this.router.navigate(['/partner']);
     } else {
       this.router.navigate(['/profile']);
     }

@@ -40,7 +40,7 @@
         <!-- Account -->
         @if (authService.isAuthenticated()) {
         <a
-          routerLink="/profile"
+          [routerLink]="authService.isPartner() ? '/partner' : '/profile'"
           class="hover:bg-green-70 flex h-10 items-center justify-center gap-2 rounded-full px-2.5 transition-[background-color] lg:px-3"
           aria-label="პროფილი"
         >

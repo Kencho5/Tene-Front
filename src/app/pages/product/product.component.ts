@@ -35,6 +35,7 @@ import { DragScrollDirective } from '@core/directives/drag-scroll.directive';
 import { ProductCardComponent } from '@shared/components/ui/product-card/product-card.component';
 import { ProductCardSkeletonComponent } from '@shared/components/ui/product-card-skeleton/product-card-skeleton.component';
 import { AuthService } from '@core/services/auth/auth-service.service';
+import { PartnerService, partnerPrice } from '@core/services/partner/partner.service';
 import {
   LightboxComponent,
   LightboxImage,
@@ -66,8 +67,16 @@ export class ProductComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly partnerService = inject(PartnerService);
 
   readonly isAdmin = this.authService.isAdmin;
+  readonly isPartner = this.authService.isPartner;
+  readonly partnerDiscount = this.partnerService.discountPercent;
+  readonly partnerPrice = computed(() =>
+    this.isPartner() && this.partnerService.profile()
+      ? partnerPrice(this.finalPrice(), this.partnerDiscount())
+      : null,
+  );
 
   readonly queryParams = toSignal(this.route.queryParamMap, {
     initialValue: this.route.snapshot.queryParamMap,

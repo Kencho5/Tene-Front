@@ -1,0 +1,153 @@
+<div class="flex flex-col gap-5">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-platinum-100 text-xl font-semibold tracking-tight sm:text-2xl">
+      პროდუქტები
+      <span class="text-platinum-50 font-body ml-1 text-lg font-normal tabular-nums">{{ total() }}</span>
+    </h1>
+    <a hlmBtn routerLink="/partner/orders/new">
+      შეკვეთის გაფორმება
+      @if (draft.count() > 0) {
+        <span class="bg-background/20 rounded-full px-2 text-xs tabular-nums">{{ draft.count() }}</span>
+      }
+    </a>
+  </div>
+
+  <div class="relative w-full sm:max-w-sm">
+    <label for="partner-product-search" class="sr-only">პროდუქტის ძიება</label>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="text-muted-foreground pointer-events-none absolute top-1/2 left-4 -translate-y-1/2" aria-hidden="true">
+      <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4" />
+      <path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+    </svg>
+    <input
+      hlmInput
+      id="partner-product-search"
+      type="text"
+      autocomplete="off"
+      [value]="searchQuery()"
+      (input)="onSearchInput($event)"
+      (keydown.escape)="clearSearch()"
+      placeholder="დასახელება ან SKU"
+      class="ps-10 pe-11 text-ellipsis"
+    />
+    @if (searchQuery()) {
+      <button hlmBtn variant="ghost" size="icon-xs" type="button" (click)="clearSearch()" aria-label="ძიების გასუფთავება" class="text-muted-foreground absolute top-1/2 right-1.5 -translate-y-1/2">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M12 4 4 12M4 4l8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+    }
+  </div>
+
+  <div>
+    <div hlmTableContainer>
+      <table hlmTable class="min-w-[860px]">
+        <thead hlmTableHeader>
+          <tr hlmTableRow class="border-border hover:bg-transparent">
+            <th hlmTableHead scope="col" class="text-platinum-50 py-2 pr-3 pl-2 text-[13px]">პროდუქტი</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-[13px]">ფერი</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">მარაგი</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">საცალო</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">თქვენი ფასი</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 py-2 pr-2 pl-3 text-right text-[13px]"><span class="sr-only">მოქმედება</span></th>
+          </tr>
+        </thead>
+        <tbody hlmTableBody>
+          @if (productsResource.isLoading() && products().length === 0) {
+            @for (row of [1, 2, 3, 4, 5]; track row) {
+              <tr hlmTableRow class="border-hairline-strong/50 hover:bg-transparent">
+                <td hlmTableCell class="py-3 pr-3 pl-2">
+                  <div class="flex items-center gap-3">
+                    <hlm-skeleton class="block size-12 rounded-lg" />
+                    <hlm-skeleton class="block h-3.5 w-48 rounded-sm" />
+                  </div>
+                </td>
+                <td hlmTableCell class="px-3"><hlm-skeleton class="block h-3.5 w-16 rounded-sm" /></td>
+                <td hlmTableCell class="px-3"><hlm-skeleton class="ml-auto block h-3.5 w-8 rounded-sm" /></td>
+                <td hlmTableCell class="px-3"><hlm-skeleton class="ml-auto block h-3.5 w-14 rounded-sm" /></td>
+                <td hlmTableCell class="px-3"><hlm-skeleton class="ml-auto block h-3.5 w-14 rounded-sm" /></td>
+                <td hlmTableCell class="pr-2"><hlm-skeleton class="ml-auto block h-8 w-24 rounded-lg" /></td>
+              </tr>
+            }
+          } @else if (productsResource.error()) {
+            <tr hlmTableRow class="hover:bg-transparent">
+              <td hlmTableCell colspan="6" class="px-4 py-16 text-center whitespace-normal">
+                <p class="text-platinum-90 text-sm font-medium">პროდუქტების ჩატვირთვა ვერ მოხერხდა</p>
+                <button hlmBtn variant="outline" type="button" (click)="productsResource.reload()" class="mt-4">თავიდან ცდა</button>
+              </td>
+            </tr>
+          } @else if (products().length === 0) {
+            <tr hlmTableRow class="hover:bg-transparent">
+              <td hlmTableCell colspan="6" class="px-4 py-16 text-center whitespace-normal">
+                <p class="text-platinum-90 text-sm font-medium">პროდუქტი ვერ მოიძებნა</p>
+                @if (searchQuery()) {
+                  <button hlmBtn variant="outline" type="button" (click)="clearSearch()" class="mt-4">ძიების გასუფთავება</button>
+                }
+              </td>
+            </tr>
+          } @else {
+            @for (product of products(); track product.data.id) {
+              <tr hlmTableRow class="border-hairline-strong/50">
+                <td hlmTableCell class="py-3 pr-3 pl-2 whitespace-normal">
+                  <div class="flex items-center gap-3">
+                    @if (imageUrl(product); as src) {
+                      <img [src]="src" alt="" width="48" height="48" loading="lazy" class="bg-muted size-12 shrink-0 rounded-lg object-contain" />
+                    } @else {
+                      <span class="bg-muted size-12 shrink-0 rounded-lg"></span>
+                    }
+                    <div class="min-w-0">
+                      <a [href]="productUrl(product)" target="_blank" rel="noopener" class="text-platinum-90 hover:text-green-70 line-clamp-2 text-sm font-medium">
+                        {{ product.data.name }}
+                      </a>
+                      <p class="text-platinum-50 mt-0.5 flex items-center gap-2 text-[13px]">
+                        <span class="tabular-nums">SKU {{ product.data.sku }}</span>
+                        <button type="button" (click)="copyDescription(product)" class="hover:text-green-70 underline-offset-2 hover:underline">აღწერის კოპირება</button>
+                      </p>
+                    </div>
+                  </div>
+                </td>
+                <td hlmTableCell class="px-3 py-3">
+                  @if (colors(product).length > 1) {
+                    <hlm-select class="w-36" [value]="selectedColor(product)" (valueChange)="setColor(product, $event)">
+                      <hlm-select-trigger class="h-8 w-full" [attr.aria-label]="'ფერი: ' + product.data.name">
+                        <hlm-select-value placeholder="აირჩიეთ" />
+                      </hlm-select-trigger>
+                      <hlm-select-content *hlmSelectPortal>
+                        @for (color of colors(product); track color) {
+                          <hlm-select-item [value]="color">{{ color }}</hlm-select-item>
+                        }
+                      </hlm-select-content>
+                    </hlm-select>
+                  } @else {
+                    <span class="text-platinum-70 text-sm">{{ colors(product)[0] || '—' }}</span>
+                  }
+                </td>
+                <td hlmTableCell class="px-3 py-3 text-right tabular-nums" [class.text-destructive]="stock(product) <= 0">{{ stock(product) }}</td>
+                <td hlmTableCell class="text-platinum-70 px-3 py-3 text-right tabular-nums">{{ formatMoney(retailPrice(product)) }}</td>
+                <td hlmTableCell class="px-3 py-3 text-right tabular-nums">
+                  <span class="text-green-70 font-semibold">{{ formatMoney(dealerPrice(product)) }}</span>
+                  <span class="text-platinum-50 block text-[13px]">+{{ formatMoney(retailPrice(product) - dealerPrice(product)) }}</span>
+                </td>
+                <td hlmTableCell class="py-3 pr-2 pl-3 text-right">
+                  <button hlmBtn size="sm" variant="outline" type="button" (click)="addToOrder(product)" [disabled]="stock(product) <= 0">დამატება</button>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (total() > 0) {
+      <app-pagination
+        [currentPage]="currentPage()"
+        [totalPages]="totalPages()"
+        [totalItems]="total()"
+        [showingFrom]="showingFrom()"
+        [showingTo]="showingTo()"
+        [limit]="limit()"
+        (pageChange)="onPageChange($event)"
+        (limitChange)="onLimitChange($event)"
+      />
+    }
+  </div>
+</div>

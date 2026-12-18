@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { MainLayoutComponent } from '@shared/layouts/main-layout/main-layout.component';
 import { authGuard } from '@core/guards/auth.guard';
+import { partnerCheckoutRedirectGuard } from '@core/guards/partner.guard';
 
 export const routes: Routes = [
   {
@@ -68,6 +69,11 @@ export const routes: Routes = [
   },
 
   {
+    path: 'partner',
+    loadChildren: () => import('./pages/partner/partner.routes').then((m) => m.PARTNER_ROUTES),
+  },
+
+  {
     path: '',
     component: MainLayoutComponent,
     children: [
@@ -86,6 +92,7 @@ export const routes: Routes = [
       },
       {
         path: 'checkout',
+        canActivate: [partnerCheckoutRedirectGuard],
         loadComponent: () =>
           import('./pages/checkout/checkout.component').then((m) => m.CheckoutComponent),
       },
