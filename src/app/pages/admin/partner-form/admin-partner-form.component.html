@@ -30,7 +30,7 @@
               (valueChange)="onUserPicked($event)"
               [itemToString]="userToString"
             >
-              <hlm-autocomplete-input inputId="partner-user" placeholder="მოძებნეთ ელფოსტით" showClear />
+              <hlm-autocomplete-input inputId="partner-user" placeholder="ელფოსტა" showClear />
               <hlm-autocomplete-content *hlmAutocompletePortal>
                 @if (!userQuery().trim()) {
                   <div hlmAutocompleteStatus>შეიყვანეთ ელფოსტა</div>
@@ -51,9 +51,6 @@
                 </div>
               </hlm-autocomplete-content>
             </hlm-autocomplete>
-            <p class="text-muted-foreground mt-2.5 text-[13px] sm:text-xs">
-              პარტნიორი ჯერ უნდა დარეგისტრირდეს საიტზე. როლი ავტომატურად შეიცვლება „პარტნიორით“.
-            </p>
           </div>
         }
       </section>
@@ -66,14 +63,14 @@
             <label hlmLabel for="partner-company" class="text-platinum-80 mb-2.5">
               დასახელება <span class="text-destructive">*</span>
             </label>
-            <input hlmInput id="partner-company" type="text" [formField]="partnerForm.company_name" [forceInvalid]="submitted() && partnerForm.company_name().invalid()" placeholder="მაგ. შპს ონლაინ მაღაზია" />
+            <input hlmInput id="partner-company" type="text" [formField]="partnerForm.company_name" [forceInvalid]="submitted() && partnerForm.company_name().invalid()" />
             @if (submitted() && partnerForm.company_name().invalid()) {
               <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">დასახელება აუცილებელია</p>
             }
           </div>
           <div>
             <label hlmLabel for="partner-website" class="text-platinum-80 mb-2.5">ვებგვერდი</label>
-            <input hlmInput id="partner-website" type="url" [formField]="partnerForm.website" placeholder="https://" />
+            <input hlmInput id="partner-website" type="url" [formField]="partnerForm.website" />
           </div>
           <div>
             <label hlmLabel for="partner-phone" class="text-platinum-80 mb-2.5">ტელეფონი</label>
@@ -94,27 +91,23 @@
               <input hlmInputGroupInput id="partner-discount" type="text" inputmode="decimal" class="tabular-nums" [formField]="partnerForm.discount_percent" />
               <hlm-input-group-addon align="inline-end">%</hlm-input-group-addon>
             </hlm-input-group>
-            <p class="text-muted-foreground mt-2.5 text-[13px] sm:text-xs">საცალო ფასს აკლდება ეს პროცენტი — სხვაობა პარტნიორის საკომისიოა</p>
           </div>
           <div>
             <label hlmLabel for="partner-iban" class="text-platinum-80 mb-2.5">IBAN</label>
-            <input hlmInput id="partner-iban" type="text" autocomplete="off" class="font-mono uppercase" [formField]="partnerForm.iban" placeholder="GE00XX0000000000000000" />
+            <input hlmInput id="partner-iban" type="text" autocomplete="off" class="font-mono uppercase" [formField]="partnerForm.iban" />
           </div>
         </div>
 
         <div class="divide-border mt-6 divide-y rounded-lg shadow-[0_0_0_1px_var(--color-border)]">
           <label for="partner-active" class="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-4 py-3">
-            <span class="min-w-0">
-              <span class="text-platinum-90 block text-sm">აქტიური</span>
-              <span class="text-muted-foreground block text-[13px] sm:text-xs">შეჩერებული პარტნიორი ვერ გააფორმებს ახალ შეკვეთას</span>
-            </span>
+            <span class="text-platinum-90 min-w-0 text-sm">აქტიური</span>
             <hlm-switch id="partner-active" [checked]="model().is_active" (checkedChange)="partnerForm.is_active().value.set($event)" aria-label="აქტიური" />
           </label>
         </div>
 
         <div class="mt-6">
           <label hlmLabel for="partner-note" class="text-platinum-80 mb-2.5">შენიშვნა</label>
-          <textarea hlmTextarea id="partner-note" rows="3" class="w-full" [formField]="partnerForm.note" placeholder="შიდა შენიშვნა, შეთანხმების დეტალები"></textarea>
+          <textarea hlmTextarea id="partner-note" rows="3" class="w-full" [formField]="partnerForm.note"></textarea>
         </div>
       </section>
 

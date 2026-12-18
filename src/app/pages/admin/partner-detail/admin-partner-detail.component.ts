@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { PartnerPayout, PartnerPayoutRequest } from '@core/interfaces/partner.interface';
 import { PartnersAdminService } from '@core/services/admin/partners.service';
 import { ToastService } from '@core/services/toast.service';
+import { PartnerApiKeysComponent } from '@shared/components/partner-api-keys/partner-api-keys.component';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -21,6 +22,7 @@ import { formatTetri } from '@utils/partners';
   imports: [
     RouterLink,
     DecimalPipe,
+    PartnerApiKeysComponent,
     HlmAlertDialogImports,
     HlmButtonImports,
     HlmInputImports,

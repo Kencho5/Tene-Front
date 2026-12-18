@@ -130,6 +130,20 @@ export interface PartnerCreateOrderResponse {
   total: string;
 }
 
+export interface PartnerApiKey {
+  id: number;
+  partner_id: number;
+  name: string;
+  key_prefix: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+}
+
+export interface PartnerApiKeyCreated extends PartnerApiKey {
+  secret: string;
+}
+
 export interface PartnerOrderParams {
   search?: string;
   status?: string;

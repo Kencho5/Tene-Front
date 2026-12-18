@@ -54,6 +54,13 @@ export const PARTNER_ROUTES: Routes = [
         loadComponent: () =>
           import('./payouts/partner-payouts.component').then((m) => m.PartnerPayoutsComponent),
       },
+      {
+        path: 'integration',
+        loadComponent: () =>
+          import('./integration/partner-integration.component').then(
+            (m) => m.PartnerIntegrationComponent,
+          ),
+      },
     ],
   },
 ];

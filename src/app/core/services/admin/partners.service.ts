@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  PartnerApiKey,
+  PartnerApiKeyCreated,
   PartnerListParams,
   PartnerOverview,
   PartnerPayout,
@@ -43,5 +45,17 @@ export class PartnersAdminService {
 
   deletePayout(id: number, payoutId: number): Observable<void> {
     return this.http.delete<void>(`/admin/partners/${id}/payouts/${payoutId}`);
+  }
+
+  listApiKeys(id: number): Observable<PartnerApiKey[]> {
+    return this.http.get<PartnerApiKey[]>(`/admin/partners/${id}/api-keys`);
+  }
+
+  createApiKey(id: number, name: string): Observable<PartnerApiKeyCreated> {
+    return this.http.post<PartnerApiKeyCreated>(`/admin/partners/${id}/api-keys`, { name });
+  }
+
+  revokeApiKey(id: number, keyId: number): Observable<void> {
+    return this.http.delete<void>(`/admin/partners/${id}/api-keys/${keyId}`);
   }
 }

@@ -3,6 +3,8 @@ import { Injectable, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import {
+  PartnerApiKey,
+  PartnerApiKeyCreated,
   PartnerCreateOrderResponse,
   PartnerOrderParams,
   PartnerOrderRequest,
@@ -71,5 +73,17 @@ export class PartnerService {
 
   listPayouts(): Observable<PartnerPayout[]> {
     return this.http.get<PartnerPayout[]>('/partner/payouts');
+  }
+
+  listApiKeys(): Observable<PartnerApiKey[]> {
+    return this.http.get<PartnerApiKey[]>('/partner/api-keys');
+  }
+
+  createApiKey(name: string): Observable<PartnerApiKeyCreated> {
+    return this.http.post<PartnerApiKeyCreated>('/partner/api-keys', { name });
+  }
+
+  revokeApiKey(keyId: number): Observable<void> {
+    return this.http.delete<void>(`/partner/api-keys/${keyId}`);
   }
 }

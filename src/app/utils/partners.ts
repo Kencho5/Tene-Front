@@ -1,5 +1,11 @@
 import { Order } from '@core/interfaces/products.interface';
+import { environment } from '@environments/environment';
 import { formatMoney } from '@utils/companies';
+
+export function partnerApiBaseUrl(origin: string): string {
+  const apiUrl = /^https?:\/\//.test(environment.apiUrl) ? environment.apiUrl : `${origin}${environment.apiUrl}`;
+  return `${apiUrl}/partner-api`;
+}
 
 export const ORDER_STATUS_LABELS: Record<string, string> = {
   created: 'შექმნილი',

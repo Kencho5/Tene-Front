@@ -27,7 +27,7 @@
         <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4" />
         <path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
       </svg>
-      <input hlmInput id="partner-search" type="text" autocomplete="off" [value]="searchQuery()" (input)="onSearchInput($event)" placeholder="კომპანია, სახელი ან ელფოსტა" class="ps-10 text-ellipsis" />
+      <input hlmInput id="partner-search" type="text" autocomplete="off" [value]="searchQuery()" (input)="onSearchInput($event)" placeholder="ძებნა" class="ps-10 text-ellipsis" />
     </div>
 
     <label for="partner-active" class="sr-only">სტატუსი</label>
@@ -87,7 +87,6 @@
                 @if (hasFilters()) {
                   <button hlmBtn variant="outline" type="button" (click)="clearFilters()" class="mt-4">ფილტრის გასუფთავება</button>
                 } @else {
-                  <p class="text-muted-foreground mt-1 text-sm">დაარეგისტრირეთ პირველი დროფშიპინგ პარტნიორი</p>
                   <a hlmBtn routerLink="/admin/partners/new" class="mt-4">ახალი პარტნიორი</a>
                 }
               </td>

@@ -58,7 +58,6 @@
 
     <section class="rounded-xl p-5 shadow-[0_0_0_1px_var(--color-border)]">
       <h2 class="text-platinum-100 text-base font-semibold">გადახდის დაფიქსირება</h2>
-      <p class="text-muted-foreground mt-1 text-sm">საკომისიო ირიცხება მხოლოდ „ჩაბარებულია“ ან „FINA-ში გატარებულია“ სტატუსის შეკვეთებზე.</p>
 
       <div class="mt-4 grid gap-4 *:min-w-0 sm:grid-cols-[160px_minmax(0,1fr)_auto] sm:items-end">
         <div>
@@ -79,7 +78,7 @@
         </div>
         <div>
           <label hlmLabel for="payout-note" class="text-platinum-80 mb-2">შენიშვნა</label>
-          <input hlmInput id="payout-note" type="text" autocomplete="off" placeholder="მაგ. საბანკო გადარიცხვა #" [value]="payoutNote()" (input)="payoutNote.set($any($event.target).value)" />
+          <input hlmInput id="payout-note" type="text" autocomplete="off" [value]="payoutNote()" (input)="payoutNote.set($any($event.target).value)" />
         </div>
         <div class="flex gap-2">
           <button hlmBtn variant="outline" type="button" (click)="recordPayout(false)" [disabled]="isPaying() || !payoutAmount()">დაფიქსირება</button>
@@ -132,6 +131,8 @@
         </table>
       </div>
     </section>
+
+    <app-partner-api-keys [partnerId]="p.user_id" />
   }
 </div>
 

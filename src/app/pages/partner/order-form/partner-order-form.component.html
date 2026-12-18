@@ -1,7 +1,6 @@
 <form class="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,1fr)_340px]" (submit)="submit($event)" novalidate>
   <div class="min-w-0">
     <h1 class="text-platinum-100 text-xl font-semibold tracking-tight sm:text-2xl">ახალი შეკვეთა</h1>
-    <p class="text-platinum-50 mt-1 text-sm">შეკვეთა გაიგზავნება თქვენი კლიენტის მისამართზე, თანხას კურიერი მიიღებს კლიენტისგან.</p>
 
     <section class="border-hairline-strong/50 mt-6 border-b pb-8">
       <div class="flex items-center justify-between gap-3">
@@ -17,7 +16,6 @@
       @if (lines().length === 0) {
         <div class="mt-5 flex flex-col items-center rounded-xl px-4 py-12 text-center shadow-[0_0_0_1px_var(--color-border)]">
           <p class="text-platinum-90 text-sm font-medium">შეკვეთა ცარიელია</p>
-          <p class="text-muted-foreground mt-1 text-sm">აირჩიეთ პროდუქტები კატალოგიდან</p>
           <a hlmBtn routerLink="/partner/catalog" class="mt-4">კატალოგის გახსნა</a>
         </div>
       } @else {
@@ -82,9 +80,6 @@
             </li>
           }
         </ul>
-        <p class="text-muted-foreground mt-2.5 text-[13px] sm:text-xs">
-          გასაყიდი ფასი ცარიელის შემთხვევაში ემთხვევა საცალოს. თქვენი საკომისიო = გასაყიდი ფასი − თქვენი ფასი.
-        </p>
       }
     </section>
 
@@ -157,7 +152,7 @@
 
         <div>
           <label hlmLabel for="r-phone" class="text-platinum-80 mb-2.5">ტელეფონი <span class="text-destructive">*</span></label>
-          <input hlmInput id="r-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="5XX XX XX XX" class="tabular-nums" [formField]="recipientForm.phone_number" [forceInvalid]="submitted() && !!errors().phone_number" />
+          <input hlmInput id="r-phone" type="tel" inputmode="tel" autocomplete="off" class="tabular-nums" [formField]="recipientForm.phone_number" [forceInvalid]="submitted() && !!errors().phone_number" />
           @if (submitted() && errors().phone_number) {
             <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">{{ errors().phone_number }}</p>
           }
@@ -171,8 +166,6 @@
           <input hlmInput id="r-email" type="email" autocomplete="off" [formField]="recipientForm.email" [forceInvalid]="submitted() && !!errors().email" />
           @if (submitted() && errors().email) {
             <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">{{ errors().email }}</p>
-          } @else {
-            <p class="text-muted-foreground mt-2.5 text-[13px] sm:text-xs">ცარიელის შემთხვევაში დადასტურება გამოიგზავნება თქვენს ელფოსტაზე</p>
           }
         </div>
       </div>
@@ -236,14 +229,14 @@
 
         <div class="sm:col-span-2">
           <label hlmLabel for="r-address" class="text-platinum-80 mb-2.5">მისამართი <span class="text-destructive">*</span></label>
-          <input hlmInput id="r-address" type="text" autocomplete="off" placeholder="ქუჩა, ნომერი" [formField]="recipientForm.address" [forceInvalid]="submitted() && !!errors().address" />
+          <input hlmInput id="r-address" type="text" autocomplete="off" [formField]="recipientForm.address" [forceInvalid]="submitted() && !!errors().address" />
           @if (submitted() && errors().address) {
             <p class="text-destructive mt-2.5 text-[13px] sm:text-xs">{{ errors().address }}</p>
           }
         </div>
         <div class="sm:col-span-2">
           <label hlmLabel for="r-details" class="text-platinum-80 mb-2.5">დეტალები</label>
-          <input hlmInput id="r-details" type="text" autocomplete="off" placeholder="სადარბაზო, სართული, ბინა" [formField]="recipientForm.details" />
+          <input hlmInput id="r-details" type="text" autocomplete="off" [formField]="recipientForm.details" />
         </div>
       </div>
     </section>
@@ -254,7 +247,6 @@
         <div>
           <label hlmLabel for="r-external" class="text-platinum-80 mb-2.5">შეკვეთის ნომერი თქვენს სისტემაში</label>
           <input hlmInput id="r-external" type="text" autocomplete="off" [formField]="recipientForm.external_order_id" />
-          <p class="text-muted-foreground mt-2.5 text-[13px] sm:text-xs">იცავს ერთი და იგივე შეკვეთის განმეორებით გაფორმებისგან</p>
         </div>
         <div class="sm:col-span-2">
           <label hlmLabel for="r-comment" class="text-platinum-80 mb-2.5">კომენტარი კურიერისთვის</label>
@@ -269,7 +261,6 @@
       <h2 class="text-platinum-100 text-base font-semibold">შეჯამება</h2>
 
       @if (lines().length === 0) {
-        <p class="text-muted-foreground mt-3 text-sm">დაამატეთ პროდუქტები ფასის სანახავად</p>
       } @else if (quoteError()) {
         <p class="text-destructive mt-3 text-sm" role="alert">{{ quoteError() }}</p>
       } @else if (quote(); as q) {
@@ -295,7 +286,6 @@
             <dd class="text-green-80 font-semibold tabular-nums">{{ formatMoney(q.commission) }}</dd>
           </div>
         </dl>
-        <p class="text-muted-foreground mt-3 text-[13px] sm:text-xs">საკომისიო დაირიცხება შეკვეთის ჩაბარების შემდეგ.</p>
       } @else {
         <div class="mt-4 space-y-3">
           <hlm-skeleton class="block h-4 w-full rounded-sm" />

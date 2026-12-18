@@ -18,7 +18,8 @@ export type AdminNavIcon =
   | 'pickups'
   | 'invoices'
   | 'reports'
-  | 'partners';
+  | 'partners'
+  | 'api';
 
 export interface AdminNavItem {
   label: string;
@@ -94,6 +95,10 @@ export const PARTNER_NAV_SECTIONS: AdminNavSection[] = [
   {
     title: 'ფინანსები',
     items: [{ label: 'ანგარიშსწორება', route: '/partner/payouts', icon: 'invoices' }],
+  },
+  {
+    title: 'ინტეგრაცია',
+    items: [{ label: 'API და ფიდი', route: '/partner/integration', icon: 'api' }],
   },
 ];
 

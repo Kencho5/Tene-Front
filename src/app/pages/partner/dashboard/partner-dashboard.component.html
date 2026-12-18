@@ -28,7 +28,6 @@
   @if (profileResource.error()) {
     <div class="rounded-xl px-4 py-10 text-center shadow-[0_0_0_1px_var(--color-border)]">
       <p class="text-platinum-90 text-sm font-medium">პარტნიორის მონაცემების ჩატვირთვა ვერ მოხერხდა</p>
-      <p class="text-muted-foreground mt-1 text-sm">დაუკავშირდით ადმინისტრაციას, თუ პრობლემა განმეორდება</p>
       <button hlmBtn variant="outline" type="button" (click)="profileResource.reload()" class="mt-4">თავიდან ცდა</button>
     </div>
   } @else {
@@ -96,7 +95,6 @@
             <tr hlmTableRow class="hover:bg-transparent">
               <td hlmTableCell colspan="4" class="px-4 py-12 text-center whitespace-normal">
                 <p class="text-platinum-90 text-sm font-medium">შეკვეთები ჯერ არ გაქვთ</p>
-                <p class="text-muted-foreground mt-1 text-sm">აირჩიეთ პროდუქტი კატალოგიდან და გააფორმეთ პირველი შეკვეთა</p>
                 <a hlmBtn routerLink="/partner/orders/new" class="mt-4">ახალი შეკვეთა</a>
               </td>
             </tr>
