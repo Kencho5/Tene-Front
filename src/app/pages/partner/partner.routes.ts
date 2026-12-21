@@ -61,6 +61,12 @@ export const PARTNER_ROUTES: Routes = [
             (m) => m.PartnerIntegrationComponent,
           ),
       },
+      {
+        path: 'docs',
+        data: { allowAdmin: true },
+        loadComponent: () =>
+          import('./docs/partner-docs.component').then((m) => m.PartnerDocsComponent),
+      },
     ],
   },
 ];

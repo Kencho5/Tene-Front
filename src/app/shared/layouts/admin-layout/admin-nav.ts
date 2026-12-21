@@ -98,7 +98,10 @@ export const PARTNER_NAV_SECTIONS: AdminNavSection[] = [
   },
   {
     title: 'ინტეგრაცია',
-    items: [{ label: 'API და ფიდი', route: '/partner/integration', icon: 'api' }],
+    items: [
+      { label: 'API და ფიდი', route: '/partner/integration', icon: 'api' },
+      { label: 'დოკუმენტაცია', route: '/partner/docs', icon: 'blogs' },
+    ],
   },
 ];
 

@@ -32,6 +32,10 @@ button {
   cursor: pointer;
 }
 
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   -webkit-appearance: none;

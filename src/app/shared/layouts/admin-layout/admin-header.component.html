@@ -26,6 +26,19 @@
     <ng-icon name="lucideChevronLeft" />
   </button>
 
+  @if (sidebar.isMobile()) {
+    <a
+      hlmBtn
+      variant="outline"
+      size="icon-sm"
+      routerLink="/"
+      class="text-muted-foreground hover:text-foreground"
+      aria-label="მთავარი საიტი"
+    >
+      <ng-icon name="lucideHouse" />
+    </a>
+  }
+
   <label for="admin-search" class="sr-only">გვერდების ძიება</label>
   <hlm-autocomplete
     class="min-w-0 flex-1 sm:max-w-md"
@@ -53,19 +66,21 @@
     </hlm-autocomplete-content>
   </hlm-autocomplete>
 
-  <button
-    hlmBtn
-    variant="ghost"
-    size="icon-sm"
-    type="button"
-    class="text-muted-foreground hover:text-foreground ml-auto"
-    [attr.aria-label]="theme.dark() ? 'ნათელი რეჟიმი' : 'მუქი რეჟიმი'"
-    [hlmTooltip]="theme.dark() ? 'ნათელი რეჟიმი' : 'მუქი რეჟიმი'"
-    [attr.aria-pressed]="theme.dark()"
-    (click)="theme.toggle()"
-  >
-    <ng-icon [name]="theme.dark() ? 'lucideSun' : 'lucideMoon'" />
-  </button>
+  @if (!sidebar.isMobile()) {
+    <button
+      hlmBtn
+      variant="ghost"
+      size="icon-sm"
+      type="button"
+      class="text-muted-foreground hover:text-foreground ml-auto"
+      [attr.aria-label]="theme.dark() ? 'ნათელი რეჟიმი' : 'მუქი რეჟიმი'"
+      [hlmTooltip]="theme.dark() ? 'ნათელი რეჟიმი' : 'მუქი რეჟიმი'"
+      [attr.aria-pressed]="theme.dark()"
+      (click)="theme.toggle()"
+    >
+      <ng-icon [name]="theme.dark() ? 'lucideSun' : 'lucideMoon'" />
+    </button>
+  }
 
   @if (user(); as currentUser) {
     <button
@@ -73,7 +88,7 @@
       [hlmDropdownMenuTrigger]="accountMenu"
       align="end"
       aria-label="ანგარიშის მენიუ"
-      class="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 aria-expanded:bg-muted flex shrink-0 items-center gap-1.5 rounded-full p-0.5 pr-1.5 transition-colors outline-none focus-visible:ring-3"
+      class="max-md:ml-auto text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 aria-expanded:bg-muted flex shrink-0 items-center gap-1.5 rounded-full p-0.5 pr-1.5 transition-colors outline-none focus-visible:ring-3"
     >
       <hlm-avatar>
         <span hlmAvatarFallback class="bg-green-60 text-xs font-semibold text-white">{{ initial() }}</span>
@@ -97,6 +112,12 @@
           <ng-icon name="lucideHouse" class="text-platinum-40" />
           მთავარი საიტი
         </a>
+        @if (sidebar.isMobile()) {
+          <button hlmDropdownMenuItem type="button" (triggered)="theme.toggle()">
+            <ng-icon [name]="theme.dark() ? 'lucideSun' : 'lucideMoon'" class="text-platinum-40" />
+            {{ theme.dark() ? 'ნათელი რეჟიმი' : 'მუქი რეჟიმი' }}
+          </button>
+        }
         <button hlmDropdownMenuItem variant="destructive" type="button" (triggered)="logout.emit()">
           <ng-icon name="lucideLogOut" />
           გასვლა

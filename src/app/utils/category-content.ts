@@ -16,7 +16,7 @@ export interface CategoryContent {
 const DELIVERY_FAQ: CategoryFaq = {
   question: 'როდის მივიღებ შეკვეთას?',
   answer:
-    'თბილისში მეორე სამუშაო დღეს მოგიტანთ, 6 ლარად. თუ გეჩქარებათ, 1 საათშიც მოგიტანთ, უბნის მიხედვით 15 ან 25 ლარად. სხვა ქალაქებში 3-4 სამუშაო დღე სჭირდება.',
+    'თბილისში მეორე სამუშაო დღეს მოგიტანთ, 6 ლარად. თუ გეჩქარებათ, 1 საათშიც მოგიტანთ, უბნის მიხედვით 15 ან 25 ლარად. სხვა ქალაქებში 2-3 სამუშაო დღე სჭირდება.',
 };
 
 const CONTENT_BY_CATEGORY_ID: Record<number, Omit<CategoryContent, 'heading'> & { heading?: string }> = {

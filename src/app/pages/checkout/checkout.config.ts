@@ -3,20 +3,25 @@ import { ComboboxItems } from '@core/interfaces/combobox.interface';
 export type DeliveryTime = 'same_day' | 'next_day';
 
 export const DELIVERY_PRICES = {
-  sameDay: 15,
+  expressCentral: 15,
+  expressOuter: 25,
   nextDay: 6,
   outsideTbilisi: 6,
-  highMountain: 8,
+  highMountain: 13.5,
 } as const;
 
-export const TBILISI_DEFAULT_EXPRESS_PRICE = 25;
+export const DELIVERY_DURATIONS = {
+  tbilisi: '1-2 სამუშაო დღე',
+  outsideTbilisi: '2-3 სამუშაო დღე',
+  highMountain: '3-5 სამუშაო დღე',
+} as const;
 
 export const TBILISI_REGION_EXPRESS_PRICE: Record<string, number> = {
-  'vake-saburtalo': 15,
-  'didube-chughureti': 15,
-  'dzveli-tbilisi': 15,
-  'isani-samgori': 25,
-  'gldani-nadzaladevi': 25,
+  'vake-saburtalo': DELIVERY_PRICES.expressCentral,
+  'didube-chughureti': DELIVERY_PRICES.expressCentral,
+  'dzveli-tbilisi': DELIVERY_PRICES.expressCentral,
+  'isani-samgori': DELIVERY_PRICES.expressOuter,
+  'gldani-nadzaladevi': DELIVERY_PRICES.expressOuter,
 };
 
 export const TBILISI_REGIONS: ComboboxItems[] = [
@@ -28,7 +33,7 @@ export const TBILISI_REGIONS: ComboboxItems[] = [
 ];
 
 export function tbilisiExpressPrice(region: string): number {
-  return TBILISI_REGION_EXPRESS_PRICE[region] ?? TBILISI_DEFAULT_EXPRESS_PRICE;
+  return TBILISI_REGION_EXPRESS_PRICE[region] ?? DELIVERY_PRICES.expressOuter;
 }
 
 export const SAME_DAY_CUTOFF = { hour: 17, minute: 30 } as const;
@@ -49,14 +54,12 @@ export const CHECKOUT_STRINGS = {
   nextDayLabelPrefix: 'მომდევნო სამუშაო დღეს',
   fridayNextDayLabelPrefix: 'მიწოდება ორშაბათს',
   fridayNotice: 'პარასკევს გაფორმებული შეკვეთა ჩაბარდება ორშაბათს.',
-  outsideTbilisiLabelPrefix: 'მიწოდება 3-4 სამუშაო დღეში',
-  highMountainLabelPrefix: 'მიწოდება 3-5 დღეში',
+  outsideTbilisiLabelPrefix: `მიწოდება ${DELIVERY_DURATIONS.outsideTbilisi}ში`,
+  highMountainLabelPrefix: `მიწოდება ${DELIVERY_DURATIONS.highMountain}ში`,
   free: 'უფასო',
-  highMountainNotice:
-    'მაღალმთიან რეგიონში (სვანეთი, რაჭა, ხევსურეთი, თუშეთი, ზემო აჭარა) მიწოდების ღირებულებაა 8 ₾ და ხორციელდება 3-5 დღეში.',
+  highMountainNotice: `მაღალმთიან რეგიონში (სვანეთი, რაჭა, ხევსურეთი, თუშეთი, ზემო აჭარა) მიწოდების ღირებულებაა ${DELIVERY_PRICES.highMountain} ₾ და ხორციელდება ${DELIVERY_DURATIONS.highMountain}ში.`,
   cashOnDeliveryUnavailable: 'არ არის ხელმისაწვდომი 1 საათში მიწოდებისას',
-  outsideTbilisiNotice:
-    'თბილისის გარეთ მიწოდების ღირებულებაა 6 ₾ და ხორციელდება 3-4 სამუშაო დღეში. იმავე დღის მიწოდება ხელმისაწვდომია მხოლოდ თბილისში.',
+  outsideTbilisiNotice: `თბილისის გარეთ მიწოდების ღირებულებაა ${DELIVERY_PRICES.outsideTbilisi} ₾ და ხორციელდება ${DELIVERY_DURATIONS.outsideTbilisi}ში. იმავე დღის მიწოდება ხელმისაწვდომია მხოლოდ თბილისში.`,
 } as const;
 
 export const CASH_ON_DELIVERY_FEE = {

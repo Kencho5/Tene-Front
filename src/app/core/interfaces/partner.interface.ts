@@ -63,6 +63,24 @@ export interface PartnerPayoutRequest {
   note?: string;
 }
 
+export interface PartnerPriceOverride {
+  discount_percent: string | null;
+  discounted_price: string | null;
+}
+
+export interface PartnerProductDiscount extends PartnerPriceOverride {
+  product_id: string;
+  product_name: string;
+  sku: string;
+  cable_type_id: number | null;
+  image_uuid: string | null;
+  image_extension: string | null;
+  retail_price: string;
+  updated_at: string;
+}
+
+export type PartnerProductDiscountRequest = { discount_percent: number } | { discounted_price: number };
+
 export interface PartnerOrderItemRequest {
   product_id: string;
   color?: string | null;

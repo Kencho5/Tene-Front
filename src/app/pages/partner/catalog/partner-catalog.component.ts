@@ -3,7 +3,7 @@ import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { ProductResponse } from '@core/interfaces/products.interface';
 import { PartnerDraftService } from '@core/services/partner/partner-draft.service';
-import { PartnerService, partnerPrice } from '@core/services/partner/partner.service';
+import { PartnerService } from '@core/services/partner/partner.service';
 import { ProductsService } from '@core/services/products/products.service';
 import { ToastService } from '@core/services/toast.service';
 import { PaginationComponent } from '@shared/components/ui/pagination/pagination.component';
@@ -13,6 +13,7 @@ import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { formatMoney } from '@utils/companies';
+import { productRetailPrice } from '@utils/partners';
 import { getProductImageUrl } from '@utils/product-image-url';
 import { generateProductSlug } from '@utils/slug';
 
@@ -42,7 +43,6 @@ export class PartnerCatalogComponent {
   private debounceTimer?: number;
 
   readonly formatMoney = formatMoney;
-  readonly discount = this.partnerService.discountPercent;
 
   readonly params = toSignal(this.route.queryParams, { initialValue: {} as Params });
   readonly searchQuery = signal<string>(this.route.snapshot.queryParams['query'] ?? '');
@@ -77,13 +77,11 @@ export class PartnerCatalogComponent {
   readonly showingTo = computed(() => Math.min(this.offset() + this.limit(), this.total()));
 
   retailPrice(product: ProductResponse): number {
-    const discounted = product.data.discounted_price;
-    const price = Number(product.data.price);
-    return discounted !== null && Number(discounted) < price ? Number(discounted) : price;
+    return productRetailPrice(product.data);
   }
 
-  dealerPrice(product: ProductResponse): number {
-    return partnerPrice(this.retailPrice(product), this.discount());
+  dealerPrice(product: ProductResponse): number | null {
+    return this.partnerService.pricingFor(product.data.id, this.retailPrice(product))?.price ?? null;
   }
 
   colors(product: ProductResponse): string[] {

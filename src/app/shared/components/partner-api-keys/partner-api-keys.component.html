@@ -1,6 +1,13 @@
 <section class="flex flex-col gap-4">
   <h2 class="text-platinum-100 text-base font-semibold">API გასაღებები</h2>
 
+  @if (partnerId() !== null) {
+    <div class="grid gap-4 sm:grid-cols-2">
+      <app-code-block title="დოკუმენტაციის ბმული" [code]="docsUrl" />
+      <app-code-block title="API-ს საბაზისო მისამართი" [code]="apiUrl" />
+    </div>
+  }
+
   <form class="grid gap-3 *:min-w-0 sm:grid-cols-[minmax(0,320px)_auto]" (submit)="$event.preventDefault(); createKey()">
     <input
       hlmInput

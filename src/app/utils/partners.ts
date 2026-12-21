@@ -1,6 +1,32 @@
-import { Order } from '@core/interfaces/products.interface';
+import { PartnerPriceOverride } from '@core/interfaces/partner.interface';
+import { Order, Product } from '@core/interfaces/products.interface';
 import { environment } from '@environments/environment';
 import { formatMoney } from '@utils/companies';
+
+export interface PartnerPricing {
+  price: number;
+  discountPercent: number;
+}
+
+export function productRetailPrice(product: Product): number {
+  const price = Number(product.price);
+  const discounted = product.discounted_price;
+  return discounted !== null && Number(discounted) < price ? Number(discounted) : price;
+}
+
+export function partnerPricing(
+  retailPrice: number,
+  globalDiscountPercent: number,
+  override?: PartnerPriceOverride | null,
+): PartnerPricing {
+  if (override && override.discounted_price !== null) {
+    const price = Math.min(Number(override.discounted_price), retailPrice);
+    return { price, discountPercent: retailPrice > 0 ? (1 - price / retailPrice) * 100 : 0 };
+  }
+  const discountPercent =
+    override && override.discount_percent !== null ? Number(override.discount_percent) : globalDiscountPercent;
+  return { price: Math.round(retailPrice * (100 - discountPercent)) / 100, discountPercent };
+}
 
 export function partnerApiBaseUrl(origin: string): string {
   const apiUrl = /^https?:\/\//.test(environment.apiUrl) ? environment.apiUrl : `${origin}${environment.apiUrl}`;

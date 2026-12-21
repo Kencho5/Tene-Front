@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PartnerPayout, PartnerPayoutRequest } from '@core/interfaces/partner.interface';
 import { PartnersAdminService } from '@core/services/admin/partners.service';
 import { ToastService } from '@core/services/toast.service';
+import { AdminDialogComponent } from '@shared/components/admin/admin-dialog/admin-dialog.component';
 import { PartnerApiKeysComponent } from '@shared/components/partner-api-keys/partner-api-keys.component';
+import { PartnerProductDiscountsComponent } from '@shared/components/admin/partner-product-discounts/partner-product-discounts.component';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -14,15 +16,23 @@ import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
-import { errorMessage, formatDateTime } from '@utils/companies';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { ACTIVITY_BADGE, errorMessage, formatDateTime } from '@utils/companies';
 import { formatTetri } from '@utils/partners';
+
+type Tab = 'payouts' | 'discounts' | 'api' | 'info';
+
+const DEFAULT_TAB: Tab = 'payouts';
 
 @Component({
   selector: 'app-admin-partner-detail',
   imports: [
     RouterLink,
     DecimalPipe,
+    AdminDialogComponent,
+    HlmTooltipImports,
     PartnerApiKeysComponent,
+    PartnerProductDiscountsComponent,
     HlmAlertDialogImports,
     HlmButtonImports,
     HlmInputImports,
@@ -38,13 +48,25 @@ import { formatTetri } from '@utils/partners';
 export class AdminPartnerDetailComponent {
   private readonly partnersService = inject(PartnersAdminService);
   private readonly toastService = inject(ToastService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly id = input.required<string>();
+  readonly tab = input<string>();
   readonly partnerId = computed(() => Number(this.id()));
 
   readonly formatTetri = formatTetri;
   readonly formatDateTime = formatDateTime;
   readonly toNumber = Number;
+  readonly activityBadge = ACTIVITY_BADGE;
+
+  readonly tabs: { id: Tab; label: string }[] = [
+    { id: 'payouts', label: 'გადახდები' },
+    { id: 'discounts', label: 'ფასდაკლებები' },
+    { id: 'api', label: 'API გასაღებები' },
+    { id: 'info', label: 'ინფორმაცია' },
+  ];
+  readonly activeTab = computed<Tab>(() => this.tabs.find((t) => t.id === this.tab())?.id ?? DEFAULT_TAB);
 
   readonly partnerResource = rxResource({
     params: () => this.partnerId(),
@@ -63,29 +85,48 @@ export class AdminPartnerDetailComponent {
 
   readonly payoutAmount = signal('');
   readonly payoutNote = signal('');
+  readonly payoutDialogOpen = signal(false);
   readonly isPaying = signal(false);
+
+  private readonly parsedPayoutAmount = computed(() => {
+    const raw = this.payoutAmount().replace(',', '.').trim();
+    return raw === '' ? NaN : Number(raw);
+  });
+
+  readonly payoutError = computed(() => {
+    const amount = this.parsedPayoutAmount();
+    const balance = this.partner()?.balance ?? 0;
+    if (!Number.isFinite(amount) || Math.round(amount * 100) <= 0) return 'მიუთითეთ სწორი თანხა';
+    return Math.round(amount * 100) > balance ? `თანხა აღემატება ბალანსს (${formatTetri(balance)})` : null;
+  });
 
   readonly payoutToDelete = signal<PartnerPayout | null>(null);
   readonly isDeleting = signal(false);
 
   readonly ordersQuery = computed(() => ({ partner_id: this.partnerId(), source: 'all' }));
 
-  recordPayout(fullBalance: boolean): void {
-    const partner = this.partner();
-    if (!partner || this.isPaying()) return;
+  setTab(tab: Tab): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab: tab === DEFAULT_TAB ? undefined : tab },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
 
-    const payload: PartnerPayoutRequest = {};
-    if (!fullBalance) {
-      const amount = Number(this.payoutAmount().replace(',', '.'));
-      if (!Number.isFinite(amount) || amount <= 0) {
-        this.toastService.add('შეცდომა', 'მიუთითეთ სწორი თანხა', 4000, 'error');
-        return;
-      }
-      payload.amount = amount;
-    } else if (partner.balance <= 0) {
-      this.toastService.add('შეცდომა', 'ბალანსი ცარიელია', 4000, 'error');
-      return;
-    }
+  openPayout(): void {
+    const partner = this.partner();
+    if (!partner) return;
+    this.payoutAmount.set((partner.balance / 100).toFixed(2));
+    this.payoutNote.set('');
+    this.payoutDialogOpen.set(true);
+  }
+
+  recordPayout(): void {
+    const partner = this.partner();
+    if (!partner || this.isPaying() || this.payoutError()) return;
+
+    const payload: PartnerPayoutRequest = { amount: this.parsedPayoutAmount() };
     const note = this.payoutNote().trim();
     if (note) payload.note = note;
 
@@ -93,8 +134,7 @@ export class AdminPartnerDetailComponent {
     this.partnersService.createPayout(partner.user_id, payload).subscribe({
       next: (payout) => {
         this.isPaying.set(false);
-        this.payoutAmount.set('');
-        this.payoutNote.set('');
+        this.payoutDialogOpen.set(false);
         this.toastService.add('წარმატება', `დაფიქსირდა ${formatTetri(payout.amount)}`, 3000, 'success');
         this.reload();
       },

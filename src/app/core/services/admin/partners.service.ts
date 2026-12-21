@@ -8,6 +8,8 @@ import {
   PartnerOverview,
   PartnerPayout,
   PartnerPayoutRequest,
+  PartnerProductDiscount,
+  PartnerProductDiscountRequest,
   PartnerRequest,
   PartnerSearchResponse,
 } from '@core/interfaces/partner.interface';
@@ -33,6 +35,23 @@ export class PartnersAdminService {
 
   updatePartner(id: number, payload: PartnerRequest): Observable<PartnerOverview> {
     return this.http.put<PartnerOverview>(`/admin/partners/${id}`, payload);
+  }
+
+  listProductDiscounts(id: number): Observable<PartnerProductDiscount[]> {
+    return this.http.get<PartnerProductDiscount[]>(`/admin/partners/${id}/product-discounts`);
+  }
+
+  setProductDiscount(id: number, productId: string, payload: PartnerProductDiscountRequest): Observable<void> {
+    return this.http.put<void>(
+      `/admin/partners/${id}/product-discounts/${encodeURIComponent(productId)}`,
+      payload,
+    );
+  }
+
+  deleteProductDiscount(id: number, productId: string): Observable<void> {
+    return this.http.delete<void>(
+      `/admin/partners/${id}/product-discounts/${encodeURIComponent(productId)}`,
+    );
   }
 
   listPayouts(id: number): Observable<PartnerPayout[]> {

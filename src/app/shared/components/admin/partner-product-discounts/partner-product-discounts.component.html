@@ -1,0 +1,196 @@
+<section class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p class="text-platinum-60 text-sm">
+      ყველა პროდუქტზე მოქმედებს გლობალური <span class="text-platinum-100 font-semibold tabular-nums">{{ globalDiscount() | number: '1.0-2' }}%</span>, გარდა ქვემოთ ჩამოთვლილისა
+    </p>
+    <button hlmBtn variant="outline" size="sm" type="button" (click)="add()" [disabled]="isSaving()">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M8 3.33v9.34M3.33 8h9.34" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      დამატება
+    </button>
+  </div>
+
+  <div hlmTableContainer>
+    <table hlmTable class="min-w-[720px]">
+      <thead hlmTableHeader>
+        <tr hlmTableRow class="border-border hover:bg-transparent">
+          <th hlmTableHead scope="col" class="text-platinum-50 py-2 pr-3 pl-2 text-[13px]">პროდუქტი</th>
+          <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">საცალო</th>
+          <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">ფასდაკლება</th>
+          <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">პარტნიორის ფასი</th>
+          <th hlmTableHead scope="col" class="w-24 py-2 pr-2 pl-3"><span class="sr-only">მოქმედება</span></th>
+        </tr>
+      </thead>
+      <tbody hlmTableBody>
+        @if (discountsResource.isLoading() && discounts().length === 0) {
+          <tr hlmTableRow class="hover:bg-transparent">
+            <td hlmTableCell colspan="5" class="py-4"><hlm-skeleton class="block h-4 w-full rounded-sm" /></td>
+          </tr>
+        } @else if (discountsResource.error()) {
+          <tr hlmTableRow class="hover:bg-transparent">
+            <td hlmTableCell colspan="5" class="px-4 py-10 text-center whitespace-normal">
+              <p class="text-platinum-90 text-sm font-medium">ჩატვირთვა ვერ მოხერხდა</p>
+              <button hlmBtn variant="outline" type="button" (click)="discountsResource.reload()" class="mt-4">თავიდან ცდა</button>
+            </td>
+          </tr>
+        } @else if (discounts().length === 0) {
+          <tr hlmTableRow class="hover:bg-transparent">
+            <td hlmTableCell colspan="5" class="text-muted-foreground px-4 py-10 text-center text-sm">ინდივიდუალური ფასდაკლებები არ არის</td>
+          </tr>
+        } @else {
+          @for (discount of discounts(); track discount.product_id) {
+            @let price = pricing(discount);
+            <tr hlmTableRow class="border-hairline-strong/50">
+              <td hlmTableCell class="py-3 pr-3 pl-2 whitespace-normal">
+                <div class="flex items-center gap-3">
+                  @if (imageUrl(discount); as src) {
+                    <img [src]="src" alt="" width="40" height="40" loading="lazy" class="bg-muted size-10 shrink-0 rounded-lg object-contain" />
+                  } @else {
+                    <span class="bg-muted size-10 shrink-0 rounded-lg"></span>
+                  }
+                  <div class="min-w-0">
+                    <p class="text-platinum-90 line-clamp-2 text-sm font-medium">{{ discount.product_name }}</p>
+                    <p class="text-platinum-50 mt-0.5 text-[13px] tabular-nums">SKU {{ discount.sku }}</p>
+                  </div>
+                </div>
+              </td>
+              <td hlmTableCell class="text-platinum-70 px-3 py-3 text-right tabular-nums">{{ formatMoney(discount.retail_price) }}</td>
+              <td hlmTableCell class="text-platinum-80 px-3 py-3 text-right tabular-nums">
+                {{ price.discountPercent | number: '1.0-2' }}%
+                @if (discount.discounted_price !== null) {
+                  <span class="text-platinum-50 block text-[13px]">ფიქსირებული ფასი</span>
+                }
+              </td>
+              <td hlmTableCell class="text-platinum-100 px-3 py-3 text-right font-semibold tabular-nums">{{ formatMoney(price.price) }}</td>
+              <td hlmTableCell class="py-3 pr-2 pl-3">
+                <div class="flex justify-end gap-0.5">
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    size="icon-sm"
+                    type="button"
+                    (click)="edit(discount)"
+                    [disabled]="isSaving()"
+                    aria-label="ფასდაკლების რედაქტირება"
+                    hlmTooltip="რედაქტირება"
+                    class="text-platinum-40 hover:text-platinum-80"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M11.33 2A1.88 1.88 0 0 1 14 4.67l-9 9-3.67 1 1-3.67 9-9Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    size="icon-sm"
+                    type="button"
+                    (click)="remove(discount)"
+                    [disabled]="deletingId() !== null"
+                    aria-label="ფასდაკლების წაშლა"
+                    hlmTooltip="წაშლა"
+                    class="text-platinum-40 hover:bg-destructive/10 hover:text-destructive"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M2.67 4h10.66M6.33 4V2.67h3.34V4M4 4l.67 9.33h6.66L12 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<app-admin-dialog
+  [open]="dialogOpen()"
+  title="ინდივიდუალური ფასდაკლება"
+  [submitText]="selected() ? 'შენახვა' : ''"
+  [busy]="isSaving()"
+  (closed)="reset()"
+  (submitted)="save()"
+>
+  @if (selected(); as product) {
+    <div class="flex flex-col gap-5">
+      <div class="bg-muted/50 rounded-lg px-4 py-3">
+        <p class="text-platinum-90 text-sm font-medium">{{ product.name }}</p>
+        <p class="text-platinum-50 mt-0.5 text-[13px] tabular-nums">SKU {{ product.sku }} · საცალო {{ formatMoney(product.retailPrice) }}</p>
+      </div>
+      <div>
+        <span hlmLabel id="partner-discount-type" class="text-platinum-80 mb-2.5">ტიპი</span>
+        <hlm-toggle-group
+          type="single"
+          spacing="1"
+          [nullable]="false"
+          [value]="discountType()"
+          (valueChange)="setDiscountType($event)"
+          aria-labelledby="partner-discount-type"
+          class="bg-muted grid w-full auto-cols-fr grid-flow-col rounded-xl p-1"
+        >
+          <button hlmToggleGroupItem type="button" value="percent" class="text-muted-foreground w-full min-w-0 rounded-lg px-2 hover:bg-transparent">პროცენტი</button>
+          <button hlmToggleGroupItem type="button" value="price" [disabled]="product.isCable" class="text-muted-foreground w-full min-w-0 rounded-lg px-2 hover:bg-transparent">ფასი</button>
+        </hlm-toggle-group>
+      </div>
+      <div>
+        <label hlmLabel for="partner-discount-value" class="text-platinum-80 mb-2.5">
+          {{ discountType() === 'percent' ? 'ფასდაკლება' : 'პარტნიორის ფასი' }} <span class="text-destructive">*</span>
+        </label>
+        <hlm-input-group>
+          <input
+            hlmInputGroupInput
+            id="partner-discount-value"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            class="tabular-nums"
+            [value]="value()"
+            (input)="value.set($any($event.target).value)"
+            [attr.aria-invalid]="valueError() ? true : null"
+            [attr.aria-describedby]="valueError() ? 'partner-discount-error' : null"
+          />
+          <hlm-input-group-addon align="inline-end">{{ discountType() === 'percent' ? '%' : '₾' }}</hlm-input-group-addon>
+        </hlm-input-group>
+        @if (valueError(); as error) {
+          <p id="partner-discount-error" class="text-destructive mt-2.5 text-[13px]">{{ error }}</p>
+        } @else if (preview(); as result) {
+          <p class="text-platinum-60 mt-2.5 text-[13px] tabular-nums">
+            პარტნიორის ფასი <span class="text-platinum-100 font-semibold">{{ formatMoney(result.price) }}</span>
+            (-{{ result.discountPercent | number: '1.0-2' }}%)
+          </p>
+        }
+      </div>
+    </div>
+  } @else {
+    <label hlmLabel for="partner-discount-product" class="text-platinum-80 mb-2.5">პროდუქტი</label>
+    <hlm-autocomplete
+      [search]="productQuery()"
+      (searchChange)="onProductSearch($event)"
+      (valueChange)="onProductPicked($event)"
+      [itemToString]="productToString"
+    >
+      <hlm-autocomplete-input inputId="partner-discount-product" placeholder="დასახელება ან SKU" showClear />
+      <hlm-autocomplete-content *hlmAutocompletePortal>
+        @if (!productQuery().trim()) {
+          <div hlmAutocompleteStatus>შეიყვანეთ დასახელება ან SKU</div>
+        } @else if (productsResource.isLoading()) {
+          <div hlmAutocompleteStatus>იძებნება...</div>
+        } @else {
+          <hlm-autocomplete-empty>პროდუქტი ვერ მოიძებნა</hlm-autocomplete-empty>
+        }
+        <div hlmAutocompleteList aria-label="პროდუქტები">
+          @for (product of productResults(); track product.data.id) {
+            <hlm-autocomplete-item [value]="product">
+              <span class="min-w-0 flex-1">
+                <span class="text-platinum-90 block truncate">{{ product.data.name }}</span>
+                <span class="text-muted-foreground block truncate text-xs">SKU {{ product.data.sku }}</span>
+              </span>
+            </hlm-autocomplete-item>
+          }
+        </div>
+      </hlm-autocomplete-content>
+    </hlm-autocomplete>
+  }
+</app-admin-dialog>

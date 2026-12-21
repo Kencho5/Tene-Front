@@ -5,6 +5,7 @@ import { PartnerApiKey, PartnerApiKeyCreated } from '@core/interfaces/partner.in
 import { PartnersAdminService } from '@core/services/admin/partners.service';
 import { PartnerService } from '@core/services/partner/partner.service';
 import { ToastService } from '@core/services/toast.service';
+import { CodeBlockComponent } from '@shared/components/code-block/code-block.component';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -17,6 +18,7 @@ import { partnerApiBaseUrl } from '@utils/partners';
 @Component({
   selector: 'app-partner-api-keys',
   imports: [
+    CodeBlockComponent,
     HlmAlertDialogImports,
     HlmButtonImports,
     HlmInputImports,
@@ -37,6 +39,10 @@ export class PartnerApiKeysComponent {
 
   readonly formatDateTime = formatDateTime;
 
+  private readonly origin = this.document.location?.origin ?? '';
+  readonly docsUrl = `${this.origin}/partner/docs`;
+  readonly apiUrl = partnerApiBaseUrl(this.origin);
+
   readonly keysResource = rxResource({
     params: () => ({ partnerId: this.partnerId() }),
     stream: ({ params }) =>
@@ -56,7 +62,7 @@ export class PartnerApiKeysComponent {
 
   readonly feedUrl = computed(() => {
     const key = this.created();
-    return key ? `${partnerApiBaseUrl(this.document.location?.origin ?? '')}/feed.json?api_key=${key.secret}` : '';
+    return key ? `${this.apiUrl}/feed.json?api_key=${key.secret}` : '';
   });
 
   createKey(): void {

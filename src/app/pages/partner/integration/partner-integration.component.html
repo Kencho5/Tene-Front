@@ -1,118 +1,14 @@
 <div class="flex max-w-5xl flex-col gap-8">
-  <h1 class="text-platinum-100 text-xl font-semibold tracking-tight sm:text-2xl">API და ფიდი</h1>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-platinum-100 text-xl font-semibold tracking-tight sm:text-2xl">API და ფიდი</h1>
+    <a hlmBtn variant="outline" routerLink="/partner/docs">დოკუმენტაცია</a>
+  </div>
 
   <app-partner-api-keys />
 
-  <section class="flex flex-col gap-3">
+  <section class="flex flex-col gap-4">
     <h2 class="text-platinum-100 text-base font-semibold">კავშირი</h2>
-    <dl class="grid gap-3 text-sm sm:grid-cols-[180px_minmax(0,1fr)]">
-      <dt class="text-platinum-60">საბაზისო მისამართი</dt>
-      <dd class="flex min-w-0 items-center gap-2">
-        <code class="text-platinum-100 truncate font-mono text-[13px]">{{ baseUrl }}</code>
-        <button hlmBtn variant="ghost" size="sm" type="button" (click)="copy(baseUrl)">კოპირება</button>
-      </dd>
-      <dt class="text-platinum-60">ავტორიზაცია</dt>
-      <dd class="text-platinum-80 min-w-0">
-        ჰედერი <code class="font-mono text-[13px]">X-API-Key: tp_...</code> ან <code class="font-mono text-[13px]">Authorization: Bearer tp_...</code>
-      </dd>
-      <dt class="text-platinum-60">ფიდის ბმული</dt>
-      <dd class="text-platinum-80 min-w-0">
-        <code class="block truncate font-mono text-[13px]">{{ exampleFeed }}</code>
-      </dd>
-    </dl>
-  </section>
-
-  <section class="flex flex-col gap-3">
-    <h2 class="text-platinum-100 text-base font-semibold">მეთოდები</h2>
-    <div hlmTableContainer>
-      <table hlmTable class="min-w-[620px]">
-        <tbody hlmTableBody>
-          @for (endpoint of endpoints; track endpoint.path + endpoint.method) {
-            <tr hlmTableRow class="border-hairline-strong/50">
-              <td hlmTableCell class="w-16 py-3 pr-3 pl-2">
-                <span
-                  class="rounded px-1.5 py-0.5 font-mono text-[12px] font-semibold"
-                  [class]="endpoint.method === 'GET' ? 'bg-platinum-10 text-platinum-80' : 'bg-green-10 text-green-70'"
-                  >{{ endpoint.method }}</span
-                >
-              </td>
-              <td hlmTableCell class="text-platinum-100 px-3 py-3 font-mono text-[13px]">{{ endpoint.path }}</td>
-              <td hlmTableCell class="text-platinum-70 py-3 pr-2 pl-3 whitespace-normal">{{ endpoint.description }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="flex flex-col gap-3">
-    <h2 class="text-platinum-100 text-base font-semibold">პროდუქტების ფიდი</h2>
-    <ul class="text-platinum-80 list-disc space-y-1.5 pl-5 text-sm">
-      <li><code class="font-mono text-[13px]">retail_price</code> — საცალო ფასი, <code class="font-mono text-[13px]">partner_price</code> — თქვენი ფასი.</li>
-      <li><code class="font-mono text-[13px]">stock</code> — მარაგი; ფერების მიხედვით მარაგი და ფოტოები არის <code class="font-mono text-[13px]">variants</code>-ში.</li>
-    </ul>
-  </section>
-
-  <section class="flex flex-col gap-3">
-    <h2 class="text-platinum-100 text-base font-semibold">შეკვეთის გაგზავნა</h2>
-    <ul class="text-platinum-80 list-disc space-y-1.5 pl-5 text-sm">
-      <li>
-        <code class="font-mono text-[13px]">product_id</code> — პროდუქტის id ან SKU. <code class="font-mono text-[13px]">color</code> სავალდებულოა, თუ პროდუქტს რამდენიმე ფერი აქვს.
-      </li>
-      <li>
-        <code class="font-mono text-[13px]">sale_price</code> — ფასი, რომელსაც კლიენტი იხდის. არ უნდა იყოს თქვენს ფასზე ნაკლები; თუ არ მიუთითებთ, გამოიყენება საცალო ფასი.
-        საკომისიო = (sale_price − partner_price) × რაოდენობა.
-      </li>
-      <li>გადახდა — მხოლოდ კურიერთან ადგილზე; მიწოდება — მხოლოდ კლიენტის მისამართზე.</li>
-      <li>
-        <code class="font-mono text-[13px]">delivery_time</code>: <code class="font-mono text-[13px]">standard</code> ან
-        <code class="font-mono text-[13px]">same_day</code> (მხოლოდ თბილისში).
-      </li>
-      <li>
-        <code class="font-mono text-[13px]">external_order_id</code> — თქვენი შეკვეთის ნომერი. იგივე ნომრით განმეორებითი მოთხოვნა ახალ შეკვეთას არ ქმნის და
-        აბრუნებს არსებულს (200), ახალი შეკვეთა კი — 201.
-      </li>
-      <li>კომპანიისთვის <code class="font-mono text-[13px]">name</code>/<code class="font-mono text-[13px]">surname</code>-ის ნაცვლად გამოიყენეთ:</li>
-    </ul>
-    <pre class="bg-platinum-10text-platinum-90 overflow-x-auto rounded-xl p-4 font-mono text-[13px] leading-relaxed shadow-[0_0_0_1px_var(--color-border)]">{{ exampleCompany }}</pre>
-
-    <div class="flex items-center justify-between">
-      <span class="text-platinum-60 text-[13px]">order.json</span>
-      <button hlmBtn variant="ghost" size="sm" type="button" (click)="copy(exampleOrder)">კოპირება</button>
-    </div>
-    <pre class="bg-platinum-10text-platinum-90 -mt-2 overflow-x-auto rounded-xl p-4 font-mono text-[13px] leading-relaxed shadow-[0_0_0_1px_var(--color-border)]">{{ exampleOrder }}</pre>
-
-    <div class="flex items-center justify-between">
-      <span class="text-platinum-60 text-[13px]">curl</span>
-      <button hlmBtn variant="ghost" size="sm" type="button" (click)="copy(exampleCurl)">კოპირება</button>
-    </div>
-    <pre class="bg-platinum-10text-platinum-90 -mt-2 overflow-x-auto rounded-xl p-4 font-mono text-[13px] leading-relaxed shadow-[0_0_0_1px_var(--color-border)]">{{ exampleCurl }}</pre>
-  </section>
-
-  <section class="grid gap-6 lg:grid-cols-3">
-    <div class="flex flex-col gap-2">
-      <h3 class="text-platinum-100 text-sm font-semibold">ქალაქები (city)</h3>
-      <ul class="text-platinum-70 max-h-64 overflow-y-auto rounded-xl p-3 text-[13px] shadow-[0_0_0_1px_var(--color-border)]">
-        @for (city of cities; track city.value) {
-          <li class="flex justify-between gap-3 py-0.5"><code class="font-mono">{{ city.value }}</code><span>{{ city.label }}</span></li>
-        }
-      </ul>
-    </div>
-    <div class="flex flex-col gap-2">
-      <h3 class="text-platinum-100 text-sm font-semibold">თბილისის რაიონები (region)</h3>
-      <ul class="text-platinum-70 rounded-xl p-3 text-[13px] shadow-[0_0_0_1px_var(--color-border)]">
-        @for (region of regions; track region.value) {
-          <li class="flex justify-between gap-3 py-0.5"><code class="font-mono">{{ region.value }}</code><span>{{ region.label }}</span></li>
-        }
-      </ul>
-    </div>
-    <div class="flex flex-col gap-2">
-      <h3 class="text-platinum-100 text-sm font-semibold">შეკვეთის სტატუსები (status)</h3>
-      <ul class="text-platinum-70 max-h-64 overflow-y-auto rounded-xl p-3 text-[13px] shadow-[0_0_0_1px_var(--color-border)]">
-        @for (status of statuses; track status[0]) {
-          <li class="flex justify-between gap-3 py-0.5"><code class="font-mono">{{ status[0] }}</code><span>{{ status[1] }}</span></li>
-        }
-      </ul>
-    </div>
+    <app-code-block title="საბაზისო მისამართი" [code]="baseUrl" />
+    <app-code-block title="ფიდის ბმული" [code]="exampleFeed" />
   </section>
 </div>

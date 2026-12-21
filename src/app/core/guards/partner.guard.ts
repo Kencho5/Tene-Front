@@ -7,7 +7,7 @@ import { PartnerDraftService } from '@core/services/partner/partner-draft.servic
 export const PARTNER_HOME = '/partner';
 export const PARTNER_NEW_ORDER = '/partner/orders/new';
 
-export const partnerGuard: CanActivateChildFn = () => {
+export const partnerGuard: CanActivateChildFn = (route) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
@@ -15,7 +15,8 @@ export const partnerGuard: CanActivateChildFn = () => {
     return router.createUrlTree(['/auth/login']);
   }
 
-  return authService.isPartner() ? true : router.createUrlTree(['/']);
+  const allowed = authService.isPartner() || (route.data['allowAdmin'] === true && authService.isAdmin());
+  return allowed ? true : router.createUrlTree(['/']);
 };
 
 export const partnerCheckoutRedirectGuard: CanActivateFn = () => {

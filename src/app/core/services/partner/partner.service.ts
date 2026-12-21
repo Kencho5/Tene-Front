@@ -11,11 +11,13 @@ import {
   PartnerOrderSearchResponse,
   PartnerOverview,
   PartnerPayout,
+  PartnerProductDiscount,
   PartnerQuoteRequest,
   PartnerQuoteResponse,
 } from '@core/interfaces/partner.interface';
 import { Order } from '@core/interfaces/products.interface';
 import { AuthService } from '@core/services/auth/auth-service.service';
+import { PartnerPricing, partnerPricing } from '@utils/partners';
 
 export function toHttpParams(params: object): HttpParams {
   let httpParams = new HttpParams();
@@ -25,10 +27,6 @@ export function toHttpParams(params: object): HttpParams {
     }
   }
   return httpParams;
-}
-
-export function partnerPrice(retailPrice: number, discountPercent: number): number {
-  return Math.round(retailPrice * (100 - discountPercent)) / 100;
 }
 
 @Injectable({
@@ -47,10 +45,32 @@ export class PartnerService {
     this.profileResource.hasValue() ? this.profileResource.value() : null,
   );
 
-  readonly discountPercent = computed(() => Number(this.profile()?.discount_percent ?? 0));
+  readonly productDiscountsResource = rxResource({
+    params: () => (this.authService.isPartner() ? this.authService.user()?.user_id : undefined),
+    stream: () => this.listProductDiscounts(),
+  });
+
+  private readonly productDiscounts = computed(
+    () =>
+      new Map(
+        (this.productDiscountsResource.hasValue() ? this.productDiscountsResource.value() : []).map(
+          (discount) => [discount.product_id, discount],
+        ),
+      ),
+  );
+
+  pricingFor(productId: string, retailPrice: number): PartnerPricing | null {
+    const profile = this.profile();
+    if (!profile || !this.productDiscountsResource.hasValue()) return null;
+    return partnerPricing(retailPrice, Number(profile.discount_percent), this.productDiscounts().get(productId));
+  }
 
   getProfile(): Observable<PartnerOverview> {
     return this.http.get<PartnerOverview>('/partner/me');
+  }
+
+  listProductDiscounts(): Observable<PartnerProductDiscount[]> {
+    return this.http.get<PartnerProductDiscount[]>('/partner/product-discounts');
   }
 
   quote(payload: PartnerQuoteRequest): Observable<PartnerQuoteResponse> {

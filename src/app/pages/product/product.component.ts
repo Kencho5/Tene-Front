@@ -35,13 +35,14 @@ import { DragScrollDirective } from '@core/directives/drag-scroll.directive';
 import { ProductCardComponent } from '@shared/components/ui/product-card/product-card.component';
 import { ProductCardSkeletonComponent } from '@shared/components/ui/product-card-skeleton/product-card-skeleton.component';
 import { AuthService } from '@core/services/auth/auth-service.service';
-import { PartnerService, partnerPrice } from '@core/services/partner/partner.service';
+import { PartnerService } from '@core/services/partner/partner.service';
 import {
   LightboxComponent,
   LightboxImage,
 } from '@shared/components/ui/lightbox/lightbox.component';
 import { CableType, CableVariant } from '@core/interfaces/admin/cable-types.interface';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { ProductPoliciesComponent } from './product-policies/product-policies.component';
 
 type TabName = 'specifications' | 'description';
 
@@ -55,6 +56,7 @@ type TabName = 'specifications' | 'description';
     ProductCardSkeletonComponent,
     DragScrollDirective,
     LightboxComponent,
+    ProductPoliciesComponent,
   ],
   templateUrl: './product.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,12 +73,12 @@ export class ProductComponent {
 
   readonly isAdmin = this.authService.isAdmin;
   readonly isPartner = this.authService.isPartner;
-  readonly partnerDiscount = this.partnerService.discountPercent;
-  readonly partnerPrice = computed(() =>
-    this.isPartner() && this.partnerService.profile()
-      ? partnerPrice(this.finalPrice(), this.partnerDiscount())
-      : null,
-  );
+  readonly partnerPricing = computed(() => {
+    const product = this.product();
+    return this.isPartner() && product
+      ? this.partnerService.pricingFor(product.data.id, this.finalPrice())
+      : null;
+  });
 
   readonly queryParams = toSignal(this.route.queryParamMap, {
     initialValue: this.route.snapshot.queryParamMap,
@@ -983,36 +985,6 @@ export class ProductComponent {
   readonly seoKeywords = computed(() => {
     return this.product()?.seo?.meta_keywords?.filter((k) => k?.trim()) ?? [];
   });
-
-  readonly deliveryOpen = signal(false);
-
-  readonly deliveryOptions = [
-    {
-      title: 'თბილისი · 1 საათში',
-      detail: 'ვაკე-საბურთალო, დიდუბე-ჩუღურეთი, ძველი თბილისი',
-      price: 15,
-    },
-    {
-      title: 'თბილისი · 1 საათში',
-      detail: 'ისანი-სამგორი, გლდანი-ნაძალადევი',
-      price: 25,
-    },
-    {
-      title: 'თბილისი · იმავე დღეს',
-      detail: 'შეკვეთა 00:00–11:00 · ყოველდღე კვირის გარდა',
-      price: 6,
-    },
-    {
-      title: 'თბილისი · მომდევნო დღეს',
-      detail: 'შეკვეთა 11:00–00:00 · ყოველდღე კვირის გარდა',
-      price: 6,
-    },
-    { title: 'რეგიონები · 3–4 სამუშაო დღეში', detail: 'საქართველოს მასშტაბით', price: 6 },
-  ];
-
-  toggleDelivery(): void {
-    this.deliveryOpen.update((v) => !v);
-  }
 
   readonly questionText = signal('');
   readonly chatChannel = signal<'messenger' | 'whatsapp' | null>(null);

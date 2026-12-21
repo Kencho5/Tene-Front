@@ -124,8 +124,12 @@
                 <td hlmTableCell class="px-3 py-3 text-right tabular-nums" [class.text-destructive]="stock(product) <= 0">{{ stock(product) }}</td>
                 <td hlmTableCell class="text-platinum-70 px-3 py-3 text-right tabular-nums">{{ formatMoney(retailPrice(product)) }}</td>
                 <td hlmTableCell class="px-3 py-3 text-right tabular-nums">
-                  <span class="text-green-70 font-semibold">{{ formatMoney(dealerPrice(product)) }}</span>
-                  <span class="text-platinum-50 block text-[13px]">+{{ formatMoney(retailPrice(product) - dealerPrice(product)) }}</span>
+                  @if (dealerPrice(product); as price) {
+                    <span class="text-green-70 font-semibold">{{ formatMoney(price) }}</span>
+                    <span class="text-platinum-50 block text-[13px]">+{{ formatMoney(retailPrice(product) - price) }}</span>
+                  } @else {
+                    —
+                  }
                 </td>
                 <td hlmTableCell class="py-3 pr-2 pl-3 text-right">
                   <button hlmBtn size="sm" variant="outline" type="button" (click)="addToOrder(product)" [disabled]="stock(product) <= 0">დამატება</button>

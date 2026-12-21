@@ -1,0 +1,166 @@
+<div class="grid grid-cols-2 gap-2">
+  <button
+    type="button"
+    aria-haspopup="dialog"
+    (click)="warrantyDialog.open()"
+    class="border-hairline-strong hover:bg-platinum-10 flex min-w-0 items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition-colors"
+  >
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      class="text-green-70 shrink-0"
+    >
+      <path
+        d="M10.8244 19.6499C11.5552 20.1167 12.4687 20.1167 13.1994 19.6499C15.1024 18.4341 18.6234 15.6957 18.6234 12.0771V7.56471C18.6234 6.79916 18.1485 6.11391 17.4317 5.84511L12.9792 4.1754C12.3555 3.94153 11.6683 3.94153 11.0446 4.1754L6.59207 5.84511C5.87527 6.11391 5.40039 6.79916 5.40039 7.56471V12.0771C5.40039 15.6957 8.92146 18.4341 10.8244 19.6499Z"
+      />
+      <path
+        d="M9.09961 11.8L10.3925 13.0929C10.783 13.4835 11.4162 13.4835 11.8067 13.0929L15.0996 9.80005"
+      />
+    </svg>
+    <span class="min-w-0 flex-1">
+      <span class="text-platinum-100 block text-[14px] font-semibold sm:text-[13px]">გარანტია</span>
+      <span class="text-platinum-50 block text-[13px] sm:text-[12px]">
+        {{ warranty() || 'პირობები' }}
+      </span>
+    </span>
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      class="text-platinum-40 shrink-0"
+    >
+      <path d="M9 6L15 12L9 18" />
+    </svg>
+  </button>
+
+  <button
+    type="button"
+    aria-haspopup="dialog"
+    (click)="deliveryDialog.open()"
+    class="border-hairline-strong hover:bg-platinum-10 flex min-w-0 items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition-colors"
+  >
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      class="text-green-70 shrink-0"
+    >
+      <path
+        d="M1 3h13v10H1zM14 6h4l3 3.5V13h-7zM5.5 18a2 2 0 100-4 2 2 0 000 4zM17.5 18a2 2 0 100-4 2 2 0 000 4z"
+      />
+    </svg>
+    <span class="min-w-0 flex-1">
+      <span class="text-platinum-100 block text-[14px] font-semibold sm:text-[13px]">მიწოდება</span>
+      <span class="text-platinum-50 block text-[13px] sm:text-[12px]">{{ startingPrice }}-დან</span>
+    </span>
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      class="text-platinum-40 shrink-0"
+    >
+      <path d="M9 6L15 12L9 18" />
+    </svg>
+  </button>
+</div>
+
+<app-info-dialog #warrantyDialog [title]="'გარანტია'" titleId="warranty-dialog-title">
+  <div class="text-platinum-60 space-y-6 text-sm leading-relaxed">
+    <p>
+      შპს „ტენე“ მომხმარებელს სთავაზობს პროდუქციის ხარისხის გარანტიას, რომელიც ვრცელდება შეძენილ
+      პროდუქტებზე ქვემოთ მოცემული პირობების შესაბამისად.
+    </p>
+
+    <section class="space-y-2">
+      <h3 class="text-platinum-100 text-base font-semibold">გარანტიის ვადა</h3>
+      <ul class="marker:text-platinum-40 list-disc space-y-1.5 pl-5">
+        <li>თითოეული პროდუქტის საგარანტიო ვადა მითითებულია პროდუქტის აღწერილობაში.</li>
+        <li>გარანტიის ვადის ათვლა იწყება პროდუქტის შეძენის დღიდან.</li>
+        <li>საგარანტიო ვადა განსხვავდება პროდუქტის კატეგორიისა და მოდელის მიხედვით.</li>
+      </ul>
+    </section>
+
+    <section class="space-y-2">
+      <h3 class="text-platinum-100 text-base font-semibold">გარანტია ვრცელდება</h3>
+      <ul class="marker:text-platinum-40 list-disc space-y-1.5 pl-5">
+        <li>პროდუქტის ქარხნულ წუნზე;</li>
+        <li>წარმოების პროცესში წარმოშობილ ტექნიკურ გაუმართაობაზე.</li>
+      </ul>
+    </section>
+
+    <p class="bg-green-10 text-platinum-100 rounded-xl px-4 py-3 font-medium">
+      USB კაბელებზე გარანტია ვრცელდება 1 წელი.
+    </p>
+  </div>
+</app-info-dialog>
+
+<app-info-dialog #deliveryDialog [title]="'მიწოდების პირობები'" titleId="delivery-dialog-title">
+  <div class="text-platinum-60 space-y-6 text-sm leading-relaxed">
+    <p>
+      ჩვენი ვებგვერდი მომხმარებელს სთავაზობს პროდუქციის მიღების მოქნილ და კომფორტულ სისტემას.
+      სტანდარტული მიწოდება თბილისში ხორციელდება საკურიერო კომპანია „ლოკაციის“ მეშვეობით, რეგიონებში
+      OnWay-ის მეშვეობით, ხოლო სწრაფი მიწოდება Bolt/Quickshipper აპლიკაციის გამოყენებით. ასევე
+      შესაძლებელია შეკვეთის ფილიალიდან გატანის (Pick-up) სერვისით სარგებლობა.
+    </p>
+
+    <section>
+      <h3 class="text-platinum-100 text-base font-semibold">სტანდარტული მიწოდება</h3>
+      <ul class="divide-hairline divide-y">
+        @for (option of standardOptions; track option.title) {
+          <li class="flex items-center justify-between gap-4 py-3">
+            <div class="min-w-0">
+              <p class="text-platinum-100 font-medium">{{ option.title }}</p>
+              <p class="text-platinum-50 text-[13px]">{{ option.duration }}</p>
+            </div>
+            <span class="text-platinum-100 shrink-0 text-base font-semibold">{{ option.price }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section>
+      <h3 class="text-platinum-100 text-base font-semibold">ექსპრეს მიწოდება 1 საათში (თბილისი)</h3>
+      <p class="mt-1">
+        სწრაფი მიწოდება ხორციელდება Bolt აპლიკაციის მეშვეობით და ხელმისაწვდომია თბილისში.
+      </p>
+      <ul class="divide-hairline divide-y">
+        @for (option of expressOptions; track option.title) {
+          <li class="flex items-center justify-between gap-4 py-3">
+            <p class="text-platinum-100 font-medium">{{ option.title }}</p>
+            <span class="text-platinum-100 shrink-0 text-base font-semibold">{{ option.price }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <p class="bg-platinum-10 rounded-xl px-4 py-3">
+      <span class="text-platinum-100 font-medium">შენიშვნა:</span>
+      მომხმარებელს ასევე შეუძლია სურვილის შემთხვევაში თავად გამოიძახოს კურიერი აპლიკაციის საშუალებით.
+    </p>
+  </div>
+</app-info-dialog>

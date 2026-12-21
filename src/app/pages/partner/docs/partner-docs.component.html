@@ -1,0 +1,142 @@
+<div class="flex items-start gap-12">
+  <div class="flex max-w-3xl min-w-0 flex-1 flex-col gap-12">
+    <header>
+      <h1 class="text-platinum-100 text-xl font-semibold tracking-tight sm:text-2xl">API დოკუმენტაცია</h1>
+      <p class="text-platinum-70 mt-2 text-sm">{{ intro }}</p>
+    </header>
+
+    <section id="auth" class="flex scroll-mt-4 flex-col gap-4">
+      <h2 class="text-platinum-100 text-lg font-semibold">ავტორიზაცია</h2>
+      <p class="text-platinum-80 text-sm">
+        შექმენით გასაღები
+        @if (isPartner()) {
+          <a routerLink="/partner/integration" class="text-green-70 underline underline-offset-2">API და ფიდის გვერდზე</a>
+        } @else {
+          API და ფიდის გვერდზე
+        }
+        და გააგზავნეთ ყველა მოთხოვნასთან ერთად <code class="font-mono text-[13px]">X-API-Key</code> ჰედერით. ასევე მუშაობს
+        <code class="font-mono text-[13px]">Authorization: Bearer tp_...</code>
+      </p>
+      <p class="text-platinum-80 text-sm">{{ keyWarning }}</p>
+      <app-code-block title="საბაზისო მისამართი" [code]="baseUrl" />
+      <app-code-block title="პირველი მოთხოვნა" [code]="authExample" />
+    </section>
+
+    @for (group of groups; track group.title) {
+      @for (endpoint of group.endpoints; track endpoint.id) {
+        <section [id]="endpoint.id" class="border-border flex scroll-mt-4 flex-col gap-4 border-t pt-8">
+          <div>
+            <h2 class="text-platinum-100 text-lg font-semibold">{{ endpoint.title }}</h2>
+            <p class="mt-2 flex items-start gap-2">
+              <span
+                class="shrink-0 rounded px-1.5 py-0.5 font-mono text-[12px] font-semibold"
+                [class]="endpoint.method === 'GET' ? 'bg-platinum-10 text-platinum-80' : 'bg-green-10 text-green-80'"
+                >{{ endpoint.method }}</span
+              >
+              <code class="text-platinum-100 min-w-0 font-mono text-sm break-words">{{ endpoint.path }}</code>
+            </p>
+          </div>
+          <p class="text-platinum-80 text-sm">{{ endpoint.description }}</p>
+
+          @if (endpoint.params; as params) {
+            <dl class="divide-border border-border divide-y border-y">
+              @for (param of params; track param.name) {
+                <div class="grid gap-x-4 gap-y-1 py-3 sm:grid-cols-[220px_minmax(0,1fr)]">
+                  <dt class="min-w-0">
+                    <code class="text-platinum-100 font-mono text-[13px] break-words">{{ param.name }}</code>
+                    <span class="text-platinum-50 block text-[13px]">
+                      {{ param.type }}@if (param.required) {<span class="text-destructive">, აუცილებელი</span>}
+                    </span>
+                  </dt>
+                  <dd class="text-platinum-80 text-sm">{{ param.description }}</dd>
+                </div>
+              }
+            </dl>
+          }
+
+          @if (endpoint.notes; as notes) {
+            <ul class="text-platinum-80 list-disc space-y-1.5 pl-5 text-sm">
+              @for (note of notes; track note) {
+                <li>{{ note }}</li>
+              }
+            </ul>
+          }
+
+          @for (example of endpoint.examples; track example.title) {
+            <app-code-block [title]="example.title" [code]="example.code" />
+          }
+        </section>
+      }
+    }
+
+    <section id="errors" class="border-border flex scroll-mt-4 flex-col gap-4 border-t pt-8">
+      <h2 class="text-platinum-100 text-lg font-semibold">შეცდომები</h2>
+      <p class="text-platinum-80 text-sm">
+        შეცდომის მიზეზი წერია <code class="font-mono text-[13px]">message</code> ველში. {{ errorsIntro }}
+      </p>
+      <table hlmTable>
+        <thead hlmTableHeader>
+          <tr hlmTableRow class="border-border hover:bg-transparent">
+            <th hlmTableHead scope="col" class="text-platinum-50 w-16 py-2 pr-3 pl-0 text-[13px]">კოდი</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 py-2 pr-0 pl-3 text-[13px]">მიზეზი</th>
+          </tr>
+        </thead>
+        <tbody hlmTableBody>
+          @for (error of errors; track error.status) {
+            <tr hlmTableRow class="border-border hover:bg-transparent">
+              <td hlmTableCell class="text-platinum-100 py-3 pr-3 pl-0 align-top font-mono text-[13px]">{{ error.status }}</td>
+              <td hlmTableCell class="text-platinum-80 py-3 pr-0 pl-3 text-sm whitespace-normal">{{ error.description }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <app-code-block title="პასუხი 404" [code]="errorExample" />
+    </section>
+
+    <section id="values" class="border-border flex scroll-mt-4 flex-col gap-4 border-t pt-8">
+      <h2 class="text-platinum-100 text-lg font-semibold">მნიშვნელობები</h2>
+      <p class="text-platinum-80 text-sm">მოთხოვნაში გააგზავნეთ მარცხენა სვეტის მნიშვნელობა.</p>
+      <div class="grid items-start gap-6 sm:grid-cols-2">
+        @for (list of valueLists; track list.field) {
+          <div class="flex min-w-0 flex-col gap-2">
+            <h3 class="text-platinum-100 text-sm font-semibold">
+              {{ list.title }} <code class="text-platinum-50 font-mono text-[13px] font-normal">{{ list.field }}</code>
+            </h3>
+            <ul
+              tabindex="0"
+              [attr.aria-label]="list.title"
+              class="text-platinum-70 border-border max-h-64 overflow-y-auto rounded-xl border p-4 text-[13px]"
+            >
+              @for (item of list.items; track item.value) {
+                <li class="flex justify-between gap-4 py-1">
+                  <code class="text-platinum-90 min-w-0 font-mono break-words">{{ item.value }}</code>
+                  <span class="text-right">{{ item.label }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+
+  <nav aria-label="სარჩევი" class="sticky top-0 hidden w-52 shrink-0 flex-col gap-5 xl:flex">
+    @for (section of contents; track section.title) {
+      <div>
+        <p class="text-platinum-50 text-[13px]">{{ section.title }}</p>
+        <ul class="mt-1">
+          @for (link of section.links; track link.id) {
+            <li>
+              <a
+                [href]="href(link.id)"
+                (click)="goTo($event, link.id)"
+                class="text-platinum-80 hover:text-green-70 block py-1 text-sm transition-colors"
+                >{{ link.title }}</a
+              >
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </nav>
+</div>
