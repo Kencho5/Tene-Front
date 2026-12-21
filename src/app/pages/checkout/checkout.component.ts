@@ -14,7 +14,7 @@ import { DecimalPipe, NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { email, FormField, form, hidden, required, submit, validate } from '@angular/forms/signals';
-import { catchError, EMPTY, forkJoin, mergeMap, Observable, of, switchMap } from 'rxjs';
+import { catchError, EMPTY, forkJoin, mergeMap, Observable, of, switchMap, tap } from 'rxjs';
 import {
   CheckoutFields,
   CheckoutPaymentMethod,
@@ -598,11 +598,31 @@ export class CheckoutComponent {
     const phone = this.normalizedPhone();
     if (!phone || this.phoneVerifying()) return;
 
+    const code = Number(this.verificationCode());
+    const verification$: Observable<unknown> = this.isGuest()
+      ? this.phoneNumberService
+          .verifyCode(phone, code)
+          .pipe(
+            tap(({ verification_token }) =>
+              this.phoneVerification.set({ phone, token: verification_token }),
+            ),
+          )
+      : this.phoneNumberService
+          .verifyPhoneNumber(phone, code)
+          .pipe(
+            tap((saved) =>
+              this.savedPhones.update((phones) =>
+                phones.some((p) => p.id === saved.id)
+                  ? phones.map((p) => (p.id === saved.id ? saved : p))
+                  : [...phones, saved],
+              ),
+            ),
+          );
+
     this.phoneVerifying.set(true);
-    this.phoneNumberService.verifyCode(phone, Number(this.verificationCode())).subscribe({
-      next: ({ verification_token }) => {
+    verification$.subscribe({
+      next: () => {
         this.phoneVerifying.set(false);
-        this.phoneVerification.set({ phone, token: verification_token });
         onVerified();
       },
       error: (error: HttpErrorResponse) => {
