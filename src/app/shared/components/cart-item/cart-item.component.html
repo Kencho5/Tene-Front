@@ -93,7 +93,7 @@
               {{ cartService.calculateTotalPrice(item().product.price, item().quantity) | number: "1.2-2" }} ₾
             </p>
             <span class="border-valencia-30/60 bg-valencia-10 text-valencia-60 inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-bold leading-none">
-              -{{ item().product.discount | number }}%
+              -{{ item().product.discount | number: "1.0-0" }}%
             </span>
           </div>
         }
