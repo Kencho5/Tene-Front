@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { DecimalPipe, NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { email, FormField, form, hidden, required, submit, validate } from '@angular/forms/signals';
 import { catchError, EMPTY, forkJoin, mergeMap, Observable, of, switchMap, tap } from 'rxjs';
 import {
@@ -40,6 +40,14 @@ import { AuthService } from '@core/services/auth/auth-service.service';
 import { PhoneNumberService } from '@core/services/phone-number.service';
 import { PhoneNumber } from '@core/interfaces/phone-number.interface';
 import { PhoneVerificationComponent } from '@shared/components/phone-verification/phone-verification.component';
+import { ReferralQuoteRequest } from '@core/interfaces/referral.interface';
+import { ReferralService } from '@core/services/referral/referral.service';
+import {
+  normalizeReferralCode,
+  ReferralCodeService,
+} from '@core/services/referral/referral-code.service';
+import { ReferralCodeComponent } from '@shared/components/referral-code/referral-code.component';
+import { errorMessage } from '@utils/companies';
 import { formatPhoneNumber, isValidPhoneNumber, normalizePhoneNumber } from '@utils/phone-number';
 import { DeliveryPricingService } from './delivery-pricing.service';
 import {
@@ -88,6 +96,7 @@ interface StepInfo {
     DropdownComponent,
     AddressFormModalComponent,
     PhoneVerificationComponent,
+    ReferralCodeComponent,
     FormField,
   ],
   templateUrl: './checkout.component.html',
@@ -107,6 +116,8 @@ export class CheckoutComponent {
   private readonly analytics = inject(CheckoutAnalyticsService);
   private readonly compressImageService = inject(CompressImageService);
   private readonly phoneNumberService = inject(PhoneNumberService);
+  private readonly referralService = inject(ReferralService);
+  private readonly referralCodeService = inject(ReferralCodeService);
 
   readonly isGuest = computed(() => !this.authService.isAuthenticated());
   readonly georgianCities = georgianCities;
@@ -187,9 +198,58 @@ export class CheckoutComponent {
   readonly paymentFee = computed(() =>
     this.checkoutForm.payment_method().value() === 'cash_on_delivery' &&
     this.checkoutForm.delivery_type().value() !== 'pickup'
-      ? cashOnDeliveryFee(this.cartService.totalPrice() + this.deliveryPrice())
+      ? cashOnDeliveryFee(this.cartService.totalPrice() - this.referralDiscount())
       : 0,
   );
+
+  private readonly referralProgram = rxResource({
+    stream: () => this.referralService.getProgram(),
+  });
+  readonly referralEnabled = computed(
+    () => this.referralProgram.hasValue() && this.referralProgram.value().is_enabled,
+  );
+
+  readonly referralCode = signal(this.referralCodeService.read());
+  private readonly pastContactStep = computed(() => this.currentStepIndex() > 0);
+
+  readonly referralQuote = rxResource({
+    params: (): ReferralQuoteRequest | undefined => {
+      const code = this.referralCode();
+      const phone = this.normalizedPhone();
+      const token = this.phoneVerificationToken();
+      if (!code || !phone || !this.referralEnabled() || !this.pastContactStep()) return undefined;
+      return {
+        code,
+        phone_number: phone,
+        ...(token ? { phone_verification_token: token } : {}),
+        items: this.cartItems(),
+      };
+    },
+    stream: ({ params }) => this.referralService.quote(params),
+  });
+  readonly appliedReferral = computed(() =>
+    this.referralQuote.hasValue() ? this.referralQuote.value() : null,
+  );
+  readonly referralDiscount = computed(() => Number(this.appliedReferral()?.discount ?? 0));
+  readonly referralError = computed(() => {
+    const error = this.referralQuote.error();
+    return error ? errorMessage(error, 'კოდის შემოწმება ვერ მოხერხდა') : '';
+  });
+
+  applyReferralCode(value: string): void {
+    const code = normalizeReferralCode(value);
+    if (code === this.referralCode()) {
+      this.referralQuote.reload();
+      return;
+    }
+    this.referralCode.set(code);
+    this.referralCodeService.store(code);
+  }
+
+  removeReferralCode(): void {
+    this.referralCode.set('');
+    this.referralCodeService.clear();
+  }
 
   readonly checkoutLoading = signal(false);
 
@@ -690,6 +750,7 @@ export class CheckoutComponent {
     const resolvedDetails = guest ? model.guest_details : (selectedAddress?.details ?? '');
     const phoneNumber = this.normalizedPhone() ?? model.phone_number;
     const verificationToken = this.phoneVerificationToken();
+    const referralCode = this.appliedReferral()?.code;
 
     this.checkoutLoading.set(true);
 
@@ -717,6 +778,7 @@ export class CheckoutComponent {
             payment_method: paymentMethod,
             ...(model.comment ? { comment: model.comment } : {}),
             ...(imageUuids.length > 0 ? { comment_image_uuids: imageUuids } : {}),
+            ...(referralCode ? { referral_code: referralCode } : {}),
             items: this.cartItems(),
           };
           return this.orderService.checkout(request);
@@ -731,6 +793,7 @@ export class CheckoutComponent {
             this.currentStepIndex.set(0);
           } else {
             this.currentStepIndex.set(3);
+            if (error?.error?.code === 'referral_invalid') this.referralQuote.reload();
           }
           this.checkoutLoading.set(false);
           return EMPTY;

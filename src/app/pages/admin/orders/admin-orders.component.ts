@@ -347,6 +347,16 @@ export class AdminOrdersComponent {
       });
     }
 
+    const referrerId = (this.params()['referrer_id'] as string) ?? '';
+    if (referrerId) {
+      const referrer = this.orders().find((o) => String(o.referrer?.id) === referrerId)?.referrer;
+      chips.push({
+        key: 'referrer_id',
+        value: referrerId,
+        label: `რეფერალი: ${referrer?.name ?? referrerId}`,
+      });
+    }
+
     const min = (this.params()['min_amount'] as string) ?? '';
     const max = (this.params()['max_amount'] as string) ?? '';
     if (min) chips.push({ key: 'min_amount', value: min, label: `${min} ₾-დან` });
@@ -688,6 +698,7 @@ export class AdminOrdersComponent {
       is_product_exchange: undefined,
       is_partner: undefined,
       partner_id: undefined,
+      referrer_id: undefined,
       city: undefined,
       created_by_user_id: undefined,
       min_amount: undefined,
@@ -997,8 +1008,9 @@ export class AdminOrdersComponent {
   }
 
   constructor() {
-    const { from_date, to_date, partner_id, is_partner } = this.route.snapshot.queryParams;
-    if (!from_date && !to_date && !partner_id && !is_partner) {
+    const { from_date, to_date, partner_id, is_partner, referrer_id } =
+      this.route.snapshot.queryParams;
+    if (!from_date && !to_date && !partner_id && !is_partner && !referrer_id) {
       this.selectPreset('today', true);
     }
   }

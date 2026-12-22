@@ -1,0 +1,351 @@
+@if (referral(); as r) {
+  <div class="flex flex-col gap-6">
+    <div>
+      <a hlmBtn variant="ghost" size="sm" routerLink="/admin/referrals" class="text-muted-foreground -ms-2.5">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        რეფერალები
+      </a>
+      <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div class="min-w-0">
+          <h1 class="text-platinum-100 text-xl font-semibold tracking-tight break-words sm:text-2xl">{{ r.name }}</h1>
+          <div class="mt-1.5 flex flex-wrap items-center gap-2 text-sm">
+            <span class="text-platinum-60 break-all">{{ r.email }}</span>
+            <span [class]="r.is_active ? activityBadge.active : activityBadge.inactive">{{ r.is_active ? 'აქტიური' : 'შეჩერებული' }}</span>
+          </div>
+        </div>
+        <div class="flex shrink-0 flex-wrap gap-2">
+          <button hlmBtn type="button" (click)="openPayout()" [disabled]="r.balance <= 0 || !r.iban || isPaying()">გადახდის დაფიქსირება</button>
+          <a hlmBtn variant="outline" routerLink="/admin/orders" [queryParams]="ordersQuery()">შეკვეთები ({{ r.order_count }})</a>
+          <button hlmBtn variant="outline" type="button" (click)="openEdit()">რედაქტირება</button>
+        </div>
+      </div>
+    </div>
+
+    <dl class="bg-card grid grid-cols-2 overflow-hidden rounded-xl shadow-[0_0_0_1px_var(--color-border)] lg:grid-cols-4">
+      <div class="border-border border-r border-b px-4 py-4 lg:border-b-0">
+        <dt class="text-platinum-50 text-[13px]">გასაცემი ბალანსი</dt>
+        <dd class="mt-1 text-base font-semibold tabular-nums" [class.text-green-70]="r.balance > 0" [class.text-destructive]="r.balance < 0">{{ formatTetri(r.balance) }}</dd>
+      </div>
+      <div class="border-border border-b px-4 py-4 lg:border-r lg:border-b-0">
+        <dt class="text-platinum-50 text-[13px]">მოლოდინში</dt>
+        <dd class="text-platinum-100 mt-1 text-base font-semibold tabular-nums">{{ formatTetri(r.pending) }}</dd>
+      </div>
+      <div class="border-border border-r px-4 py-4">
+        <dt class="text-platinum-50 text-[13px]">სულ დარიცხული</dt>
+        <dd class="text-platinum-100 mt-1 text-base font-semibold tabular-nums">{{ formatTetri(r.earned) }}</dd>
+      </div>
+      <div class="px-4 py-4">
+        <dt class="text-platinum-50 text-[13px]">სულ გაცემული</dt>
+        <dd class="text-platinum-100 mt-1 text-base font-semibold tabular-nums">{{ formatTetri(r.paid) }}</dd>
+      </div>
+    </dl>
+
+    <div class="border-border -mx-4 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0">
+      <div class="flex gap-1" role="tablist" aria-label="რეფერალის სექციები">
+        @for (item of tabs; track item.id) {
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="activeTab() === item.id"
+            (click)="setTab(item.id)"
+            class="text-muted-foreground hover:text-platinum-100 aria-selected:border-primary aria-selected:text-platinum-100 focus-visible:ring-ring/50 -mb-px h-10 shrink-0 rounded-t-md border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-3"
+          >
+            {{ item.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @switch (activeTab()) {
+      @case ('payouts') {
+        <div hlmTableContainer>
+          <table hlmTable class="min-w-[620px]">
+            <thead hlmTableHeader>
+              <tr hlmTableRow class="border-border hover:bg-transparent">
+                <th hlmTableHead scope="col" class="text-platinum-50 py-2 pr-3 pl-2 text-[13px]">თარიღი</th>
+                <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-[13px]">IBAN</th>
+                <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-[13px]">შენიშვნა</th>
+                <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-[13px]">დააფიქსირა</th>
+                <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">თანხა</th>
+                <th hlmTableHead scope="col" class="w-12 py-2 pr-2 pl-3"><span class="sr-only">მოქმედება</span></th>
+              </tr>
+            </thead>
+            <tbody hlmTableBody>
+              @if (payoutsResource.isLoading() && payouts().length === 0) {
+                <tr hlmTableRow class="hover:bg-transparent">
+                  <td hlmTableCell colspan="6" class="py-4"><hlm-skeleton class="block h-4 w-full rounded-sm" /></td>
+                </tr>
+              } @else if (payoutsResource.error()) {
+                <tr hlmTableRow class="hover:bg-transparent">
+                  <td hlmTableCell colspan="6" class="px-4 py-10 text-center whitespace-normal">
+                    <p class="text-platinum-90 text-sm font-medium">ჩატვირთვა ვერ მოხერხდა</p>
+                    <button hlmBtn variant="outline" type="button" (click)="payoutsResource.reload()" class="mt-4">თავიდან ცდა</button>
+                  </td>
+                </tr>
+              } @else {
+                @for (payout of payouts(); track payout.id) {
+                  <tr hlmTableRow class="border-hairline-strong/50">
+                    <td hlmTableCell class="text-platinum-80 py-3 pr-3 pl-2 tabular-nums">{{ formatDateTime(payout.created_at) }}</td>
+                    <td hlmTableCell class="text-platinum-70 px-3 py-3 font-mono text-[13px]">{{ payout.iban }}</td>
+                    <td hlmTableCell class="text-platinum-70 px-3 py-3 whitespace-normal">{{ payout.note || '-' }}</td>
+                    <td hlmTableCell class="text-platinum-70 px-3 py-3">{{ payout.created_by_name || '-' }}</td>
+                    <td hlmTableCell class="text-platinum-100 px-3 py-3 text-right font-medium tabular-nums">{{ formatTetri(payout.amount) }}</td>
+                    <td hlmTableCell class="py-3 pr-2 pl-3 text-right">
+                      <button
+                        hlmBtn
+                        variant="ghost"
+                        size="icon-sm"
+                        type="button"
+                        (click)="payoutToDelete.set(payout)"
+                        aria-label="გადახდის წაშლა"
+                        hlmTooltip="წაშლა"
+                        class="text-platinum-40 hover:bg-destructive/10 hover:text-destructive"
+                      >
+                        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                          <path d="M2.67 4h10.66M6.33 4V2.67h3.34V4M4 4l.67 9.33h6.66L12 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </button>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr hlmTableRow class="hover:bg-transparent">
+                    <td hlmTableCell colspan="6" class="text-muted-foreground px-4 py-10 text-center text-sm">გადახდები ჯერ არ დაფიქსირებულა</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      @case ('rewards') {
+        <div hlmTableContainer>
+          <table hlmTable class="min-w-[480px]">
+            <thead hlmTableHeader>
+              <tr hlmTableRow class="border-border hover:bg-transparent">
+                <th hlmTableHead scope="col" class="text-platinum-50 py-2 pr-3 pl-2 text-[13px]">შეკვეთა</th>
+                <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-[13px]">თარიღი</th>
+                <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-[13px]">სტატუსი</th>
+                <th hlmTableHead scope="col" class="text-platinum-50 py-2 pr-2 pl-3 text-right text-[13px]">ჯილდო</th>
+              </tr>
+            </thead>
+            <tbody hlmTableBody>
+              @if (ordersResource.isLoading() && orders().length === 0) {
+                <tr hlmTableRow class="hover:bg-transparent">
+                  <td hlmTableCell colspan="4" class="py-4"><hlm-skeleton class="block h-4 w-full rounded-sm" /></td>
+                </tr>
+              } @else if (ordersResource.error()) {
+                <tr hlmTableRow class="hover:bg-transparent">
+                  <td hlmTableCell colspan="4" class="px-4 py-10 text-center whitespace-normal">
+                    <p class="text-platinum-90 text-sm font-medium">ჩატვირთვა ვერ მოხერხდა</p>
+                    <button hlmBtn variant="outline" type="button" (click)="ordersResource.reload()" class="mt-4">თავიდან ცდა</button>
+                  </td>
+                </tr>
+              } @else {
+                @for (order of orders(); track order.id) {
+                  <tr hlmTableRow class="border-hairline-strong/50">
+                    <td hlmTableCell class="text-platinum-90 py-3 pr-3 pl-2 tabular-nums">#{{ order.id }}</td>
+                    <td hlmTableCell class="text-platinum-70 px-3 py-3 tabular-nums">{{ formatDateTime(order.created_at) }}</td>
+                    <td hlmTableCell class="text-platinum-80 px-3 py-3">
+                      <span class="inline-flex items-center gap-2">
+                        <span class="size-1.5 rounded-full" [class]="stateDots[order.state]"></span>
+                        {{ stateLabels[order.state] }}
+                      </span>
+                    </td>
+                    <td hlmTableCell class="py-3 pr-2 pl-3 text-right font-medium tabular-nums" [class]="order.state === 'void' ? 'text-platinum-50 line-through' : 'text-platinum-100'">{{ formatTetri(order.reward) }}</td>
+                  </tr>
+                } @empty {
+                  <tr hlmTableRow class="hover:bg-transparent">
+                    <td hlmTableCell colspan="4" class="text-muted-foreground px-4 py-10 text-center text-sm">შეკვეთები ჯერ არ არის</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      @case ('info') {
+        <dl class="bg-card divide-border max-w-3xl divide-y rounded-xl text-sm shadow-[0_0_0_1px_var(--color-border)] *:grid *:gap-1 *:px-4 *:py-3 sm:*:grid-cols-[200px_minmax(0,1fr)] sm:*:gap-4">
+          <div>
+            <dt class="text-platinum-50">კოდი</dt>
+            <dd class="text-platinum-90 font-mono">{{ r.code }}</dd>
+          </div>
+          <div>
+            <dt class="text-platinum-50">მყიდველის ფასდაკლება</dt>
+            <dd class="text-platinum-90 tabular-nums">{{ r.discount_percent === null ? globalDiscount() + '% (გლობალური)' : toNumber(r.discount_percent) + '%' }}</dd>
+          </div>
+          <div>
+            <dt class="text-platinum-50">მომწვევის ჯილდო</dt>
+            <dd class="text-platinum-90 tabular-nums">{{ r.reward_percent === null ? globalReward() + '% (გლობალური)' : toNumber(r.reward_percent) + '%' }}</dd>
+          </div>
+          <div>
+            <dt class="text-platinum-50">ანგარიშის მფლობელი</dt>
+            <dd class="text-platinum-90 break-words">{{ r.account_holder || '-' }}</dd>
+          </div>
+          <div>
+            <dt class="text-platinum-50">IBAN</dt>
+            <dd class="text-platinum-90 font-mono break-all">{{ r.iban || '-' }}</dd>
+          </div>
+          <div>
+            <dt class="text-platinum-50">დამატებულია</dt>
+            <dd class="text-platinum-90 tabular-nums">{{ formatDateTime(r.created_at) }}</dd>
+          </div>
+        </dl>
+      }
+    }
+  </div>
+
+  <app-admin-dialog
+    [open]="editDialogOpen()"
+    title="რეფერალის რედაქტირება"
+    [busy]="isSaving()"
+    (closed)="editDialogOpen.set(false)"
+    (submitted)="saveTerms()"
+  >
+    <div class="flex flex-col gap-5">
+      <div>
+        <label hlmLabel for="referral-code" class="text-platinum-80 mb-2.5">კოდი</label>
+        <input
+          hlmInput
+          id="referral-code"
+          type="text"
+          autocomplete="off"
+          maxlength="16"
+          class="w-full font-mono uppercase"
+          [value]="codeDraft()"
+          (input)="codeDraft.set($any($event.target).value)"
+          [attr.aria-invalid]="codeInvalid() ? true : null"
+          [attr.aria-describedby]="codeInvalid() ? 'referral-code-error' : null"
+        />
+        @if (codeInvalid()) {
+          <p id="referral-code-error" class="text-destructive mt-2.5 text-[13px]">4-16 ლათინური ასო ან ციფრი</p>
+        }
+      </div>
+      <div class="grid gap-4 *:min-w-0 sm:grid-cols-2">
+        <div>
+          <label hlmLabel for="referral-discount" class="text-platinum-80 mb-2.5">მყიდველის ფასდაკლება</label>
+          <hlm-input-group>
+            <input
+              hlmInputGroupInput
+              id="referral-discount"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              class="tabular-nums"
+              [placeholder]="globalDiscount()"
+              [value]="discountDraft()"
+              (input)="discountDraft.set($any($event.target).value)"
+              [attr.aria-invalid]="discountInvalid() ? true : null"
+              [attr.aria-describedby]="discountInvalid() ? 'referral-terms-error' : null"
+            />
+            <hlm-input-group-addon align="inline-end">%</hlm-input-group-addon>
+          </hlm-input-group>
+        </div>
+        <div>
+          <label hlmLabel for="referral-reward" class="text-platinum-80 mb-2.5">მომწვევის ჯილდო</label>
+          <hlm-input-group>
+            <input
+              hlmInputGroupInput
+              id="referral-reward"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              class="tabular-nums"
+              [placeholder]="globalReward()"
+              [value]="rewardDraft()"
+              (input)="rewardDraft.set($any($event.target).value)"
+              [attr.aria-invalid]="rewardInvalid() ? true : null"
+              [attr.aria-describedby]="rewardInvalid() ? 'referral-terms-error' : null"
+            />
+            <hlm-input-group-addon align="inline-end">%</hlm-input-group-addon>
+          </hlm-input-group>
+        </div>
+        @if (discountInvalid() || rewardInvalid()) {
+          <p id="referral-terms-error" class="text-destructive text-[13px] sm:col-span-2">მიუთითეთ 0-დან 100-მდე</p>
+        }
+      </div>
+      <label for="referral-active" class="flex min-h-10 cursor-pointer items-center justify-between gap-4">
+        <span class="text-platinum-90 text-sm">აქტიური</span>
+        <hlm-switch id="referral-active" [checked]="activeDraft()" (checkedChange)="activeDraft.set($event)" aria-label="აქტიური" />
+      </label>
+    </div>
+  </app-admin-dialog>
+
+  <app-admin-dialog
+    [open]="payoutDialogOpen()"
+    title="გადახდის დაფიქსირება"
+    submitText="დაფიქსირება"
+    [busy]="isPaying()"
+    (closed)="payoutDialogOpen.set(false)"
+    (submitted)="recordPayout()"
+  >
+    <div class="flex flex-col gap-5">
+      <dl class="bg-muted/50 grid gap-2 rounded-lg px-4 py-3 text-sm">
+        <div class="flex justify-between gap-4">
+          <dt class="text-platinum-50">გასაცემი ბალანსი</dt>
+          <dd class="text-platinum-100 font-semibold tabular-nums">{{ formatTetri(r.balance) }}</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-platinum-50">მფლობელი</dt>
+          <dd class="text-platinum-90 text-right break-words">{{ r.account_holder }}</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-platinum-50">IBAN</dt>
+          <dd class="text-platinum-90 text-right font-mono break-all">{{ r.iban }}</dd>
+        </div>
+      </dl>
+      <div>
+        <label hlmLabel for="payout-amount" class="text-platinum-80 mb-2.5">თანხა <span class="text-destructive">*</span></label>
+        <hlm-input-group>
+          <input
+            hlmInputGroupInput
+            id="payout-amount"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            class="tabular-nums"
+            [value]="payoutAmount()"
+            (input)="payoutAmount.set($any($event.target).value)"
+            [attr.aria-invalid]="payoutError() ? true : null"
+            [attr.aria-describedby]="payoutError() ? 'payout-amount-error' : null"
+          />
+          <hlm-input-group-addon align="inline-end">₾</hlm-input-group-addon>
+        </hlm-input-group>
+        @if (payoutError(); as error) {
+          <p id="payout-amount-error" class="text-destructive mt-2.5 text-[13px]">{{ error }}</p>
+        }
+      </div>
+      <div>
+        <label hlmLabel for="payout-note" class="text-platinum-80 mb-2.5">შენიშვნა</label>
+        <input hlmInput id="payout-note" type="text" autocomplete="off" [value]="payoutNote()" (input)="payoutNote.set($any($event.target).value)" />
+      </div>
+    </div>
+  </app-admin-dialog>
+} @else if (referralResource.error()) {
+  <div class="flex flex-col items-center py-16 text-center">
+    <p class="text-platinum-90 text-sm font-medium">რეფერალი ვერ ჩაიტვირთა</p>
+    <div class="mt-4 flex gap-2">
+      <button hlmBtn variant="outline" type="button" (click)="referralResource.reload()">თავიდან ცდა</button>
+      <a hlmBtn variant="ghost" routerLink="/admin/referrals">რეფერალების სია</a>
+    </div>
+  </div>
+} @else {
+  <div class="flex flex-col gap-4">
+    <hlm-skeleton class="block h-4 w-24 rounded-sm" />
+    <hlm-skeleton class="block h-8 w-64 rounded-md" />
+    <hlm-skeleton class="block h-4 w-40 rounded-sm" />
+    <hlm-skeleton class="mt-4 block h-24 rounded-xl" />
+  </div>
+}
+
+<app-admin-dialog
+  [open]="payoutToDelete() !== null"
+  title="გადახდის წაშლა"
+  [description]="'წაიშლება ' + formatTetri(payoutToDelete()?.amount) + '-ის ჩანაწერი და თანხა დაუბრუნდება ბალანსს.'"
+  submitText="წაშლა"
+  [danger]="true"
+  [busy]="isDeleting()"
+  (closed)="closeDeleteDialog()"
+  (submitted)="confirmDeletePayout()"
+/>

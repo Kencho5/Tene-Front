@@ -1,0 +1,233 @@
+<div class="flex flex-col gap-5">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-platinum-100 text-xl font-semibold tracking-tight sm:text-2xl">
+        რეფერალები
+        <span class="text-platinum-50 font-body ml-1 text-lg font-normal tabular-nums">{{ total() }}</span>
+      </h1>
+      @if (settings(); as s) {
+        <p class="text-platinum-50 mt-1 text-sm">
+          @if (s.is_enabled) {
+            ფასდაკლება <span class="text-platinum-90 font-medium tabular-nums">{{ toNumber(s.discount_percent) | number: '1.0-2' }}%</span>
+            · ჯილდო <span class="text-platinum-90 font-medium tabular-nums">{{ toNumber(s.reward_percent) | number: '1.0-2' }}%</span>
+          } @else {
+            <span class="text-destructive">პროგრამა გამორთულია</span>
+          }
+        </p>
+      }
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button hlmBtn variant="outline" type="button" (click)="openSettings()" [disabled]="!settings()">პირობები</button>
+      <button hlmBtn type="button" (click)="openAddDialog()">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 3.33v9.34M3.33 8h9.34" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        ახალი რეფერალი
+      </button>
+    </div>
+  </div>
+
+  <div class="grid gap-3 *:min-w-0 sm:flex sm:items-center">
+    <div class="relative w-full sm:max-w-sm sm:flex-1">
+      <label for="referral-search" class="sr-only">რეფერალის ძიება</label>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="text-muted-foreground pointer-events-none absolute top-1/2 left-4 -translate-y-1/2" aria-hidden="true">
+        <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4" />
+        <path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+      </svg>
+      <input hlmInput id="referral-search" type="text" autocomplete="off" [value]="searchQuery()" (input)="onSearchInput($event)" placeholder="ძებნა" class="ps-10 text-ellipsis" />
+    </div>
+
+    <label for="referral-balance" class="sr-only">ბალანსი</label>
+    <hlm-select class="sm:w-[180px]" [value]="balanceFilter()" (valueChange)="onBalanceChange($event)" [itemToString]="balanceToString">
+      <hlm-select-trigger buttonId="referral-balance" class="w-full">
+        <hlm-select-value placeholder="ყველა" />
+      </hlm-select-trigger>
+      <hlm-select-content *hlmSelectPortal>
+        @for (option of balanceOptions; track option.value) {
+          <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
+        }
+      </hlm-select-content>
+    </hlm-select>
+
+    @if (hasFilters()) {
+      <button hlmBtn variant="ghost" type="button" (click)="clearFilters()" class="text-platinum-60 justify-self-start">ფილტრის გასუფთავება</button>
+    }
+  </div>
+
+  <div>
+    <div hlmTableContainer>
+      <table hlmTable class="min-w-[820px]">
+        <thead hlmTableHeader>
+          <tr hlmTableRow class="border-border hover:bg-transparent">
+            <th hlmTableHead scope="col" class="text-platinum-50 py-2 pr-3 pl-2 text-[13px]">მომხმარებელი</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-[13px]">კოდი</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">შეკვეთები</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">მოლოდინში</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">გაცემული</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 py-2 pr-2 pl-3 text-right text-[13px]">ბალანსი</th>
+          </tr>
+        </thead>
+        <tbody hlmTableBody>
+          @if (referralsResource.isLoading() && referrals().length === 0) {
+            @for (row of [1, 2, 3, 4]; track row) {
+              <tr hlmTableRow class="border-hairline-strong/50 hover:bg-transparent">
+                <td hlmTableCell class="py-3.5 pr-3 pl-2">
+                  <hlm-skeleton class="block h-3.5 w-40 rounded-sm" />
+                  <hlm-skeleton class="mt-1.5 block h-3 w-28 rounded-sm" />
+                </td>
+                <td hlmTableCell class="px-3"><hlm-skeleton class="block h-3.5 w-20 rounded-sm" /></td>
+                @for (cell of [1, 2, 3, 4]; track cell) {
+                  <td hlmTableCell class="px-3"><hlm-skeleton class="ml-auto block h-3.5 w-14 rounded-sm" /></td>
+                }
+              </tr>
+            }
+          } @else if (referralsResource.error()) {
+            <tr hlmTableRow class="hover:bg-transparent">
+              <td hlmTableCell colspan="6" class="px-4 py-16 text-center whitespace-normal">
+                <p class="text-platinum-90 text-sm font-medium">რეფერალების ჩატვირთვა ვერ მოხერხდა</p>
+                <button hlmBtn variant="outline" type="button" (click)="referralsResource.reload()" class="mt-4">თავიდან ცდა</button>
+              </td>
+            </tr>
+          } @else if (referrals().length === 0) {
+            <tr hlmTableRow class="hover:bg-transparent">
+              <td hlmTableCell colspan="6" class="px-4 py-16 text-center whitespace-normal">
+                <p class="text-platinum-90 text-sm font-medium">რეფერალები ვერ მოიძებნა</p>
+                @if (hasFilters()) {
+                  <button hlmBtn variant="outline" type="button" (click)="clearFilters()" class="mt-4">ფილტრის გასუფთავება</button>
+                }
+              </td>
+            </tr>
+          } @else {
+            @for (referral of referrals(); track referral.user_id) {
+              <tr hlmTableRow class="border-hairline-strong/50">
+                <td hlmTableCell class="py-3 pr-3 pl-2">
+                  <a [routerLink]="['/admin/referrals', referral.user_id]" class="text-platinum-90 hover:text-green-70 block text-[15px] font-medium sm:text-sm">{{ referral.name }}</a>
+                  <p class="text-platinum-50 mt-0.5 text-[13px]">
+                    {{ referral.email }}
+                    @if (!referral.is_active) {
+                      · <span class="text-destructive">შეჩერებული</span>
+                    }
+                  </p>
+                </td>
+                <td hlmTableCell class="text-platinum-80 px-3 py-3 font-mono">{{ referral.code }}</td>
+                <td hlmTableCell class="text-platinum-80 px-3 py-3 text-right tabular-nums">{{ referral.order_count }}</td>
+                <td hlmTableCell class="text-platinum-70 px-3 py-3 text-right tabular-nums">{{ formatTetri(referral.pending) }}</td>
+                <td hlmTableCell class="text-platinum-70 px-3 py-3 text-right tabular-nums">{{ formatTetri(referral.paid) }}</td>
+                <td hlmTableCell class="py-3 pr-2 pl-3 text-right tabular-nums">
+                  <span class="font-semibold" [class.text-green-70]="referral.balance > 0" [class.text-platinum-40]="referral.balance <= 0">{{ formatTetri(referral.balance) }}</span>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (total() > 0) {
+      <app-pagination
+        [currentPage]="currentPage()"
+        [totalPages]="totalPages()"
+        [totalItems]="total()"
+        [showingFrom]="showingFrom()"
+        [showingTo]="showingTo()"
+        [limit]="limit()"
+        (pageChange)="onPageChange($event)"
+        (limitChange)="onLimitChange($event)"
+      />
+    }
+  </div>
+</div>
+
+<app-admin-dialog
+  [open]="settingsDialogOpen()"
+  title="რეფერალური პროგრამა"
+  [busy]="isSavingSettings()"
+  (closed)="settingsDialogOpen.set(false)"
+  (submitted)="saveSettings()"
+>
+  <div class="flex flex-col gap-5">
+    <label for="referral-enabled" class="flex min-h-10 cursor-pointer items-center justify-between gap-4">
+      <span class="text-platinum-90 text-sm">პროგრამა ჩართულია</span>
+      <hlm-switch id="referral-enabled" [checked]="enabledDraft()" (checkedChange)="enabledDraft.set($event)" aria-label="პროგრამა ჩართულია" />
+    </label>
+    <div class="grid gap-4 *:min-w-0 sm:grid-cols-2">
+      <div>
+        <label hlmLabel for="referral-discount" class="text-platinum-80 mb-2.5">მყიდველის ფასდაკლება</label>
+        <hlm-input-group>
+          <input
+            hlmInputGroupInput
+            id="referral-discount"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            class="tabular-nums"
+            [value]="discountDraft()"
+            (input)="discountDraft.set($any($event.target).value)"
+            [attr.aria-invalid]="discountInvalid() ? true : null"
+            [attr.aria-describedby]="discountInvalid() ? 'referral-settings-error' : null"
+          />
+          <hlm-input-group-addon align="inline-end">%</hlm-input-group-addon>
+        </hlm-input-group>
+      </div>
+      <div>
+        <label hlmLabel for="referral-reward" class="text-platinum-80 mb-2.5">მომწვევის ჯილდო</label>
+        <hlm-input-group>
+          <input
+            hlmInputGroupInput
+            id="referral-reward"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            class="tabular-nums"
+            [value]="rewardDraft()"
+            (input)="rewardDraft.set($any($event.target).value)"
+            [attr.aria-invalid]="rewardInvalid() ? true : null"
+            [attr.aria-describedby]="rewardInvalid() ? 'referral-settings-error' : null"
+          />
+          <hlm-input-group-addon align="inline-end">%</hlm-input-group-addon>
+        </hlm-input-group>
+      </div>
+      @if (discountInvalid() || rewardInvalid()) {
+        <p id="referral-settings-error" class="text-destructive text-[13px] sm:col-span-2">მიუთითეთ 0-დან 100-მდე</p>
+      }
+    </div>
+  </div>
+</app-admin-dialog>
+
+<app-admin-dialog
+  [open]="addDialogOpen()"
+  title="ახალი რეფერალი"
+  submitText="დამატება"
+  [busy]="isAdding()"
+  (closed)="addDialogOpen.set(false)"
+  (submitted)="addUser()"
+>
+  <label hlmLabel for="referral-user" class="text-platinum-80 mb-2.5">მომხმარებელი</label>
+  <hlm-autocomplete
+    [search]="userQuery()"
+    (searchChange)="onUserSearch($event)"
+    (valueChange)="selectedUser.set($event ?? null)"
+    [itemToString]="userToString"
+  >
+    <hlm-autocomplete-input inputId="referral-user" placeholder="ელფოსტა" showClear />
+    <hlm-autocomplete-content *hlmAutocompletePortal>
+      @if (!userQuery().trim()) {
+        <div hlmAutocompleteStatus>შეიყვანეთ ელფოსტა</div>
+      } @else if (usersResource.isLoading()) {
+        <div hlmAutocompleteStatus>იძებნება...</div>
+      } @else {
+        <hlm-autocomplete-empty>მომხმარებელი ვერ მოიძებნა</hlm-autocomplete-empty>
+      }
+      <div hlmAutocompleteList aria-label="მომხმარებლები">
+        @for (user of userResults(); track user.id) {
+          <hlm-autocomplete-item [value]="user">
+            <span class="min-w-0 flex-1">
+              <span class="text-platinum-90 block truncate">{{ user.name }}</span>
+              <span class="text-muted-foreground block truncate text-xs">{{ user.email }}</span>
+            </span>
+          </hlm-autocomplete-item>
+        }
+      </div>
+    </hlm-autocomplete-content>
+  </hlm-autocomplete>
+</app-admin-dialog>

@@ -13,6 +13,7 @@ import { Order } from '@core/interfaces/products.interface';
 import { OrderService } from '@core/services/order.service';
 import { CartService } from '@core/services/products/cart.service';
 import { AuthService } from '@core/services/auth/auth-service.service';
+import { ReferralCodeService } from '@core/services/referral/referral-code.service';
 import { SharedModule } from '@shared/shared.module';
 import {
   BreadcrumbComponent,
@@ -29,6 +30,7 @@ export class CheckoutResultComponent {
   private readonly orderService = inject(OrderService);
   private readonly cartService = inject(CartService);
   private readonly authService = inject(AuthService);
+  private readonly referralCodeService = inject(ReferralCodeService);
   private readonly platformId = inject(PLATFORM_ID);
 
   readonly breadcrumbs: BreadcrumbItem[] = [
@@ -125,6 +127,7 @@ export class CheckoutResultComponent {
     this.latestOrder.set(order);
     if (order.status === 'approved') {
       this.cartService.clearCart();
+      this.referralCodeService.clear();
     }
   }
 

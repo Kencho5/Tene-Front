@@ -245,6 +245,20 @@ export const ADMIN_ROUTES: Routes = [
           ),
       },
       {
+        path: 'referrals',
+        canActivate: [adminOnlyGuard],
+        loadComponent: () =>
+          import('./referrals/admin-referrals.component').then((m) => m.AdminReferralsComponent),
+      },
+      {
+        path: 'referrals/:id',
+        canActivate: [adminOnlyGuard],
+        loadComponent: () =>
+          import('./referral-detail/admin-referral-detail.component').then(
+            (m) => m.AdminReferralDetailComponent,
+          ),
+      },
+      {
         path: 'partners',
         canActivate: [adminOnlyGuard],
         loadComponent: () =>

@@ -47,6 +47,7 @@
 
   --color-hairline: #262a31;
   --color-hairline-strong: #343943;
+  --color-border: var(--color-hairline-strong);
 
   --color-green-10: rgb(32 196 95 / 0.12);
   --color-green-20: rgb(32 196 95 / 0.2);

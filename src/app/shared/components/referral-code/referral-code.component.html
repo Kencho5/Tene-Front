@@ -1,0 +1,43 @@
+@if (quote(); as q) {
+<div class="border-green-30 bg-green-10 flex items-center justify-between gap-3 rounded-xl border py-1 pr-1 pl-3.5">
+  <p class="text-ink-70 min-w-0 text-sm">
+    კოდი <span class="text-ink-80 font-semibold tracking-wide">{{ q.code }}</span> გააქტიურებულია
+  </p>
+  <button
+    type="button"
+    (click)="removed.emit()"
+    class="text-ink-60 hover:bg-green-20 min-h-11 shrink-0 rounded-full px-3 text-sm font-medium transition-colors"
+  >
+    მოხსნა
+  </button>
+</div>
+} @else {
+<form (submit)="submit($event)" novalidate>
+  <label for="referral-code" class="text-ink-70 mb-1.5 block text-sm">რეფერალური კოდი</label>
+  <div class="flex gap-2">
+    <input
+      id="referral-code"
+      type="text"
+      autocomplete="off"
+      autocapitalize="characters"
+      maxlength="16"
+      [value]="draft()"
+      (input)="draft.set($any($event.target).value)"
+      [attr.aria-invalid]="error() ? 'true' : null"
+      [attr.aria-describedby]="error() ? 'referral-code-error' : null"
+      [class]="error() ? 'border-valencia-50' : 'border-hairline-strong focus:border-platinum-30'"
+      class="text-platinum-100 h-11 min-w-0 flex-1 rounded-xl border bg-white px-3.5 uppercase focus:outline-hidden"
+    />
+    <button
+      type="submit"
+      [disabled]="loading() || !draft().trim()"
+      class="border-hairline-strong text-ink-70 hover:bg-ink-10 h-11 shrink-0 rounded-full border bg-white px-5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {{ loading() ? 'მოწმდება...' : 'გამოყენება' }}
+    </button>
+  </div>
+  @if (error() && !loading()) {
+  <p id="referral-code-error" role="alert" class="text-valencia-70 mt-1.5 text-xs">{{ error() }}</p>
+  }
+</form>
+}

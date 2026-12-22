@@ -194,6 +194,13 @@
         }
       </div>
 
+      @if (o.referral_discount) {
+      <div class="border-hairline mt-2 flex justify-between border-t pt-4 text-sm">
+        <span class="text-platinum-50">რეფერალური ფასდაკლება ({{ o.referral_code }})</span>
+        <span class="text-green-80 font-medium tabular-nums">-{{ formatAmount(o.referral_discount) }} {{ o.currency }}</span>
+      </div>
+      }
+
       <div class="border-hairline mt-2 flex justify-between border-t pt-4">
         <span class="text-platinum-100 text-sm font-semibold">ჯამი</span>
         <span class="text-platinum-100 text-base font-semibold tabular-nums">

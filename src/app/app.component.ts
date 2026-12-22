@@ -6,6 +6,7 @@ import { RouterOutlet } from '@angular/router';
 import { ToastComponent } from '@shared/components/ui/toast/toast.component';
 import { ClarityService } from '@core/services/clarity.service';
 import { MetaPixelService } from '@core/services/meta-pixel.service';
+import { ReferralCodeService } from '@core/services/referral/referral-code.service';
 
 @Component({
   selector: 'app-root',
@@ -17,8 +18,10 @@ export class AppComponent implements OnInit {
   private viewportScroller = inject(ViewportScroller);
   private clarity = inject(ClarityService);
   private metaPixel = inject(MetaPixelService);
+  private referralCode = inject(ReferralCodeService);
 
   ngOnInit() {
+    this.referralCode.captureFromUrl();
     this.clarity.init();
     this.metaPixel.init();
     this.viewportScroller.setHistoryScrollRestoration('auto');

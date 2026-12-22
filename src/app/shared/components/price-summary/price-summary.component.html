@@ -22,6 +22,12 @@
         <span class="text-ink-80">{{ cartService.totalPrice() | number: "1.2-2" }}₾</span>
       </div>
     </div>
+    @if (referralDiscount() > 0) {
+    <div class="flex items-center justify-between">
+      <p class="text-ink-50">რეფერალური ფასდაკლება</p>
+      <p class="text-green-80 font-semibold">-{{ referralDiscount() | number: "1.2-2" }}₾</p>
+    </div>
+    }
     @if (showDelivery()) {
     <div class="flex items-center justify-between">
       <p class="text-ink-50">მიწოდება</p>
@@ -38,12 +44,14 @@
     }
   </div>
 
+  <ng-content />
+
   <div class="space-y-3 sm:space-y-6">
     <div class="bg-hairline h-px"></div>
     <div class="flex items-center justify-between">
       <h2 class="text-ink-70 text-base font-medium">ჯამური ღირებულება</h2>
       <p class="text-ink-80 text-lg font-bold">
-        {{ cartService.totalPrice() + deliveryPrice() + paymentFee() | number: "1.2-2" }}₾
+        {{ cartService.totalPrice() - referralDiscount() + deliveryPrice() + paymentFee() | number: "1.2-2" }}₾
       </p>
     </div>
   </div>

@@ -152,6 +152,7 @@ export interface CheckoutRequest {
   payment_method: CheckoutPaymentMethod;
   comment?: string;
   comment_image_uuids?: string[];
+  referral_code?: string;
   items: {
     product_id: string;
     quantity: number;
@@ -243,8 +244,18 @@ export interface Order {
   partner_id: number | null;
   partner_commission: number | null;
   external_order_id: string | null;
+  referral_code: string | null;
+  referral_discount: number | null;
   created_by?: OrderCreator;
   partner?: OrderPartner;
+  referrer?: OrderReferrer;
+}
+
+export interface OrderReferrer {
+  id: number;
+  name: string;
+  email: string;
+  reward: number;
 }
 
 export interface OrderPartner {

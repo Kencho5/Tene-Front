@@ -1019,13 +1019,25 @@
 
       @if (currentStep() !== 'contact' && currentStep() !== 'processing') {
       <app-price-summary
-        [checkoutLoading]="checkoutLoading()"
+        [checkoutLoading]="checkoutLoading() || referralQuote.isLoading()"
         [deliveryPrice]="deliveryPrice()"
         [paymentFee]="paymentFee()"
+        [referralDiscount]="referralDiscount()"
         [showCheckoutButton]="currentStep() === 'review'"
         [checkoutButtonText]="'დადასტურება'"
         (checkout)="goNext()"
-      />
+      >
+        @if (referralEnabled()) {
+        <app-referral-code
+          [code]="referralCode()"
+          [quote]="appliedReferral()"
+          [loading]="referralQuote.isLoading()"
+          [error]="referralError()"
+          (applied)="applyReferralCode($event)"
+          (removed)="removeReferralCode()"
+        />
+        }
+      </app-price-summary>
       }
     </div>
   </div>

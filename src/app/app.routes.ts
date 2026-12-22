@@ -60,6 +60,11 @@ export const routes: Routes = [
             (m) => m.PhoneNumbersComponent,
           ),
       },
+      {
+        path: 'referrals',
+        loadComponent: () =>
+          import('./pages/profile/referrals/referrals.component').then((m) => m.ReferralsComponent),
+      },
     ],
   },
 

@@ -1,0 +1,222 @@
+<div class="flex w-full min-w-0 flex-1 flex-col">
+  <div class="mb-6">
+    <h1 class="text-platinum-100 text-xl font-semibold">მეგობრის მოწვევა</h1>
+    <p class="text-platinum-50 mt-0.5 text-sm">
+      @if (profile(); as p) {
+      მეგობარი პირველ შეკვეთაზე იღებს {{ toNumber(p.discount_percent) }}% ფასდაკლებას, შენ კი მისი შეკვეთის {{ toNumber(p.reward_percent) }}%-ს.
+      } @else {
+      გაუზიარე ბმული და მიიღე თანხა მეგობრის შეკვეთიდან.
+      }
+    </p>
+  </div>
+
+  @if (profileResource.isLoading() && !profile()) {
+  <div class="border-hairline flex flex-1 items-center justify-center rounded-xl border bg-white py-16">
+    <app-spinner [size]="46" [textColor]="'text-white'" [fillColor]="'fill-green-60'" />
+  </div>
+  } @else if (!profile()) {
+  <div class="border-hairline flex flex-1 flex-col items-center justify-center gap-4 rounded-xl border bg-white px-4 py-16 text-center">
+    <p class="text-platinum-100 text-sm font-medium">მონაცემები ვერ ჩაიტვირთა</p>
+    <button
+      type="button"
+      (click)="profileResource.reload()"
+      class="border-hairline text-platinum-100 hover:bg-platinum-10 h-11 rounded-full border px-5 text-sm font-medium transition-colors"
+    >
+      თავიდან ცდა
+    </button>
+  </div>
+  } @else if (account(); as a) {
+  <div class="flex flex-col gap-4">
+    @if (!profile()?.is_enabled || !a.is_active) {
+    <p class="border-cream-30/40 bg-cream-10 text-cream-80 rounded-xl border px-4 py-3 text-sm">
+      {{ a.is_active ? 'რეფერალური პროგრამა დროებით შეჩერებულია.' : 'შენი რეფერალური ბმული შეჩერებულია.' }}
+      ახალ შეკვეთებზე კოდი არ იმოქმედებს, დაგროვილი თანხა კი შენარჩუნებულია.
+    </p>
+    }
+
+    <section class="border-hairline rounded-xl border bg-white p-5">
+      <h2 class="text-platinum-100 text-base font-semibold">შენი ბმული</h2>
+      <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+        <p class="border-hairline-strong bg-surface-10 text-platinum-100 flex min-h-11 min-w-0 flex-1 items-center rounded-xl border px-3.5 py-2 text-sm break-all">
+          {{ link() }}
+        </p>
+        <button
+          type="button"
+          (click)="copy(link(), 'ბმული დაკოპირებულია')"
+          class="bg-green-60 hover:bg-green-70 h-11 shrink-0 rounded-full px-5 text-sm font-medium text-white transition-colors"
+        >
+          ბმულის კოპირება
+        </button>
+      </div>
+      <p class="text-platinum-50 mt-3 flex flex-wrap items-center gap-x-1.5 text-sm">
+        კოდი შეკვეთის გაფორმებისას:
+        <button
+          type="button"
+          (click)="copy(a.code, 'კოდი დაკოპირებულია')"
+          class="text-platinum-100 hover:text-green-70 min-h-8 font-semibold tracking-wide transition-colors"
+          aria-label="კოდის კოპირება"
+        >
+          {{ a.code }}
+        </button>
+      </p>
+    </section>
+
+    <dl class="border-hairline divide-hairline grid divide-y overflow-hidden rounded-xl border bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div class="px-5 py-4">
+        <dt class="text-platinum-50 text-sm">გასაცემი ბალანსი</dt>
+        <dd class="text-green-80 mt-1 text-xl font-semibold tabular-nums">{{ formatTetri(a.balance) }}</dd>
+      </div>
+      <div class="px-5 py-4">
+        <dt class="text-platinum-50 text-sm">მოლოდინში</dt>
+        <dd class="text-platinum-100 mt-1 text-xl font-semibold tabular-nums">{{ formatTetri(a.pending) }}</dd>      </div>
+      <div class="px-5 py-4">
+        <dt class="text-platinum-50 text-sm">უკვე ჩარიცხული</dt>
+        <dd class="text-platinum-100 mt-1 text-xl font-semibold tabular-nums">{{ formatTetri(a.paid) }}</dd>
+      </div>
+    </dl>
+
+    <section class="border-hairline rounded-xl border bg-white p-5">
+      <div class="flex items-start justify-between gap-4">
+        <h2 class="text-platinum-100 text-base font-semibold">საბანკო რეკვიზიტები</h2>
+        @if (a.iban && !editingBank()) {
+        <button
+          type="button"
+          (click)="openBankForm()"
+          class="text-green-80 hover:bg-green-10 -my-1.5 min-h-11 shrink-0 rounded-full px-3 text-sm font-medium transition-colors"
+        >
+          შეცვლა
+        </button>
+        }
+      </div>
+
+      @if (editingBank()) {
+      <form (submit)="$event.preventDefault(); saveBankDetails()" class="mt-4 flex flex-col gap-4" novalidate>
+        <label class="block">
+          <span class="text-platinum-80 mb-1.5 block text-sm font-medium">ანგარიშის მფლობელი</span>
+          <app-input
+            [formField]="bankForm.account_holder"
+            [error]="bankSubmitted() && bankForm.account_holder().invalid()"
+            [errorMessage]="bankForm.account_holder().errors()[0]?.message ?? ''"
+            placeholder="სახელი და გვარი"
+          />
+        </label>
+        <label class="block">
+          <span class="text-platinum-80 mb-1.5 block text-sm font-medium">IBAN</span>
+          <app-input
+            [formField]="bankForm.iban"
+            [error]="bankSubmitted() && bankForm.iban().invalid()"
+            [errorMessage]="bankForm.iban().errors()[0]?.message ?? ''"
+            customClass="uppercase tabular-nums"
+            placeholder="GE00 XX00 0000 0000 0000 00"
+          />
+        </label>
+        <div class="flex gap-2 sm:justify-end">
+          <button
+            type="button"
+            (click)="editingBank.set(false)"
+            class="border-hairline text-platinum-100 hover:bg-platinum-10 h-11 flex-1 rounded-full border px-5 text-sm font-medium transition-colors sm:flex-none"
+          >
+            გაუქმება
+          </button>
+          <button
+            type="submit"
+            [disabled]="savingBank()"
+            class="bg-green-60 hover:bg-green-70 h-11 flex-1 rounded-full px-5 text-sm font-medium text-white transition-colors disabled:opacity-50 sm:flex-none"
+          >
+            {{ savingBank() ? 'ინახება...' : 'შენახვა' }}
+          </button>
+        </div>
+      </form>
+      } @else if (a.iban) {
+      <dl class="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+        <div class="min-w-0">
+          <dt class="text-platinum-50">ანგარიშის მფლობელი</dt>
+          <dd class="text-platinum-100 mt-0.5 font-medium break-words">{{ a.account_holder }}</dd>
+        </div>
+        <div class="min-w-0">
+          <dt class="text-platinum-50">IBAN</dt>
+          <dd class="text-platinum-100 mt-0.5 font-medium tabular-nums">{{ formatIban(a.iban) }}</dd>
+        </div>
+      </dl>
+      } @else {
+      <button
+        type="button"
+        (click)="openBankForm()"
+        class="border-hairline text-platinum-100 hover:bg-platinum-10 mt-4 h-11 rounded-full border px-5 text-sm font-medium transition-colors"
+      >
+        ანგარიშის დამატება
+      </button>
+      }
+    </section>
+
+    <section class="border-hairline overflow-hidden rounded-xl border bg-white">
+      <h2 class="text-platinum-100 border-hairline border-b px-5 py-4 text-base font-semibold">მოწვეული მეგობრების შეკვეთები</h2>
+      @if (ordersResource.isLoading()) {
+      <div class="px-5 py-4"><div class="bg-platinum-20 h-4 w-40 animate-pulse rounded-sm"></div></div>
+      } @else if (ordersResource.error()) {
+      <p class="text-platinum-50 px-5 py-8 text-center text-sm">შეკვეთები ვერ ჩაიტვირთა</p>
+      } @else if (orders().length === 0) {
+      <p class="text-platinum-50 px-5 py-8 text-center text-sm">შენი კოდით ჯერ არავის შეუკვეთავს</p>
+      } @else {
+      <ul class="divide-hairline divide-y">
+        @for (order of orders(); track order.id) {
+        <li class="flex items-center justify-between gap-4 px-5 py-3.5 text-sm">
+          <div class="min-w-0">
+            <p class="text-platinum-100 tabular-nums">{{ formatDateTime(order.created_at) }}</p>
+            <p class="text-platinum-50 mt-0.5 flex items-center gap-1.5 text-xs">
+              <span class="h-1.5 w-1.5 rounded-full" [class]="stateDots[order.state]"></span>
+              {{ stateLabels[order.state] }}
+            </p>
+          </div>
+          <p
+            class="shrink-0 font-medium tabular-nums"
+            [class]="order.state === 'void' ? 'text-platinum-50 line-through' : 'text-platinum-100'"
+          >
+            {{ formatTetri(order.reward) }}
+          </p>
+        </li>
+        }
+      </ul>
+      }
+    </section>
+
+    @if (payouts().length > 0) {
+    <section class="border-hairline overflow-hidden rounded-xl border bg-white">
+      <h2 class="text-platinum-100 border-hairline border-b px-5 py-4 text-base font-semibold">ჩარიცხვები</h2>
+      <ul class="divide-hairline divide-y">
+        @for (payout of payouts(); track payout.id) {
+        <li class="flex items-center justify-between gap-4 px-5 py-3.5 text-sm">
+          <div class="min-w-0">
+            <p class="text-platinum-100 tabular-nums">{{ formatDateTime(payout.created_at) }}</p>
+            <p class="text-platinum-50 mt-0.5 text-xs tabular-nums">{{ formatIban(payout.iban) }}</p>
+          </div>
+          <p class="text-platinum-100 shrink-0 font-medium tabular-nums">{{ formatTetri(payout.amount) }}</p>
+        </li>
+        }
+      </ul>
+    </section>
+    }
+  </div>
+  } @else {
+  <div class="border-hairline flex flex-1 flex-col items-center justify-center gap-5 rounded-xl border bg-white px-4 py-16 text-center">
+    @if (profile()?.is_enabled) {
+    <div class="max-w-sm">
+      <h2 class="text-platinum-100 text-base font-semibold">შექმენი შენი ბმული</h2>
+      <p class="text-platinum-50 mt-1 text-sm">
+        გაუგზავნე მეგობარს. როცა მისი შეკვეთა ჩაბარდება, თანხა შენს ბალანსზე აისახება და საბანკო ანგარიშზე ჩაგერიცხება.
+      </p>
+    </div>
+    <button
+      type="button"
+      (click)="createLink()"
+      [disabled]="creating()"
+      class="bg-green-60 hover:bg-green-70 h-11 rounded-full px-5 text-sm font-medium text-white transition-colors disabled:opacity-50"
+    >
+      {{ creating() ? 'იქმნება...' : 'ბმულის შექმნა' }}
+    </button>
+    } @else {
+    <p class="text-platinum-50 text-sm">რეფერალური პროგრამა ამჟამად შეჩერებულია.</p>
+    }
+  </div>
+  }
+</div>
