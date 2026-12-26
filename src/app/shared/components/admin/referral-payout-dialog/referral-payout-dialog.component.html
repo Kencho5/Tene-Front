@@ -1,0 +1,52 @@
+<app-admin-dialog
+  [open]="referral() !== null"
+  title="გადახდის დაფიქსირება"
+  submitText="დაფიქსირება"
+  [busy]="isPaying()"
+  (closed)="close()"
+  (submitted)="submit()"
+>
+  @if (referral(); as r) {
+    <div class="flex flex-col gap-5">
+      <dl class="bg-muted/50 grid gap-2 rounded-lg px-4 py-3 text-sm">
+        <div class="flex justify-between gap-4">
+          <dt class="text-platinum-50">გასაცემი ბალანსი</dt>
+          <dd class="text-platinum-100 font-semibold tabular-nums">{{ formatTetri(r.balance) }}</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-platinum-50">მფლობელი</dt>
+          <dd class="text-platinum-90 text-right break-words select-all">{{ r.account_holder }}</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-platinum-50">IBAN</dt>
+          <dd class="text-platinum-90 text-right font-mono break-all select-all">{{ r.iban }}</dd>
+        </div>
+      </dl>
+      <div>
+        <label hlmLabel for="payout-amount" class="text-platinum-80 mb-2.5">თანხა <span class="text-destructive">*</span></label>
+        <hlm-input-group>
+          <input
+            hlmInputGroupInput
+            id="payout-amount"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            class="tabular-nums"
+            [value]="amount()"
+            (input)="amount.set($any($event.target).value)"
+            [attr.aria-invalid]="amountError() ? true : null"
+            [attr.aria-describedby]="amountError() ? 'payout-amount-error' : null"
+          />
+          <hlm-input-group-addon align="inline-end">₾</hlm-input-group-addon>
+        </hlm-input-group>
+        @if (amountError(); as error) {
+          <p id="payout-amount-error" class="text-destructive mt-2.5 text-[13px]">{{ error }}</p>
+        }
+      </div>
+      <div>
+        <label hlmLabel for="payout-note" class="text-platinum-80 mb-2.5">შენიშვნა</label>
+        <input hlmInput id="payout-note" type="text" autocomplete="off" [value]="note()" (input)="note.set($any($event.target).value)" />
+      </div>
+    </div>
+  }
+</app-admin-dialog>

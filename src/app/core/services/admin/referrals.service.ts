@@ -10,6 +10,7 @@ import {
   ReferralSearchResponse,
   ReferralSettings,
   ReferralSettingsRequest,
+  ReferralSummary,
   ReferralUpdateRequest,
 } from '@core/interfaces/referral.interface';
 import { toHttpParams } from '@core/services/partner/partner.service';
@@ -32,6 +33,10 @@ export class ReferralsAdminService {
     return this.http.get<ReferralSearchResponse>('/admin/referrals', { params: toHttpParams(params) });
   }
 
+  getSummary(): Observable<ReferralSummary> {
+    return this.http.get<ReferralSummary>('/admin/referrals/summary');
+  }
+
   createReferral(userId: number): Observable<ReferralOverview> {
     return this.http.post<ReferralOverview>('/admin/referrals', { user_id: userId });
   }
@@ -42,6 +47,10 @@ export class ReferralsAdminService {
 
   updateReferral(id: number, payload: ReferralUpdateRequest): Observable<ReferralOverview> {
     return this.http.put<ReferralOverview>(`/admin/referrals/${id}`, payload);
+  }
+
+  deleteReferral(id: number): Observable<void> {
+    return this.http.delete<void>(`/admin/referrals/${id}`);
   }
 
   listOrders(id: number): Observable<ReferralOrder[]> {

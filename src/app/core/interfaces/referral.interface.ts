@@ -79,9 +79,21 @@ export interface ReferralOverview extends ReferralBalance {
   discount_percent: string | null;
   reward_percent: string | null;
   is_active: boolean;
+  last_paid_at: string | null;
   created_at: string;
   updated_at: string;
 }
+
+export interface ReferralSummary {
+  total_count: number;
+  due_count: number;
+  paid_count: number;
+  due_amount: number;
+  pending_amount: number;
+  paid_amount: number;
+}
+
+export type ReferralPayoutStatus = 'due' | 'paid';
 
 export interface ReferralUpdateRequest {
   code: string;
@@ -92,7 +104,7 @@ export interface ReferralUpdateRequest {
 
 export interface ReferralListParams {
   search?: string;
-  has_balance?: boolean;
+  status?: ReferralPayoutStatus;
   limit?: number;
   offset?: number;
 }

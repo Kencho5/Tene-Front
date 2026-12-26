@@ -16,9 +16,10 @@
           </div>
         </div>
         <div class="flex shrink-0 flex-wrap gap-2">
-          <button hlmBtn type="button" (click)="openPayout()" [disabled]="r.balance <= 0 || !r.iban || isPaying()">გადახდის დაფიქსირება</button>
+          <button hlmBtn type="button" (click)="payoutTarget.set(r)" [disabled]="r.balance <= 0 || !r.iban">გადახდის დაფიქსირება</button>
           <a hlmBtn variant="outline" routerLink="/admin/orders" [queryParams]="ordersQuery()">შეკვეთები ({{ r.order_count }})</a>
           <button hlmBtn variant="outline" type="button" (click)="openEdit()">რედაქტირება</button>
+          <button hlmBtn variant="ghost" type="button" (click)="deleteTarget.set(r)" class="text-destructive hover:bg-destructive/10 hover:text-destructive">წაშლა</button>
         </div>
       </div>
     </div>
@@ -272,56 +273,8 @@
     </div>
   </app-admin-dialog>
 
-  <app-admin-dialog
-    [open]="payoutDialogOpen()"
-    title="გადახდის დაფიქსირება"
-    submitText="დაფიქსირება"
-    [busy]="isPaying()"
-    (closed)="payoutDialogOpen.set(false)"
-    (submitted)="recordPayout()"
-  >
-    <div class="flex flex-col gap-5">
-      <dl class="bg-muted/50 grid gap-2 rounded-lg px-4 py-3 text-sm">
-        <div class="flex justify-between gap-4">
-          <dt class="text-platinum-50">გასაცემი ბალანსი</dt>
-          <dd class="text-platinum-100 font-semibold tabular-nums">{{ formatTetri(r.balance) }}</dd>
-        </div>
-        <div class="flex justify-between gap-4">
-          <dt class="text-platinum-50">მფლობელი</dt>
-          <dd class="text-platinum-90 text-right break-words">{{ r.account_holder }}</dd>
-        </div>
-        <div class="flex justify-between gap-4">
-          <dt class="text-platinum-50">IBAN</dt>
-          <dd class="text-platinum-90 text-right font-mono break-all">{{ r.iban }}</dd>
-        </div>
-      </dl>
-      <div>
-        <label hlmLabel for="payout-amount" class="text-platinum-80 mb-2.5">თანხა <span class="text-destructive">*</span></label>
-        <hlm-input-group>
-          <input
-            hlmInputGroupInput
-            id="payout-amount"
-            type="text"
-            inputmode="decimal"
-            autocomplete="off"
-            class="tabular-nums"
-            [value]="payoutAmount()"
-            (input)="payoutAmount.set($any($event.target).value)"
-            [attr.aria-invalid]="payoutError() ? true : null"
-            [attr.aria-describedby]="payoutError() ? 'payout-amount-error' : null"
-          />
-          <hlm-input-group-addon align="inline-end">₾</hlm-input-group-addon>
-        </hlm-input-group>
-        @if (payoutError(); as error) {
-          <p id="payout-amount-error" class="text-destructive mt-2.5 text-[13px]">{{ error }}</p>
-        }
-      </div>
-      <div>
-        <label hlmLabel for="payout-note" class="text-platinum-80 mb-2.5">შენიშვნა</label>
-        <input hlmInput id="payout-note" type="text" autocomplete="off" [value]="payoutNote()" (input)="payoutNote.set($any($event.target).value)" />
-      </div>
-    </div>
-  </app-admin-dialog>
+  <app-referral-payout-dialog [referral]="payoutTarget()" (closed)="payoutTarget.set(null)" (saved)="onPayoutSaved()" />
+  <app-referral-delete-dialog [referral]="deleteTarget()" (closed)="deleteTarget.set(null)" (deleted)="onDeleted()" />
 } @else if (referralResource.error()) {
   <div class="flex flex-col items-center py-16 text-center">
     <p class="text-platinum-90 text-sm font-medium">რეფერალი ვერ ჩაიტვირთა</p>

@@ -1204,6 +1204,8 @@
               </span>
               @if (item.product_sku) {
               <span class="font-mono">{{ item.product_sku }}</span>
+              } @if (item.color) {
+              <span>ფერი: {{ getColorLabel(item.color) }}</span>
               } @if (item.cable_config) {
               <span class="bg-green-10 text-green-80 rounded px-1 font-medium">
                 {{ item.cable_config.watts }}W · {{ item.cable_config.length_cm }} სმ

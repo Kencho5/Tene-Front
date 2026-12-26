@@ -3,7 +3,6 @@
     <div>
       <h1 class="text-platinum-100 text-xl font-semibold tracking-tight sm:text-2xl">
         რეფერალები
-        <span class="text-platinum-50 font-body ml-1 text-lg font-normal tabular-nums">{{ total() }}</span>
       </h1>
       @if (settings(); as s) {
         <p class="text-platinum-50 mt-1 text-sm">
@@ -27,6 +26,38 @@
     </div>
   </div>
 
+  <dl class="bg-card divide-border grid divide-y overflow-hidden rounded-xl shadow-[0_0_0_1px_var(--color-border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+    <div class="px-4 py-4">
+      <dt class="text-platinum-50 text-[13px]">სულ გასაცემი</dt>
+      <dd class="text-green-70 mt-1 text-base font-semibold tabular-nums">{{ formatTetri(summary()?.due_amount) }}</dd>
+    </div>
+    <div class="px-4 py-4">
+      <dt class="text-platinum-50 text-[13px]">მოლოდინში</dt>
+      <dd class="text-platinum-100 mt-1 text-base font-semibold tabular-nums">{{ formatTetri(summary()?.pending_amount) }}</dd>
+    </div>
+    <div class="px-4 py-4">
+      <dt class="text-platinum-50 text-[13px]">სულ გაცემული</dt>
+      <dd class="text-platinum-100 mt-1 text-base font-semibold tabular-nums">{{ formatTetri(summary()?.paid_amount) }}</dd>
+    </div>
+  </dl>
+
+  <div class="border-border -mx-4 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0">
+    <div class="flex gap-1" role="tablist" aria-label="გადახდის სტატუსი">
+      @for (item of tabs(); track item.label) {
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="status() === item.status"
+          (click)="setStatus(item.status)"
+          class="text-muted-foreground hover:text-platinum-100 aria-selected:border-primary aria-selected:text-platinum-100 focus-visible:ring-ring/50 -mb-px h-10 shrink-0 rounded-t-md border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-3"
+        >
+          {{ item.label }}
+          <span class="text-platinum-50 ml-1 font-normal tabular-nums">{{ item.count }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
   <div class="grid gap-3 *:min-w-0 sm:flex sm:items-center">
     <div class="relative w-full sm:max-w-sm sm:flex-1">
       <label for="referral-search" class="sr-only">რეფერალის ძიება</label>
@@ -37,18 +68,6 @@
       <input hlmInput id="referral-search" type="text" autocomplete="off" [value]="searchQuery()" (input)="onSearchInput($event)" placeholder="ძებნა" class="ps-10 text-ellipsis" />
     </div>
 
-    <label for="referral-balance" class="sr-only">ბალანსი</label>
-    <hlm-select class="sm:w-[180px]" [value]="balanceFilter()" (valueChange)="onBalanceChange($event)" [itemToString]="balanceToString">
-      <hlm-select-trigger buttonId="referral-balance" class="w-full">
-        <hlm-select-value placeholder="ყველა" />
-      </hlm-select-trigger>
-      <hlm-select-content *hlmSelectPortal>
-        @for (option of balanceOptions; track option.value) {
-          <hlm-select-item [value]="option.value">{{ option.label }}</hlm-select-item>
-        }
-      </hlm-select-content>
-    </hlm-select>
-
     @if (hasFilters()) {
       <button hlmBtn variant="ghost" type="button" (click)="clearFilters()" class="text-platinum-60 justify-self-start">ფილტრის გასუფთავება</button>
     }
@@ -56,15 +75,16 @@
 
   <div>
     <div hlmTableContainer>
-      <table hlmTable class="min-w-[820px]">
+      <table hlmTable class="min-w-[1040px]">
         <thead hlmTableHeader>
           <tr hlmTableRow class="border-border hover:bg-transparent">
             <th hlmTableHead scope="col" class="text-platinum-50 py-2 pr-3 pl-2 text-[13px]">მომხმარებელი</th>
-            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-[13px]">კოდი</th>
-            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">შეკვეთები</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-[13px]">სტატუსი</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-[13px]">რეკვიზიტები</th>
             <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">მოლოდინში</th>
             <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">გაცემული</th>
-            <th hlmTableHead scope="col" class="text-platinum-50 py-2 pr-2 pl-3 text-right text-[13px]">ბალანსი</th>
+            <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">გასაცემი</th>
+            <th hlmTableHead scope="col" class="py-2 pr-2 pl-3"><span class="sr-only">მოქმედება</span></th>
           </tr>
         </thead>
         <tbody hlmTableBody>
@@ -76,21 +96,21 @@
                   <hlm-skeleton class="mt-1.5 block h-3 w-28 rounded-sm" />
                 </td>
                 <td hlmTableCell class="px-3"><hlm-skeleton class="block h-3.5 w-20 rounded-sm" /></td>
-                @for (cell of [1, 2, 3, 4]; track cell) {
+                @for (cell of [1, 2, 3, 4, 5]; track cell) {
                   <td hlmTableCell class="px-3"><hlm-skeleton class="ml-auto block h-3.5 w-14 rounded-sm" /></td>
                 }
               </tr>
             }
           } @else if (referralsResource.error()) {
             <tr hlmTableRow class="hover:bg-transparent">
-              <td hlmTableCell colspan="6" class="px-4 py-16 text-center whitespace-normal">
+              <td hlmTableCell colspan="7" class="px-4 py-16 text-center whitespace-normal">
                 <p class="text-platinum-90 text-sm font-medium">რეფერალების ჩატვირთვა ვერ მოხერხდა</p>
                 <button hlmBtn variant="outline" type="button" (click)="referralsResource.reload()" class="mt-4">თავიდან ცდა</button>
               </td>
             </tr>
           } @else if (referrals().length === 0) {
             <tr hlmTableRow class="hover:bg-transparent">
-              <td hlmTableCell colspan="6" class="px-4 py-16 text-center whitespace-normal">
+              <td hlmTableCell colspan="7" class="px-4 py-16 text-center whitespace-normal">
                 <p class="text-platinum-90 text-sm font-medium">რეფერალები ვერ მოიძებნა</p>
                 @if (hasFilters()) {
                   <button hlmBtn variant="outline" type="button" (click)="clearFilters()" class="mt-4">ფილტრის გასუფთავება</button>
@@ -103,18 +123,52 @@
                 <td hlmTableCell class="py-3 pr-3 pl-2">
                   <a [routerLink]="['/admin/referrals', referral.user_id]" class="text-platinum-90 hover:text-green-70 block text-[15px] font-medium sm:text-sm">{{ referral.name }}</a>
                   <p class="text-platinum-50 mt-0.5 text-[13px]">
-                    {{ referral.email }}
+                    {{ referral.email }} · <span class="font-mono">{{ referral.code }}</span>
                     @if (!referral.is_active) {
                       · <span class="text-destructive">შეჩერებული</span>
                     }
                   </p>
                 </td>
-                <td hlmTableCell class="text-platinum-80 px-3 py-3 font-mono">{{ referral.code }}</td>
-                <td hlmTableCell class="text-platinum-80 px-3 py-3 text-right tabular-nums">{{ referral.order_count }}</td>
+                @let state = payoutState(referral);
+                <td hlmTableCell class="px-3 py-3"><span [class]="payoutBadge[state]">{{ payoutLabels[state] }}</span></td>
+                <td hlmTableCell class="px-3 py-3">
+                  @if (referral.iban) {
+                    <p class="text-platinum-80">{{ referral.account_holder }}</p>
+                    <p class="text-platinum-50 mt-0.5 font-mono text-[13px] select-all">{{ referral.iban }}</p>
+                  } @else {
+                    <span class="text-platinum-40">-</span>
+                  }
+                </td>
                 <td hlmTableCell class="text-platinum-70 px-3 py-3 text-right tabular-nums">{{ formatTetri(referral.pending) }}</td>
-                <td hlmTableCell class="text-platinum-70 px-3 py-3 text-right tabular-nums">{{ formatTetri(referral.paid) }}</td>
-                <td hlmTableCell class="py-3 pr-2 pl-3 text-right tabular-nums">
+                <td hlmTableCell class="text-platinum-70 px-3 py-3 text-right tabular-nums">
+                  {{ formatTetri(referral.paid) }}
+                  @if (referral.last_paid_at) {
+                    <p class="text-platinum-50 mt-0.5 text-[13px]">{{ formatDate(referral.last_paid_at) }}</p>
+                  }
+                </td>
+                <td hlmTableCell class="px-3 py-3 text-right tabular-nums">
                   <span class="font-semibold" [class.text-green-70]="referral.balance > 0" [class.text-platinum-40]="referral.balance <= 0">{{ formatTetri(referral.balance) }}</span>
+                </td>
+                <td hlmTableCell class="py-3 pr-2 pl-3">
+                  <div class="flex items-center justify-end gap-1">
+                    @if (state === 'due') {
+                      <button hlmBtn size="sm" type="button" (click)="payoutTarget.set(referral)">გადახდა</button>
+                    }
+                    <button
+                      hlmBtn
+                      variant="ghost"
+                      size="icon-sm"
+                      type="button"
+                      (click)="deleteTarget.set(referral)"
+                      [attr.aria-label]="'რეფერალის წაშლა: ' + referral.name"
+                      hlmTooltip="წაშლა"
+                      class="text-platinum-40 hover:bg-destructive/10 hover:text-destructive"
+                    >
+                      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M2.67 4h10.66M6.33 4V2.67h3.34V4M4 4l.67 9.33h6.66L12 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                  </div>
                 </td>
               </tr>
             }
@@ -137,6 +191,9 @@
     }
   </div>
 </div>
+
+<app-referral-payout-dialog [referral]="payoutTarget()" (closed)="payoutTarget.set(null)" (saved)="onRowChanged()" />
+<app-referral-delete-dialog [referral]="deleteTarget()" (closed)="deleteTarget.set(null)" (deleted)="onRowChanged()" />
 
 <app-admin-dialog
   [open]="settingsDialogOpen()"

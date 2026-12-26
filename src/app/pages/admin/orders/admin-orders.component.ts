@@ -38,6 +38,7 @@ import {
   tbilisiExpressPrice,
 } from '@pages/checkout/checkout.config';
 import { SharedModule } from '@shared/shared.module';
+import { getColorLabel } from '@utils/colors';
 import { getProductImageUrl } from '@utils/product-image-url';
 import { generateProductSlug } from '@utils/slug';
 import { OrderCommentImage } from '@core/interfaces/products.interface';
@@ -1222,6 +1223,8 @@ export class AdminOrdersComponent {
   formatItemAmount(amount: number | string): string {
     return Number(amount).toFixed(2);
   }
+
+  readonly getColorLabel = getColorLabel;
 
   getProductRoute(item: OrderItem): string {
     return `/products/${generateProductSlug(item.product_name)}/${item.product_id}`;

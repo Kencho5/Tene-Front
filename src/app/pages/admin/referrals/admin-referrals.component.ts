@@ -4,11 +4,18 @@ import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { of } from 'rxjs';
 import { UserResponse } from '@core/interfaces/admin/users.interface';
-import { ReferralOverview, ReferralSettings } from '@core/interfaces/referral.interface';
+import {
+  ReferralOverview,
+  ReferralPayoutStatus,
+  ReferralSettings,
+  ReferralSummary,
+} from '@core/interfaces/referral.interface';
 import { AdminService } from '@core/services/admin/admin.service';
 import { ReferralsAdminService } from '@core/services/admin/referrals.service';
 import { ToastService } from '@core/services/toast.service';
 import { AdminDialogComponent } from '@shared/components/admin/admin-dialog/admin-dialog.component';
+import { ReferralDeleteDialogComponent } from '@shared/components/admin/referral-delete-dialog/referral-delete-dialog.component';
+import { ReferralPayoutDialogComponent } from '@shared/components/admin/referral-payout-dialog/referral-payout-dialog.component';
 import { PaginationComponent } from '@shared/components/ui/pagination/pagination.component';
 import { HlmAutocompleteImports } from '@spartan-ng/helm/autocomplete';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -16,12 +23,17 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
-import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmTableImports } from '@spartan-ng/helm/table';
-import { errorMessage } from '@utils/companies';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { errorMessage, formatDate } from '@utils/companies';
 import { formatTetri } from '@utils/partners';
-import { parsePercent } from '@utils/referrals';
+import {
+  parsePercent,
+  REFERRAL_PAYOUT_BADGE,
+  REFERRAL_PAYOUT_LABELS,
+  referralPayoutState,
+} from '@utils/referrals';
 
 const DEFAULT_LIMIT = 20;
 
@@ -32,15 +44,17 @@ const DEFAULT_LIMIT = 20;
     DecimalPipe,
     AdminDialogComponent,
     PaginationComponent,
+    ReferralDeleteDialogComponent,
+    ReferralPayoutDialogComponent,
     HlmAutocompleteImports,
     HlmButtonImports,
     HlmInputImports,
     HlmInputGroupImports,
     HlmLabelImports,
     HlmSkeletonImports,
-    HlmSelectImports,
     HlmSwitchImports,
     HlmTableImports,
+    HlmTooltipImports,
   ],
   templateUrl: './admin-referrals.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,7 +69,11 @@ export class AdminReferralsComponent {
   private userTimer?: number;
 
   readonly formatTetri = formatTetri;
+  readonly formatDate = formatDate;
   readonly toNumber = Number;
+  readonly payoutState = referralPayoutState;
+  readonly payoutLabels = REFERRAL_PAYOUT_LABELS;
+  readonly payoutBadge = REFERRAL_PAYOUT_BADGE;
 
   readonly settingsResource = rxResource({ stream: () => this.referralsService.getSettings() });
   readonly settings = computed<ReferralSettings | null>(() =>
@@ -73,18 +91,28 @@ export class AdminReferralsComponent {
   readonly searchQuery = signal<string>(this.route.snapshot.queryParams['search'] ?? '');
   readonly limit = computed(() => Number(this.params()['limit']) || DEFAULT_LIMIT);
   readonly offset = computed(() => Number(this.params()['offset']) || 0);
-  readonly balanceOptions = [
-    { label: 'ყველა', value: '' },
-    { label: 'გასაცემი აქვს', value: 'true' },
-  ];
-  readonly balanceToString = (value: string) =>
-    this.balanceOptions.find((o) => o.value === value)?.label ?? '';
-  readonly balanceFilter = computed(() => (this.params()['has_balance'] === 'true' ? 'true' : ''));
+  readonly status = computed<ReferralPayoutStatus | undefined>(() => {
+    const status = this.params()['status'];
+    return status === 'due' || status === 'paid' ? status : undefined;
+  });
+
+  readonly summaryResource = rxResource({ stream: () => this.referralsService.getSummary() });
+  readonly summary = computed<ReferralSummary | null>(() =>
+    this.summaryResource.hasValue() ? this.summaryResource.value() : null,
+  );
+  readonly tabs = computed<{ status: ReferralPayoutStatus | undefined; label: string; count?: number }[]>(() => [
+    { status: undefined, label: 'ყველა', count: this.summary()?.total_count },
+    { status: 'due', label: 'გასაცემი', count: this.summary()?.due_count },
+    { status: 'paid', label: 'გადახდილი', count: this.summary()?.paid_count },
+  ]);
+
+  readonly payoutTarget = signal<ReferralOverview | null>(null);
+  readonly deleteTarget = signal<ReferralOverview | null>(null);
 
   readonly referralsResource = rxResource({
     params: () => ({
       search: (this.params()['search'] as string) || undefined,
-      has_balance: this.balanceFilter() ? true : undefined,
+      status: this.status(),
       limit: this.limit(),
       offset: this.offset(),
     }),
@@ -100,7 +128,7 @@ export class AdminReferralsComponent {
   readonly totalPages = computed(() => Math.ceil(this.total() / this.limit()));
   readonly showingFrom = computed(() => Math.min(this.offset() + 1, this.total()));
   readonly showingTo = computed(() => Math.min(this.offset() + this.limit(), this.total()));
-  readonly hasFilters = computed(() => !!this.params()['search'] || !!this.balanceFilter());
+  readonly hasFilters = computed(() => !!this.params()['search'] || !!this.status());
 
   readonly addDialogOpen = signal(false);
   readonly isAdding = signal(false);
@@ -198,14 +226,25 @@ export class AdminReferralsComponent {
     }, 400);
   }
 
-  onBalanceChange(value: string | null | undefined): void {
-    this.updateQueryParams({ has_balance: value || undefined, offset: undefined });
+  setStatus(status: ReferralPayoutStatus | undefined): void {
+    this.updateQueryParams({ status, offset: undefined });
+  }
+
+  onRowChanged(): void {
+    this.payoutTarget.set(null);
+    this.deleteTarget.set(null);
+    this.summaryResource.reload();
+    if (this.referrals().length === 1 && this.offset() > 0) {
+      this.updateQueryParams({ offset: Math.max(0, this.offset() - this.limit()) || undefined });
+    } else {
+      this.referralsResource.reload();
+    }
   }
 
   clearFilters(): void {
     clearTimeout(this.searchTimer);
     this.searchQuery.set('');
-    this.updateQueryParams({ search: undefined, has_balance: undefined, offset: undefined });
+    this.updateQueryParams({ search: undefined, status: undefined, offset: undefined });
   }
 
   onPageChange(page: number): void {

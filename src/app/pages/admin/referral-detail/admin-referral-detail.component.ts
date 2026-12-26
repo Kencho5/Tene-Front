@@ -5,7 +5,6 @@ import {
   ReferralOrder,
   ReferralOverview,
   ReferralPayout,
-  ReferralPayoutRequest,
 } from '@core/interfaces/referral.interface';
 import { ReferralsAdminService } from '@core/services/admin/referrals.service';
 import {
@@ -14,6 +13,8 @@ import {
 } from '@core/services/referral/referral-code.service';
 import { ToastService } from '@core/services/toast.service';
 import { AdminDialogComponent } from '@shared/components/admin/admin-dialog/admin-dialog.component';
+import { ReferralDeleteDialogComponent } from '@shared/components/admin/referral-delete-dialog/referral-delete-dialog.component';
+import { ReferralPayoutDialogComponent } from '@shared/components/admin/referral-payout-dialog/referral-payout-dialog.component';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
@@ -35,6 +36,8 @@ const DEFAULT_TAB: Tab = 'payouts';
   imports: [
     RouterLink,
     AdminDialogComponent,
+    ReferralDeleteDialogComponent,
+    ReferralPayoutDialogComponent,
     HlmButtonImports,
     HlmInputImports,
     HlmInputGroupImports,
@@ -116,20 +119,8 @@ export class AdminReferralDetailComponent {
   readonly rewardInvalid = computed(() => this.isInvalid(this.rewardDraft()));
   readonly isSaving = signal(false);
 
-  readonly payoutDialogOpen = signal(false);
-  readonly payoutAmount = signal('');
-  readonly payoutNote = signal('');
-  readonly isPaying = signal(false);
-  private readonly parsedPayoutAmount = computed(() => {
-    const raw = this.payoutAmount().replace(',', '.').trim();
-    return raw === '' ? NaN : Number(raw);
-  });
-  readonly payoutError = computed(() => {
-    const amount = Math.round(this.parsedPayoutAmount() * 100);
-    const balance = this.referral()?.balance ?? 0;
-    if (!Number.isFinite(amount) || amount <= 0) return 'მიუთითეთ სწორი თანხა';
-    return amount > balance ? `თანხა აღემატება ბალანსს (${formatTetri(balance)})` : null;
-  });
+  readonly payoutTarget = signal<ReferralOverview | null>(null);
+  readonly deleteTarget = signal<ReferralOverview | null>(null);
 
   readonly payoutToDelete = signal<ReferralPayout | null>(null);
   readonly isDeleting = signal(false);
@@ -178,34 +169,14 @@ export class AdminReferralDetailComponent {
       });
   }
 
-  openPayout(): void {
-    const referral = this.referral();
-    if (!referral) return;
-    this.payoutAmount.set((referral.balance / 100).toFixed(2));
-    this.payoutNote.set('');
-    this.payoutDialogOpen.set(true);
+  onPayoutSaved(): void {
+    this.payoutTarget.set(null);
+    this.reload();
   }
 
-  recordPayout(): void {
-    if (this.isPaying() || this.payoutError()) return;
-
-    const payload: ReferralPayoutRequest = { amount: this.parsedPayoutAmount() };
-    const note = this.payoutNote().trim();
-    if (note) payload.note = note;
-
-    this.isPaying.set(true);
-    this.referralsService.createPayout(this.userId(), payload).subscribe({
-      next: (payout) => {
-        this.isPaying.set(false);
-        this.payoutDialogOpen.set(false);
-        this.toastService.add('წარმატება', `დაფიქსირდა ${formatTetri(payout.amount)}`, 3000, 'success');
-        this.reload();
-      },
-      error: (error) => {
-        this.isPaying.set(false);
-        this.toastService.add('შეცდომა', errorMessage(error, 'დაფიქსირება ვერ მოხერხდა'), 5000, 'error');
-      },
-    });
+  onDeleted(): void {
+    this.deleteTarget.set(null);
+    this.router.navigate(['/admin/referrals']);
   }
 
   confirmDeletePayout(): void {

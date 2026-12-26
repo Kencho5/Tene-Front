@@ -62,10 +62,10 @@ export const PICKUP_STATUS_ITEMS= toItems(PICKUP_STATUS_LABELS);
 export const INVOICE_STATUS_ITEMS = toItems(INVOICE_STATUS_LABELS);
 
 const BADGE_BASE = 'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap';
-const BADGE_GREEN = `${BADGE_BASE} bg-green-10 text-green-80`;
-const BADGE_AMBER = `${BADGE_BASE} bg-amber-50 text-amber-800`;
-const BADGE_RED = `${BADGE_BASE} bg-valencia-10 text-valencia-70`;
-const BADGE_GRAY = `${BADGE_BASE} bg-neutral-100 text-platinum-70`;
+export const BADGE_GREEN = `${BADGE_BASE} bg-green-10 text-green-80`;
+export const BADGE_AMBER = `${BADGE_BASE} bg-amber-50 text-amber-800`;
+export const BADGE_RED = `${BADGE_BASE} bg-valencia-10 text-valencia-70`;
+export const BADGE_GRAY =`${BADGE_BASE} bg-neutral-100 text-platinum-70`;
 const BADGE_BLUE = `${BADGE_BASE} bg-sky-50 text-sky-800`;
 
 export const ACTIVITY_BADGE: Record<ActivityStatus, string> = {
