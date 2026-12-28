@@ -363,8 +363,9 @@
               {{ order.items[0]?.product_name ?? 'შეკვეთა' }}
             </p>
             <p class="text-platinum-50 mt-1 text-sm">
-              #{{ order.id }} · {{ formatDate(order.created_at) }}, {{ formatTime(order.created_at)
-              }} @if (order.items.length > 1) { · +{{ order.items.length - 1 }} }
+              #{{ order.id }} @if (order.items[0]?.color; as color) {
+              <span class="text-platinum-90">· {{ getColorLabel(color) }}</span>
+              } · {{ formatDate(order.created_at) }}, {{ formatTime(order.created_at) }} @if (order.items.length > 1) { · +{{ order.items.length - 1 }} }
             </p>
             <p class="mt-2 text-[15px]">
               <span class="text-platinum-90 font-semibold tabular-nums">
@@ -590,7 +591,9 @@
                     }
                   </div>
                   <p class="text-platinum-50 mt-0.5 truncate text-[13px]">
-                    #{{ order.id }} @if (order.partner; as partner) {
+                    #{{ order.id }} @if (order.items[0]?.color; as color) {
+                    <span class="text-platinum-90">· {{ getColorLabel(color) }}</span>
+                    } @if (order.partner; as partner) {
                     <span class="text-green-70 font-medium xl:hidden">· {{ partner.company_name }}</span>
                     } @if (order.items.length > 1) { · +{{ order.items.length - 1 }}
                     სხვა } · {{ formatDate(order.created_at) }}, {{ formatTime(order.created_at) }}

@@ -19,7 +19,6 @@ const angularApp = new AngularNodeAppEngine({
     'tene.ge',
     '*.tene.ge',
     'localhost',
-    'xmmg4wia7c.eu-central-1.awsapprunner.com',
     '*.cloudfront.net',
   ],
 });
