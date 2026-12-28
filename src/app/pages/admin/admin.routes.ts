@@ -26,6 +26,11 @@ export const ADMIN_ROUTES: Routes = [
           import('./products/admin-products.component').then((m) => m.AdminProductsComponent),
       },
       {
+        path: 'alta',
+        canActivate: [adminOnlyGuard],
+        loadComponent: () => import('./alta/admin-alta.component').then((m) => m.AdminAltaComponent),
+      },
+      {
         path: 'top-products',
         canActivate: [adminOnlyGuard],
         loadComponent: () =>

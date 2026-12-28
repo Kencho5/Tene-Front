@@ -1,0 +1,247 @@
+<div class="flex flex-col gap-5">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-platinum-100 text-xl font-semibold tracking-tight sm:text-2xl">Alta</h1>
+      @if (status(); as s) {
+        <p class="text-platinum-50 mt-1 text-sm">
+          @if (!s.is_configured) {
+            <span class="text-destructive">API მონაცემები არ არის მითითებული</span>
+          } @else if (!s.settings.is_enabled) {
+            <span class="text-destructive">ავტომატური სინქრონიზაცია გამორთულია</span>
+          } @else {
+            <span class="tabular-nums">{{ hourToString('' + s.settings.start_hour) }}-{{ hourToString('' + s.settings.end_hour) }}</span>,
+            ყოველ {{ s.settings.interval_hours }} საათში · შემდეგი
+            <span class="text-platinum-90 font-medium tabular-nums">{{ formatDateTime(s.next_sync_at) }}</span>
+          }
+        </p>
+      }
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button hlmBtn variant="outline" type="button" (click)="historyOpen.set(true)" [disabled]="!status()">ისტორია</button>
+      <button hlmBtn variant="outline" type="button" (click)="openSettings()" [disabled]="!status()">განრიგი</button>
+      <button hlmBtn type="button" (click)="startSync()" [disabled]="!status()?.is_configured || isRunning() || isStarting()">
+        @if (isRunning() || isStarting()) {
+          <hlm-spinner class="size-4" />
+          სინქრონიზაცია...
+        } @else {
+          სინქრონიზაცია
+        }
+      </button>
+    </div>
+  </div>
+
+  @if (statusResource.error() && !status()) {
+    <div class="border-border bg-card flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-4">
+      <p class="text-platinum-90 text-sm">სინქრონიზაციის სტატუსი ვერ ჩაიტვირთა</p>
+      <button hlmBtn variant="outline" type="button" (click)="statusResource.reload()">თავიდან ცდა</button>
+    </div>
+  }
+
+  @if (lastRun(); as run) {
+    <div class="border-border bg-card flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-4 py-4 text-sm">
+      <span [class]="runBadges[run.status]">{{ runLabels[run.status] }}</span>
+      <span class="text-platinum-70 tabular-nums">{{ formatDateTime(run.started_at) }}</span>
+      @if (run.status !== 'running') {
+        <span class="text-platinum-50 tabular-nums">ახალი {{ run.created_count }} · განახლებული {{ run.updated_count }} · მოხსნილი {{ run.delisted_count }}</span>
+      }
+      @if (run.errors.length) {
+        <button type="button" (click)="historyOpen.set(true)" class="text-destructive tabular-nums hover:underline">შეცდომა: {{ run.errors.length }}</button>
+      }
+    </div>
+  }
+
+  <div class="border-border -mx-4 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0">
+    <div class="flex gap-1" role="tablist" aria-label="პროდუქტის სტატუსი">
+      @for (item of tabs(); track item.value) {
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="tab() === item.value"
+          (click)="tab.set(item.value)"
+          class="text-muted-foreground hover:text-platinum-100 aria-selected:border-primary aria-selected:text-platinum-100 focus-visible:ring-ring/50 -mb-px h-10 shrink-0 rounded-t-md border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-3"
+        >
+          {{ item.label }}
+          <span class="text-platinum-50 ml-1 font-normal tabular-nums">{{ item.count }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="relative w-full sm:max-w-sm">
+    <label for="alta-search" class="sr-only">პროდუქტის ძიება</label>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="text-muted-foreground pointer-events-none absolute top-1/2 left-4 -translate-y-1/2" aria-hidden="true">
+      <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4" />
+      <path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+    </svg>
+    <input hlmInput id="alta-search" type="text" autocomplete="off" [value]="search()" (input)="search.set($any($event.target).value)" placeholder="დასახელება, SKU ან კოდი" class="ps-10 text-ellipsis" />
+  </div>
+
+  <div hlmTableContainer>
+    <table hlmTable class="min-w-[960px]">
+      <thead hlmTableHeader>
+        <tr hlmTableRow class="border-border hover:bg-transparent">
+          <th hlmTableHead scope="col" class="text-platinum-50 py-2 pr-3 pl-2 text-[13px]">პროდუქტი</th>
+          <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-[13px]">სტატუსი</th>
+          <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">მარაგი</th>
+          <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">Alta-ს ფასი</th>
+          <th hlmTableHead scope="col" class="text-platinum-50 px-3 py-2 text-right text-[13px]">გასაყიდი ფასი</th>
+          <th hlmTableHead scope="col" class="py-2 pr-2 pl-3"><span class="sr-only">მოქმედება</span></th>
+        </tr>
+      </thead>
+      <tbody hlmTableBody>
+        @if (productsResource.isLoading() && products().length === 0) {
+          @for (row of [1, 2, 3, 4, 5]; track row) {
+            <tr hlmTableRow class="border-hairline-strong/50 hover:bg-transparent">
+              <td hlmTableCell class="py-3 pr-3 pl-2">
+                <div class="flex items-center gap-3">
+                  <hlm-skeleton class="block size-11 shrink-0 rounded-md" />
+                  <hlm-skeleton class="block h-3.5 w-56 rounded-sm" />
+                </div>
+              </td>
+              @for (cell of [1, 2, 3, 4, 5]; track cell) {
+                <td hlmTableCell class="px-3"><hlm-skeleton class="ml-auto block h-3.5 w-16 rounded-sm" /></td>
+              }
+            </tr>
+          }
+        } @else if (productsResource.error()) {
+          <tr hlmTableRow class="hover:bg-transparent">
+            <td hlmTableCell colspan="6" class="px-4 py-16 text-center whitespace-normal">
+              <p class="text-platinum-90 text-sm font-medium">პროდუქტების ჩატვირთვა ვერ მოხერხდა</p>
+              <button hlmBtn variant="outline" type="button" (click)="productsResource.reload()" class="mt-4">თავიდან ცდა</button>
+            </td>
+          </tr>
+        } @else {
+          @for (product of visibleProducts(); track product.product_id) {
+            @let state = productState(product);
+            @let image = imageUrl(product);
+            <tr hlmTableRow class="border-hairline-strong/50">
+              <td hlmTableCell class="py-3 pr-3 pl-2">
+                <div class="flex items-center gap-3">
+                  <span class="border-border bg-background flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-md border">
+                    @if (image) {
+                      <img [src]="image" alt="" loading="lazy" class="size-full object-contain p-1" />
+                    }
+                  </span>
+                  <div class="min-w-0">
+                    <a [routerLink]="['/admin/products', product.product_id, 'edit']" class="text-platinum-90 hover:text-green-70 block text-sm font-medium">{{ product.name }}</a>
+                    <p class="text-platinum-50 mt-0.5 text-[13px]">
+                      {{ product.sku }}
+                      @if (product.mpn) {
+                        · {{ product.mpn }}
+                      }
+                    </p>
+                  </div>
+                </div>
+              </td>
+              <td hlmTableCell class="px-3 py-3"><span [class]="stateBadges[state]">{{ stateLabels[state] }}</span></td>
+              <td hlmTableCell class="px-3 py-3 text-right tabular-nums" [class.text-destructive]="product.quantity === 0">{{ product.quantity }}</td>
+              <td hlmTableCell class="text-platinum-70 px-3 py-3 text-right tabular-nums">{{ formatMoney(product.alta_price) }}</td>
+              <td hlmTableCell class="px-3 py-3 text-right tabular-nums">
+                @if (product.pricing_mode) {
+                  <span class="text-platinum-100 font-semibold" [class.text-destructive]="isBelowCost(product)">{{ formatMoney(product.price) }}</span>
+                  <p class="text-platinum-50 mt-0.5 text-[13px]">
+                    @if (product.pricing_mode === 'margin') {
+                      მარჟა {{ toNumber(product.pricing_value) | number: '1.0-2' }}%
+                    } @else {
+                      ფიქსირებული
+                    }
+                  </p>
+                } @else {
+                  <span class="text-platinum-40">-</span>
+                }
+              </td>
+              <td hlmTableCell class="py-3 pr-2 pl-3 text-right">
+                <button hlmBtn size="sm" [variant]="state === 'draft' ? 'default' : 'outline'" type="button" (click)="pricingTarget.set(product)">
+                  {{ product.pricing_mode ? 'შეცვლა' : 'ფასის მითითება' }}
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr hlmTableRow class="hover:bg-transparent">
+              <td hlmTableCell colspan="6" class="px-4 py-16 text-center whitespace-normal">
+                <p class="text-platinum-90 text-sm font-medium">პროდუქტები ვერ მოიძებნა</p>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<app-alta-pricing-dialog [product]="pricingTarget()" (closed)="pricingTarget.set(null)" (saved)="onPricingSaved($event)" />
+
+<app-admin-dialog
+  [open]="settingsOpen()"
+  title="სინქრონიზაციის განრიგი"
+  [busy]="isSavingSettings()"
+  (closed)="settingsOpen.set(false)"
+  (submitted)="saveSettings()"
+>
+  <div class="flex flex-col gap-5">
+    <label for="alta-enabled" class="flex min-h-10 cursor-pointer items-center justify-between gap-4">
+      <span class="text-platinum-90 text-sm">ავტომატური სინქრონიზაცია</span>
+      <hlm-switch id="alta-enabled" [checked]="enabledDraft()" (checkedChange)="enabledDraft.set($event)" aria-label="ავტომატური სინქრონიზაცია" />
+    </label>
+    <div class="grid gap-4 *:min-w-0 sm:grid-cols-3">
+      <div>
+        <label hlmLabel for="alta-start" class="text-platinum-80 mb-2.5">დან</label>
+        <hlm-select [value]="startDraft()" (valueChange)="startDraft.set($event ?? startDraft())" [itemToString]="hourToString">
+          <hlm-select-trigger buttonId="alta-start" class="w-full"><hlm-select-value /></hlm-select-trigger>
+          <hlm-select-content *hlmSelectPortal>
+            @for (hour of hours; track hour) {
+              <hlm-select-item [value]="hour">{{ hourToString(hour) }}</hlm-select-item>
+            }
+          </hlm-select-content>
+        </hlm-select>
+      </div>
+      <div>
+        <label hlmLabel for="alta-end" class="text-platinum-80 mb-2.5">მდე</label>
+        <hlm-select [value]="endDraft()" (valueChange)="endDraft.set($event ?? endDraft())" [itemToString]="hourToString">
+          <hlm-select-trigger buttonId="alta-end" class="w-full"><hlm-select-value /></hlm-select-trigger>
+          <hlm-select-content *hlmSelectPortal>
+            @for (hour of hours; track hour) {
+              <hlm-select-item [value]="hour">{{ hourToString(hour) }}</hlm-select-item>
+            }
+          </hlm-select-content>
+        </hlm-select>
+      </div>
+      <div>
+        <label hlmLabel for="alta-interval" class="text-platinum-80 mb-2.5">ყოველ</label>
+        <hlm-select [value]="intervalDraft()" (valueChange)="intervalDraft.set($event ?? intervalDraft())" [itemToString]="intervalToString">
+          <hlm-select-trigger buttonId="alta-interval" class="w-full"><hlm-select-value /></hlm-select-trigger>
+          <hlm-select-content *hlmSelectPortal>
+            @for (interval of intervals; track interval) {
+              <hlm-select-item [value]="interval">{{ intervalToString(interval) }}</hlm-select-item>
+            }
+          </hlm-select-content>
+        </hlm-select>
+      </div>
+    </div>
+    @if (rangeInvalid()) {
+      <p class="text-destructive text-[13px]">საწყისი დრო საბოლოოზე გვიანია</p>
+    } @else {
+      <p class="text-platinum-50 text-[13px] tabular-nums">გაეშვება (თბილისის დროით): {{ slotsPreview() }}</p>
+    }
+  </div>
+</app-admin-dialog>
+
+<app-admin-dialog [open]="historyOpen()" title="სინქრონიზაციის ისტორია" submitText="" [maxWidth]="640" (closed)="historyOpen.set(false)">
+  <ul class="divide-border divide-y">
+    @for (run of status()?.runs ?? []; track run.id) {
+      <li class="py-3 text-sm first:pt-0 last:pb-0">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span [class]="runBadges[run.status]">{{ runLabels[run.status] }}</span>
+          <span class="text-platinum-90 tabular-nums">{{ formatDateTime(run.started_at) }}</span>
+          <span class="text-platinum-50">{{ run.is_manual ? 'ხელით' : 'ავტომატური' }}</span>
+        </div>
+        <p class="text-platinum-50 mt-1 text-[13px] tabular-nums">ახალი {{ run.created_count }} · განახლებული {{ run.updated_count }} · მოხსნილი {{ run.delisted_count }}</p>
+        @for (error of run.errors; track $index) {
+          <p class="text-destructive mt-1 text-[13px] break-words">{{ error }}</p>
+        }
+      </li>
+    } @empty {
+      <li class="text-platinum-50 py-8 text-center text-sm">სინქრონიზაცია ჯერ არ გაშვებულა</li>
+    }
+  </ul>
+</app-admin-dialog>

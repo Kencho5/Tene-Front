@@ -20,6 +20,7 @@ export type AdminNavIcon =
   | 'reports'
   | 'partners'
   | 'referrals'
+  | 'alta'
   | 'api';
 
 export interface AdminNavItem {
@@ -53,6 +54,7 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
     title: 'კატალოგი',
     items: [
       { label: 'პროდუქტები', route: '/admin/products', icon: 'products' },
+      { label: 'Alta', route: '/admin/alta', icon: 'alta' },
       { label: 'ტოპ პროდუქტები', route: '/admin/top-products', icon: 'top-products' },
       { label: 'კომბო შეთავაზებები', route: '/admin/combo-offers', icon: 'combo-offers' },
       { label: 'კატეგორიები', route: '/admin/categories', icon: 'categories' },

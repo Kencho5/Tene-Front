@@ -1,0 +1,83 @@
+<app-admin-dialog
+  [open]="product() !== null"
+  title="გასაყიდი ფასი"
+  [description]="product()?.name ?? ''"
+  [busy]="isSaving()"
+  (closed)="close()"
+  (submitted)="submit()"
+>
+  @if (product(); as p) {
+    <div class="flex flex-col gap-5">
+      <div>
+        <p id="alta-pricing-mode" class="text-platinum-80 mb-2.5 text-sm font-medium">ფასის ტიპი</p>
+        <hlm-toggle-group
+          type="single"
+          spacing="1"
+          [nullable]="false"
+          [value]="mode()"
+          (valueChange)="setMode($event)"
+          aria-labelledby="alta-pricing-mode"
+          class="bg-muted grid w-full auto-cols-fr grid-flow-col rounded-xl p-1"
+        >
+          <button hlmToggleGroupItem type="button" value="margin" class="text-muted-foreground w-full min-w-0 rounded-lg px-2 hover:bg-transparent">მარჟა</button>
+          <button hlmToggleGroupItem type="button" value="fixed" class="text-muted-foreground w-full min-w-0 rounded-lg px-2 hover:bg-transparent">ფიქსირებული ფასი</button>
+        </hlm-toggle-group>
+      </div>
+
+      <div>
+        <label hlmLabel for="alta-pricing-value" class="text-platinum-80 mb-2.5">
+          {{ mode() === 'margin' ? 'მარჟა Alta-ს ფასზე' : 'ფასი' }} <span class="text-destructive">*</span>
+        </label>
+        <hlm-input-group>
+          <input
+            hlmInputGroupInput
+            id="alta-pricing-value"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            class="tabular-nums"
+            [value]="value()"
+            (input)="value.set($any($event.target).value)"
+            [attr.aria-invalid]="submitted() && valueError() ? true : null"
+            [attr.aria-describedby]="submitted() && valueError() ? 'alta-pricing-error' : null"
+          />
+          <hlm-input-group-addon align="inline-end">{{ mode() === 'margin' ? '%' : '₾' }}</hlm-input-group-addon>
+        </hlm-input-group>
+        @if (submitted() && valueError(); as error) {
+          <p id="alta-pricing-error" class="text-destructive mt-2.5 text-[13px]">{{ error }}</p>
+        }
+      </div>
+
+      <dl class="bg-muted/50 grid gap-2 rounded-lg px-4 py-3 text-sm">
+        <div class="flex justify-between gap-4">
+          <dt class="text-platinum-50">Alta-ს ფასი</dt>
+          <dd class="text-platinum-90 tabular-nums">{{ formatMoney(p.alta_price) }}</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-platinum-50">გასაყიდი ფასი</dt>
+          <dd class="text-platinum-100 font-semibold tabular-nums">{{ formatMoney(sellingPrice()) }}</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-platinum-50">სხვაობა</dt>
+          <dd class="tabular-nums" [class.text-green-70]="(profit() ?? 0) > 0" [class.text-destructive]="(profit() ?? 0) < 0">
+            {{ formatMoney(profit()) }}
+            @if (profitPercent() !== null) {
+              ({{ profitPercent() | number: '1.0-1' }}%)
+            }
+          </dd>
+        </div>
+      </dl>
+
+      @if ((profit() ?? 0) < 0) {
+        <p class="text-destructive text-[13px]">ფასი Alta-ს ფასზე დაბალია</p>
+      }
+
+      @if (p.is_listed) {
+        <label for="alta-publish" class="flex min-h-10 cursor-pointer items-center justify-between gap-4">
+          <span class="text-platinum-90 text-sm">საიტზე გამოქვეყნება</span>
+          <hlm-switch id="alta-publish" [checked]="publish()" (checkedChange)="publish.set($event)" aria-label="საიტზე გამოქვეყნება" />
+        </label>
+      }
+    </div>
+  }
+</app-admin-dialog>

@@ -90,9 +90,12 @@ export class PartnerCatalogComponent {
 
   stock(product: ProductResponse): number {
     const color = this.selectedColor(product);
-    return product.images
-      .filter((img) => !color || img.color === color)
-      .reduce((sum, img) => sum + img.quantity, 0);
+    const stockByColor = new Map<string, number>();
+    for (const img of product.images) {
+      if (color && img.color !== color) continue;
+      stockByColor.set(img.color, Math.max(stockByColor.get(img.color) ?? 0, img.quantity));
+    }
+    return [...stockByColor.values()].reduce((sum, quantity) => sum + quantity, 0);
   }
 
   selectedColor(product: ProductResponse): string | null {
