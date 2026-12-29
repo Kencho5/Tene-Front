@@ -186,6 +186,7 @@ export type OrderStatus =
   | 'expired'
   | 'processing'
   | 'prepared'
+  | 'holiday_delay'
   | 'shipped'
   | 'shipped_location'
   | 'shipped_location_same_day'

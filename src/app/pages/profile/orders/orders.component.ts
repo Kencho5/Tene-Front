@@ -56,6 +56,8 @@ export class OrdersComponent {
         return 'ვადაგასული';
       case 'prepared':
         return 'მომზადებულია';
+      case 'holiday_delay':
+        return 'საახალწლო დასვენება';
       case 'shipped':
       case 'shipped_location':
       case 'shipped_location_same_day':

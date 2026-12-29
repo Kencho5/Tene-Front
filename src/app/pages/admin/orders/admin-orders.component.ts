@@ -107,6 +107,7 @@ export class AdminOrdersComponent {
     { label: 'უარყოფილი', value: 'declined' },
     { label: 'ვადაგასული', value: 'expired' },
     { label: 'მომზადებულია', value: 'prepared' },
+    { label: 'საახალწლო დასვენება', value: 'holiday_delay' },
     { label: 'გაგზავნილია', value: 'shipped' },
     { label: 'გაგზავნილია (ლოკაცია) - დღესვე', value: 'shipped_location_same_day' },
     { label: 'გაგზავნილია (ლოკაცია) - მომდევნო სამუშაო დღე', value: 'shipped_location_next_day' },
@@ -506,6 +507,8 @@ export class AdminOrdersComponent {
         return 'ვადაგასული';
       case 'prepared':
         return 'მომზადებულია';
+      case 'holiday_delay':
+        return 'საახალწლო დასვენება';
       case 'shipped':
         return 'გაგზავნილია';
       case 'finance_cleared':
@@ -1194,8 +1197,10 @@ export class AdminOrdersComponent {
       case 'sold_on_site':
         return 'bg-success';
       case 'pending':
+        return 'bg-yellow-400';
       case 'processing':
       case 'prepared':
+      case 'holiday_delay':
         return 'bg-info';
       case 'refunded':
         return 'bg-warning';

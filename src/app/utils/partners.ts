@@ -41,6 +41,7 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
   declined: 'უარყოფილი',
   expired: 'ვადაგასული',
   prepared: 'მომზადებულია',
+  holiday_delay: 'საახალწლო დასვენება',
   shipped: 'გაგზავნილია',
   shipped_location: 'გაგზავნილია',
   shipped_location_same_day: 'გაგზავნილია',
@@ -69,7 +70,7 @@ export const COMMISSION_VOID_STATUSES: ReadonlySet<string> = new Set([
 
 export const PARTNER_STATUS_FILTERS: ReadonlyArray<{ label: string; value: string }> = [
   { label: 'ყველა სტატუსი', value: '' },
-  { label: 'დადასტურებული', value: 'approved,prepared' },
+  { label: 'დადასტურებული', value: 'approved,prepared,holiday_delay' },
   {
     label: 'გაგზავნილია',
     value:

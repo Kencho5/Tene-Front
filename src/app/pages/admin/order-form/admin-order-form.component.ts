@@ -100,6 +100,7 @@ export class AdminOrderFormComponent {
     { label: 'მოლოდინში', value: 'pending' },
     { label: 'მუშავდება', value: 'processing' },
     { label: 'მომზადებულია', value: 'prepared' },
+    { label: 'საახალწლო დასვენება', value: 'holiday_delay' },
     { label: 'გაგზავნილია', value: 'shipped' },
     { label: 'გაგზავნილია (ლოკაცია) - დღესვე', value: 'shipped_location_same_day' },
     { label: 'გაგზავნილია (ლოკაცია) - მომდევნო სამუშაო დღე', value: 'shipped_location_next_day' },
