@@ -1006,8 +1006,19 @@ export class ProductComponent {
     this.chatSent.set(true);
   }
 
+  private readonly productShareUrl = computed(() => {
+    const product = this.product();
+    if (!product) return '';
+    const slug = encodeURIComponent(product.seo?.slug?.trim() || this.slug());
+    const variant = this.selectedVariant();
+    const query = variant ? `?w=${variant.watts}&len=${variant.length_cm}` : '';
+    return `https://tene.ge/products/${slug}/${product.data.id}${query}`;
+  });
+
   readonly chatUrl = computed(() => {
-    const message = encodeURIComponent(this.questionText().trim());
+    const message = encodeURIComponent(
+      `${this.questionText().trim()}\n\n${this.productShareUrl()}`.trim(),
+    );
     return this.chatChannel() === 'whatsapp'
       ? `https://wa.me/995598210210?text=${message}`
       : `https://m.me/TeneUSB?text=${message}`;
