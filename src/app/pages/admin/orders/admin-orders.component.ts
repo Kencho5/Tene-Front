@@ -134,6 +134,10 @@ export class AdminOrdersComponent {
     { label: 'POS — BOG', value: 'pos_bog' },
     { label: 'POS — TBC', value: 'pos_tbc' },
     { label: 'POS — Liberty', value: 'pos_liberty' },
+    { label: 'განვადება — TBC', value: 'installment_tbc' },
+    { label: 'განვადება — BOG', value: 'installment_bog' },
+    { label: 'განვადება — Credo', value: 'installment_credo' },
+    { label: 'ნაწილ-ნაწილ — BOG', value: 'part_by_part_bog' },
     { label: 'ნაღდი', value: 'cash' },
     { label: 'ჩარიცხვა — საქართველოს ბანკი', value: 'transfer_bog' },
     { label: 'ჩარიცხვა — თიბისი', value: 'transfer_tbc' },
@@ -725,6 +729,14 @@ export class AdminOrdersComponent {
         return 'POS — TBC';
       case 'pos_liberty':
         return 'POS — Liberty';
+      case 'installment_tbc':
+        return 'განვადება — TBC';
+      case 'installment_bog':
+        return 'განვადება — BOG';
+      case 'installment_credo':
+        return 'განვადება — Credo';
+      case 'part_by_part_bog':
+        return 'ნაწილ-ნაწილ — BOG';
       case 'cash':
         return 'ნაღდი';
       case 'transfer':
