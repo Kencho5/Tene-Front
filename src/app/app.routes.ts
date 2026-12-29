@@ -146,6 +146,11 @@ export const routes: Routes = [
           import('./pages/contact/contact.component').then((m) => m.ContactComponent),
       },
       {
+        path: 'delivery',
+        loadComponent: () =>
+          import('./pages/delivery/delivery.component').then((m) => m.DeliveryComponent),
+      },
+      {
         path: 'where-to-buy',
         loadComponent: () =>
           import('./pages/where-to-buy/where-to-buy.component').then((m) => m.WhereToBuyComponent),

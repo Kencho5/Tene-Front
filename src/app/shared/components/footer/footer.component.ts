@@ -49,7 +49,7 @@ export class FooterComponent {
     დოკუმენტაცია: [
       { label: 'წესები და პირობები', route: '/coming-soon' },
       { label: 'ანგარიშსწორება', route: '/coming-soon' },
-      { label: 'მიწოდების პირობები', route: '/coming-soon' },
+      { label: 'მიწოდების პირობები', route: '/delivery' },
       { label: 'ნივთის დაბრუნება', route: '/coming-soon' },
       { label: 'კონფიდენციალურობა', route: '/coming-soon' },
     ],

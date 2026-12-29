@@ -1,0 +1,112 @@
+<div class="bg-surface-10">
+  <div class="container px-4 pt-6 pb-12 xl:px-8">
+    <app-breadcrumb [items]="breadcrumbs" [showBackButton]="false" />
+
+    <header class="mt-4 mb-6 max-w-2xl">
+      <h1 class="text-platinum-100 text-xl font-semibold">მიწოდების პირობები</h1>
+      <p class="text-platinum-50 mt-2 text-sm leading-relaxed">
+        შეკვეთებს ვაგზავნით მთელ საქართველოში. ფასი დამოკიდებულია მისამართსა და მიწოდების
+        სისწრაფეზე.
+      </p>
+    </header>
+
+    <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div class="grid gap-4">
+        <section
+          aria-labelledby="delivery-tariffs"
+          class="border-hairline rounded-xl border bg-white p-5"
+        >
+          <h2 id="delivery-tariffs" class="text-platinum-100 text-base font-semibold">
+            ფასები და ვადები
+          </h2>
+          <ul class="divide-hairline mt-2 -mb-4 divide-y">
+            @for (tariff of tariffs; track tariff.title) {
+              <li
+                class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-4 sm:grid-cols-[minmax(0,1fr)_9rem_4rem]"
+              >
+                <div>
+                  <p class="text-platinum-100 text-sm font-medium">{{ tariff.title }}</p>
+                  <p class="text-platinum-50 mt-1 text-xs">{{ tariff.detail }}</p>
+                </div>
+                <p
+                  class="text-platinum-60 col-start-1 row-start-2 text-sm tabular-nums sm:col-start-2 sm:row-start-1"
+                >
+                  {{ tariff.duration }}
+                </p>
+                <p
+                  class="text-platinum-100 col-start-2 row-span-2 row-start-1 text-right text-base font-semibold tabular-nums sm:col-start-3 sm:row-span-1"
+                >
+                  {{ tariff.price }}
+                </p>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <div class="border-hairline divide-hairline divide-y rounded-xl border bg-white px-5">
+          <section class="grid gap-2 py-5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
+            <h2 class="text-platinum-100 text-base font-semibold">ექსპრესი 1 საათში</h2>
+            <div class="text-platinum-60 space-y-2 text-sm leading-relaxed">
+              <p>
+                მუშაობს მხოლოდ თბილისში, ორშაბათიდან შაბათის ჩათვლით. შეკვეთა {{ expressCutoff }}-მდე
+                უნდა გააფორმოთ.
+              </p>
+              <p>
+                ამანათი Bolt-ის კურიერს მოაქვს. თუ გირჩევნიათ, კურიერი აპლიკაციიდან თავადაც შეგიძლიათ
+                გამოიძახოთ.
+              </p>
+            </div>
+          </section>
+
+          <section class="grid gap-2 py-5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
+            <h2 class="text-platinum-100 text-base font-semibold">სტანდარტული თბილისში</h2>
+            <p class="text-platinum-60 text-sm leading-relaxed">
+              ამანათი საკურიერო კომპანია „ლოკაციას“ მოაქვს. {{ fridayNotice }}
+            </p>
+          </section>
+
+          <section class="grid gap-2 py-5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
+            <h2 class="text-platinum-100 text-base font-semibold">რეგიონები</h2>
+            <p class="text-platinum-60 text-sm leading-relaxed">
+              თბილისის გარეთ ამანათი საკურიერო კომპანია Onway-ს მიაქვს. მისი ადგილმდებარეობისა და
+              სტატუსის შესახებ SMS-ს Onway-სგან მიიღებთ.
+            </p>
+          </section>
+
+          <section class="grid gap-2 py-5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
+            <h2 class="text-platinum-100 text-base font-semibold">კურიერთან გადახდა</h2>
+            <div class="text-platinum-60 space-y-2 text-sm leading-relaxed">
+              <p>
+                მიწოდების ფასს ემატება საკომისიო: {{ codThreshold }}-მდე შეკვეთაზე {{ codFlatFee }},
+                უფრო დიდ შეკვეთაზე კი პროდუქტების ღირებულების {{ codRate }}.
+              </p>
+              <p>ექსპრეს მიწოდებისას კურიერთან გადახდა არ არის ხელმისაწვდომი.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <aside
+        aria-labelledby="delivery-pickup"
+        class="border-hairline rounded-xl border bg-white p-5"
+      >
+        <div class="flex items-baseline justify-between gap-4">
+          <h2 id="delivery-pickup" class="text-platinum-100 text-base font-semibold">
+            გატანა მაღაზიიდან
+          </h2>
+          <span class="text-green-80 text-sm font-semibold">უფასო</span>
+        </div>
+        <address class="text-platinum-60 mt-3 space-y-1 text-sm leading-relaxed not-italic">
+          <p>{{ store.city }}, {{ store.streetAddress }}</p>
+          <p class="tabular-nums">{{ store.hoursLabel }}</p>
+        </address>
+        <a
+          [href]="'tel:' + store.phone"
+          class="bg-green-60 hover:bg-green-70 mt-5 flex h-11 items-center justify-center rounded-full px-5 text-sm font-medium text-white tabular-nums transition-colors"
+        >
+          დარეკვა: {{ store.phoneLabel }}
+        </a>
+      </aside>
+    </div>
+  </div>
+</div>
