@@ -1,5 +1,5 @@
 @if (quote(); as q) {
-<div class="border-green-60 bg-green-10 flex min-h-11 items-center gap-2.5 rounded-xl border pl-3.5">
+<div class="bg-green-10 flex min-h-11 w-fit max-w-full items-center gap-2 rounded-full pl-3.5">
   <svg
     width="20"
     height="20"
@@ -20,12 +20,6 @@
     <span class="text-platinum-100 font-semibold tracking-wide break-all">{{ q.code }}</span>
     <span class="text-green-80 font-semibold tabular-nums">-{{ q.discount_percent | number: '1.0-2' }}%</span>
   </p>
-  @if (price() !== null) {
-  <p class="text-green-80 shrink-0 text-base font-semibold tabular-nums">
-    <span class="sr-only">ფასი პრომო კოდით</span>
-    {{ price() | number: '1.2-2' }}₾
-  </p>
-  }
   <button
     type="button"
     (click)="removed.emit()"

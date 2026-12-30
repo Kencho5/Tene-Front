@@ -593,6 +593,13 @@ export class ProductComponent {
     const quote = this.appliedReferral();
     return quote ? this.finalPrice() - Number(quote.discount) : null;
   });
+  readonly totalDiscountPercent = computed(() => {
+    const product = this.product();
+    if (!product) return 0;
+    const referralPrice = this.referralPrice();
+    if (referralPrice === null) return product.data.discount;
+    return (1 - referralPrice / Number(product.data.price)) * 100;
+  });
   readonly referralError = computed(() => {
     const error = this.referralQuote.error();
     return error ? errorMessage(error, 'კოდის შემოწმება ვერ მოხერხდა') : '';

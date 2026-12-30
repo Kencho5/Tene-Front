@@ -400,7 +400,7 @@
           <!-- ─── Price (non-cable only) ─── -->
           @if (!isCable()) {
           <div class="border-hairline mt-5 border-t pt-5">
-            @if (product.data.discounted_price === null) {
+            @if (product.data.discounted_price === null && referralPrice() === null) {
             <p
               class="text-platinum-100 text-[36px] leading-none font-bold whitespace-nowrap sm:text-[26px]"
             >
@@ -416,12 +416,12 @@
               <p
                 class="text-platinum-100 text-[36px] leading-none font-bold whitespace-nowrap sm:text-[26px]"
               >
-                {{ finalPrice() }}₾
+                @if (referralPrice() !== null) { {{ referralPrice() | number: '1.2-2' }}₾ } @else { {{ finalPrice() }}₾ }
               </p>
               <p
                 class="text-green-60 text-[36px] leading-none font-bold whitespace-nowrap sm:text-[26px]"
               >
-                -{{ product.data.discount | number: '1.0-0' }}%
+                -{{ totalDiscountPercent() | number: '1.0-0' }}%
               </p>
             </div>
             }
@@ -435,7 +435,6 @@
               class="mt-4"
               [code]="referralCode()"
               [quote]="appliedReferral()"
-              [price]="referralPrice()"
               [loading]="referralQuote.isLoading()"
               [error]="referralError()"
               (applied)="applyReferralCode($event)"
@@ -495,8 +494,11 @@
                   {{ cableLengths()[selectedLengthIdx()!] }} სმ ·
                 </span>
                 }
+                @if (referralPrice() !== null) {
+                <span class="text-valencia-60 text-[16px] leading-none line-through">{{ finalPrice() }}₾</span>
+                }
                 <p class="text-platinum-100 text-[36px] leading-none font-bold sm:text-[32px]">
-                  {{ finalPrice() }}₾
+                  @if (referralPrice() !== null) { {{ referralPrice() | number: '1.2-2' }}₾ } @else { {{ finalPrice() }}₾ }
                 </p>
               </div>
             </div>
