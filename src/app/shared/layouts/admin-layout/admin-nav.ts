@@ -31,6 +31,7 @@ export interface AdminNavItem {
 
 export interface AdminNavSection {
   title?: string;
+  icon?: AdminNavIcon;
   items: AdminNavItem[];
 }
 
@@ -90,26 +91,27 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
 export const PARTNER_NAV_SECTIONS: AdminNavSection[] = [
   {
     items: [
-      { label: 'მიმოხილვა', route: '/partner/dashboard', icon: 'analytics' },
+      { label: 'პირადი ოთახი', route: '/partner/dashboard', icon: 'analytics' },
+    ],
+  },
+  {
+    title: 'პარტნიორობა',
+    icon: 'partners',
+    items: [
+      { label: 'პროდუქტები', route: '/partner/catalog', icon: 'products' },
       { label: 'შეკვეთები', route: '/partner/orders', icon: 'orders' },
-    ],
-  },
-  {
-    title: 'კატალოგი',
-    items: [{ label: 'პროდუქტები', route: '/partner/catalog', icon: 'products' }],
-  },
-  {
-    title: 'ფინანსები',
-    items: [
       { label: 'ანგარიშსწორება', route: '/partner/payouts', icon: 'invoices' },
-      { label: 'Affiliate', route: '/partner/affiliate', icon: 'referrals' },
-    ],
-  },
-  {
-    title: 'ინტეგრაცია',
-    items: [
       { label: 'API და ფიდი', route: '/partner/integration', icon: 'api' },
       { label: 'დოკუმენტაცია', route: '/partner/docs', icon: 'blogs' },
+    ],
+  },
+  {
+    title: 'Affiliate',
+    icon: 'referrals',
+    items: [
+      { label: 'პრომო კოდი', route: '/partner/affiliate/code', icon: 'referrals' },
+      { label: 'შეკვეთები', route: '/partner/affiliate/orders', icon: 'orders' },
+      { label: 'ანგარიშსწორება', route: '/partner/affiliate/payouts', icon: 'invoices' },
     ],
   },
 ];

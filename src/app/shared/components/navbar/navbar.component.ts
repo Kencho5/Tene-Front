@@ -11,6 +11,7 @@ import {
 import { SearchBarComponent } from '../search-bar/search-bar.component';
 import { MenuContentComponent } from './menu-content/menu-content.component';
 import { DragScrollDirective } from '@core/directives/drag-scroll.directive';
+import { affiliateUrl, partnerUrl } from '@utils/navUrls';
 
 @Component({
   selector: 'app-navbar',
@@ -35,6 +36,12 @@ export class NavbarComponent {
   private readonly categoriesService = inject(CategoriesService);
 
   readonly showCategories = input(false);
+
+  readonly affiliateUrl = computed(() => affiliateUrl(this.authService.isPartner()));
+  readonly partnerUrl = computed(() =>
+    partnerUrl(this.authService.isAuthenticated(), this.authService.isPartner()),
+  );
+  readonly accountLabel = computed(() => (this.authService.isPartner() ? 'პარტნიორი' : 'პროფილი'));
 
   readonly menuOpen = signal(false);
 

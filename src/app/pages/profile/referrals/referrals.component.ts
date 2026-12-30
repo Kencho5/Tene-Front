@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { form, required, validate } from '@angular/forms/signals';
 import { of } from 'rxjs';
@@ -13,6 +13,14 @@ import { formatIban, isValidIban, normalizeIban } from '@utils/iban';
 import { formatTetri } from '@utils/partners';
 import { REFERRAL_STATE_DOTS, REFERRAL_STATE_LABELS } from '@utils/referrals';
 
+type ReferralsView = 'code' | 'orders' | 'payouts';
+
+const VIEW_TITLES: Record<ReferralsView, string> = {
+  code: 'პრომო კოდი',
+  orders: 'Affiliate შეკვეთები',
+  payouts: 'Affiliate ანგარიშსწორება',
+};
+
 @Component({
   selector: 'app-referrals',
   imports: [SharedModule, InputComponent, SpinnerComponent],
@@ -23,6 +31,12 @@ import { REFERRAL_STATE_DOTS, REFERRAL_STATE_LABELS } from '@utils/referrals';
 export class ReferralsComponent {
   private readonly referralService = inject(ReferralService);
   private readonly toastService = inject(ToastService);
+
+  readonly view = input<ReferralsView>();
+  readonly title = computed(() => VIEW_TITLES[this.view() ?? 'code']);
+  readonly showCode = computed(() => this.shows('code'));
+  readonly showOrders = computed(() => this.shows('orders'));
+  readonly showPayouts = computed(() => this.shows('payouts'));
 
   readonly formatTetri = formatTetri;
   readonly formatDateTime = formatDateTime;
@@ -68,6 +82,10 @@ export class ReferralsComponent {
         : { kind: 'iban', message: 'IBAN არასწორია. ის იწყება GE-ით და შედგება 22 სიმბოლოსგან' },
     );
   });
+
+  private shows(view: ReferralsView): boolean {
+    return (this.view() ?? view) === view;
+  }
 
   createLink(): void {
     if (this.creating()) return;

@@ -1,5 +1,20 @@
 import { NavUrl } from '@core/interfaces/navbar.interface';
 
+export const affiliateUrl = (isPartner: boolean): string =>
+  isPartner ? '/partner/affiliate/code' : '/profile/referrals';
+
+export const partnerUrl = (isAuthenticated: boolean, isPartner: boolean): string =>
+  isAuthenticated && !isPartner ? '/contact' : '/partner/dashboard';
+
+export const accountNavUrls = (isAuthenticated: boolean, isPartner: boolean): NavUrl[] => [
+  { url: affiliateUrl(isPartner), name: 'Affiliate პროგრამა', icon: 'earn' },
+  {
+    url: partnerUrl(isAuthenticated, isPartner),
+    name: 'B2B პარტნიორობა ვებ გვერდებისთვის',
+    icon: 'partner',
+  },
+];
+
 export const navUrls: NavUrl[] = [
   {
     url: 'where-to-buy',

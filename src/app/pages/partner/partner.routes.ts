@@ -56,6 +56,24 @@ export const PARTNER_ROUTES: Routes = [
       },
       {
         path: 'affiliate',
+        redirectTo: 'affiliate/code',
+        pathMatch: 'full',
+      },
+      {
+        path: 'affiliate/code',
+        data: { view: 'code' },
+        loadComponent: () =>
+          import('../profile/referrals/referrals.component').then((m) => m.ReferralsComponent),
+      },
+      {
+        path: 'affiliate/orders',
+        data: { view: 'orders' },
+        loadComponent: () =>
+          import('../profile/referrals/referrals.component').then((m) => m.ReferralsComponent),
+      },
+      {
+        path: 'affiliate/payouts',
+        data: { view: 'payouts' },
         loadComponent: () =>
           import('../profile/referrals/referrals.component').then((m) => m.ReferralsComponent),
       },

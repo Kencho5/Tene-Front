@@ -1,7 +1,8 @@
 import { Component, computed, inject, output } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { SharedModule } from '../../../shared.module';
-import { navUrls } from '@utils/navUrls';
+import { accountNavUrls, navUrls } from '@utils/navUrls';
+import { AuthService } from '@core/services/auth/auth-service.service';
 import { CategoriesService } from '@core/services/categories/categories.service';
 import {
   CategoryTreeNode,
@@ -14,11 +15,15 @@ import {
   templateUrl: './menu-content.component.html',
 })
 export class MenuContentComponent {
+  private readonly authService = inject(AuthService);
   private readonly categoriesService = inject(CategoriesService);
 
   readonly linkClick = output<void>();
 
-  readonly navUrls = navUrls.filter((nav) => nav.url !== 'coming-soon');
+  readonly navUrls = computed(() => [
+    ...navUrls.filter((nav) => nav.url !== 'coming-soon'),
+    ...accountNavUrls(this.authService.isAuthenticated(), this.authService.isPartner()),
+  ]);
 
   readonly categories = rxResource({
     defaultValue: {} as CategoryTreeResponse,

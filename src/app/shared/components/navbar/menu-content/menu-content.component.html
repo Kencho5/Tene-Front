@@ -1,6 +1,6 @@
 <!-- Site links -->
 <nav class="space-y-0.5 p-2">
-  @for (navUrl of navUrls; track $index) {
+  @for (navUrl of navUrls(); track navUrl.name) {
   <a
     [routerLink]="navUrl.url"
     routerLinkActive="text-green-70"
@@ -48,6 +48,10 @@
         @case ('earn') {
         <circle cx="12" cy="12" r="8.5" />
         <path d="M12 7.5v9M14 9.5c0-1-1-1.5-2-1.5s-2 .5-2 1.5 1 1.4 2 1.5 2 .5 2 1.5-1 1.5-2 1.5-2-.5-2-1.5" />
+        }
+        @case ('partner') {
+        <path d="M4 8h16v11H4zM9 8V5h6v3" />
+        <path d="M4 13h16M12 12v2" />
         }
         @case ('about') {
         <circle cx="12" cy="12" r="8.5" />
