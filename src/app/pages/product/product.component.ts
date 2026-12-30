@@ -29,6 +29,7 @@ import { SeoService } from '@core/services/seo/seo.service';
 import { SchemaService } from '@core/services/seo/schema.service';
 import { getProductImageBaseUrl, getProductImageUrl } from '@utils/product-image-url';
 import { calculateDiscount } from '@utils/discountedPrice';
+import { getColorLabel } from '@utils/colors';
 import { CategoriesService } from '@core/services/categories/categories.service';
 import { CategoryTreeNode } from '@core/interfaces/categories.interface';
 import { DragScrollDirective } from '@core/directives/drag-scroll.directive';
@@ -524,6 +525,16 @@ export class ProductComponent {
     return uniqueColors;
   });
 
+  readonly colorOptions = computed(() => {
+    const images = this.product()?.images ?? [];
+    return this.availableColors().map((color) => ({
+      color,
+      label: getColorLabel(color),
+      imageId: images.find((img) => img.color === color)?.image_uuid ?? '',
+    }));
+  });
+  readonly selectedColorLabel = computed(() => getColorLabel(this.selectedColor() ?? ''));
+
   readonly finalPrice = computed(() => {
     const product = this.product();
     if (!product) return 0;
@@ -882,6 +893,11 @@ export class ProductComponent {
 
   openLightbox(): void {
     this.lightboxOpen.set(true);
+  }
+
+  openGallery(imageId: string): void {
+    this.selectImage(imageId);
+    this.openLightbox();
   }
 
   closeLightbox(): void {

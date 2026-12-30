@@ -12,7 +12,8 @@ import { SharedModule } from '@shared/shared.module';
 export class ReferralCodeComponent {
   readonly code = input<string>('');
   readonly quote = input<ReferralQuote | null>(null);
-  readonly loading = input<boolean>(false);
+  readonly price = input<number | null>(null);
+  readonly loading =input<boolean>(false);
   readonly error = input<string>('');
 
   readonly applied = output<string>();

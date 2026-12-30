@@ -1,40 +1,87 @@
 @if (quote(); as q) {
-<div class="border-green-30 bg-green-10 flex items-center justify-between gap-3 rounded-xl border py-1 pr-1 pl-3.5">
-  <p class="text-ink-70 min-w-0 text-sm">
-    კოდი <span class="text-ink-80 font-semibold tracking-wide">{{ q.code }}</span> გააქტიურებულია
+<div class="border-green-60 bg-green-10 flex min-h-11 items-center gap-2.5 rounded-xl border pl-3.5">
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    class="text-green-70 shrink-0"
+  >
+    <circle cx="12" cy="12" r="9" />
+    <path d="m8.5 12.5 2.5 2.5 4.5-5.5" />
+  </svg>
+  <p role="status" class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 text-sm">
+    <span class="sr-only">პრომო კოდი გააქტიურებულია</span>
+    <span class="text-platinum-100 font-semibold tracking-wide break-all">{{ q.code }}</span>
+    <span class="text-green-80 font-semibold tabular-nums">-{{ q.discount_percent | number: '1.0-2' }}%</span>
   </p>
+  @if (price() !== null) {
+  <p class="text-green-80 shrink-0 text-base font-semibold tabular-nums">
+    <span class="sr-only">ფასი პრომო კოდით</span>
+    {{ price() | number: '1.2-2' }}₾
+  </p>
+  }
   <button
     type="button"
     (click)="removed.emit()"
-    class="text-ink-60 hover:bg-green-20 min-h-11 shrink-0 rounded-full px-3 text-sm font-medium transition-colors"
+    aria-label="პრომო კოდის მოხსნა"
+    class="text-platinum-60 hover:bg-green-20 flex size-11 shrink-0 items-center justify-center rounded-full transition-colors"
   >
-    მოხსნა
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M12 4 4 12M4 4l8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    </svg>
   </button>
 </div>
 } @else {
 <form (submit)="submit($event)" novalidate>
-  <label for="referral-code" class="text-ink-70 mb-1.5 block text-sm">პრომო კოდი</label>
   <div class="flex gap-2">
-    <input
-      id="referral-code"
-      type="text"
-      autocomplete="off"
-      autocapitalize="characters"
-      maxlength="16"
-      [value]="draft()"
-      (input)="draft.set($any($event.target).value)"
-      [attr.aria-invalid]="error() ? 'true' : null"
-      [attr.aria-describedby]="error() ? 'referral-code-error' : null"
-      [class]="error() ? 'border-valencia-50' : 'border-hairline-strong focus:border-platinum-30'"
-      class="text-platinum-100 h-11 min-w-0 flex-1 rounded-xl border bg-white px-3.5 uppercase focus:outline-hidden"
-    />
+    <label
+      class="flex h-11 min-w-0 flex-1 cursor-text items-center gap-2.5 rounded-xl border-2 bg-white px-3.5 transition-colors"
+      [ngClass]="error() ? 'border-valencia-50' : 'border-dolly-50 focus-within:border-dolly-60'"
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        class="text-dolly-70 shrink-0"
+      >
+        <path d="M3.5 6.5h17v3.75a1.75 1.75 0 0 0 0 3.5v3.75h-17v-3.75a1.75 1.75 0 0 0 0-3.5V6.5Z" />
+        <path d="m9.5 14.5 5-5M9.75 9.75h.01M14.25 14.25h.01" />
+      </svg>
+      <input
+        type="text"
+        autocomplete="off"
+        autocapitalize="characters"
+        maxlength="16"
+        aria-label="პრომო კოდი"
+        placeholder="გაქვს პრომო კოდი?"
+        [value]="draft()"
+        (input)="draft.set($any($event.target).value)"
+        [attr.aria-invalid]="error() ? 'true' : null"
+        [attr.aria-describedby]="error() ? 'referral-code-error' : null"
+        class="text-platinum-100 placeholder:text-platinum-50 h-full min-w-0 flex-1 bg-transparent font-medium uppercase placeholder:text-sm placeholder:font-normal placeholder:normal-case focus:outline-hidden"
+      />
+    </label>
+    @if (draft().trim()) {
     <button
       type="submit"
-      [disabled]="loading() || !draft().trim()"
-      class="border-hairline-strong text-ink-70 hover:bg-ink-10 h-11 shrink-0 rounded-full border bg-white px-5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+      [disabled]="loading()"
+      class="bg-green-60 hover:bg-green-70 h-11 shrink-0 rounded-full px-5 text-sm font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
     >
       {{ loading() ? 'მოწმდება...' : 'გამოყენება' }}
     </button>
+    }
   </div>
   @if (error() && !loading()) {
   <p id="referral-code-error" role="alert" class="text-valencia-70 mt-1.5 text-xs">{{ error() }}</p>

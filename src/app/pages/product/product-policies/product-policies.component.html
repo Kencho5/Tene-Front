@@ -3,7 +3,7 @@
     type="button"
     aria-haspopup="dialog"
     (click)="warrantyDialog.open()"
-    class="border-green-30 bg-green-20 active:bg-green-30 sm:border-hairline-strong sm:hover:bg-platinum-10 flex min-w-0 items-center gap-2.5 rounded-2xl border px-4 py-3 text-left transition-colors sm:bg-transparent sm:px-3 sm:py-2.5"
+    class="bg-green-60 hover:bg-green-70 flex min-w-0 items-center gap-2.5 rounded-2xl px-4 py-3 text-left text-white transition-colors sm:px-3 sm:py-2.5"
   >
     <svg
       width="22"
@@ -15,7 +15,7 @@
       stroke-linecap="round"
       stroke-linejoin="round"
       aria-hidden="true"
-      class="text-green-70 shrink-0"
+      class="shrink-0"
     >
       <path
         d="M10.8244 19.6499C11.5552 20.1167 12.4687 20.1167 13.1994 19.6499C15.1024 18.4341 18.6234 15.6957 18.6234 12.0771V7.56471C18.6234 6.79916 18.1485 6.11391 17.4317 5.84511L12.9792 4.1754C12.3555 3.94153 11.6683 3.94153 11.0446 4.1754L6.59207 5.84511C5.87527 6.11391 5.40039 6.79916 5.40039 7.56471V12.0771C5.40039 15.6957 8.92146 18.4341 10.8244 19.6499Z"
@@ -25,8 +25,8 @@
       />
     </svg>
     <span class="min-w-0 flex-1">
-      <span class="text-platinum-100 block text-[14px] font-semibold sm:text-[13px]">გარანტია</span>
-      <span class="text-platinum-70 sm:text-platinum-50 block text-[13px] sm:text-[12px]">
+      <span class="block text-[14px] font-semibold sm:text-[13px]">გარანტია</span>
+      <span class="block text-[13px] sm:text-[12px]">
         {{ warranty() || 'პირობები' }}
       </span>
     </span>
@@ -40,7 +40,7 @@
       stroke-linecap="round"
       stroke-linejoin="round"
       aria-hidden="true"
-      class="text-platinum-40 shrink-0"
+      class="shrink-0"
     >
       <path d="M9 6L15 12L9 18" />
     </svg>
@@ -50,7 +50,7 @@
     type="button"
     aria-haspopup="dialog"
     (click)="deliveryDialog.open()"
-    class="border-green-30 bg-green-20 active:bg-green-30 sm:border-hairline-strong sm:hover:bg-platinum-10 flex min-w-0 items-center gap-2.5 rounded-2xl border px-4 py-3 text-left transition-colors sm:bg-transparent sm:px-3 sm:py-2.5"
+    class="bg-green-60 hover:bg-green-70 flex min-w-0 items-center gap-2.5 rounded-2xl px-4 py-3 text-left text-white transition-colors sm:px-3 sm:py-2.5"
   >
     <svg
       width="22"
@@ -62,15 +62,15 @@
       stroke-linecap="round"
       stroke-linejoin="round"
       aria-hidden="true"
-      class="text-green-70 shrink-0"
+      class="shrink-0"
     >
       <path
         d="M1 3h13v10H1zM14 6h4l3 3.5V13h-7zM5.5 18a2 2 0 100-4 2 2 0 000 4zM17.5 18a2 2 0 100-4 2 2 0 000 4z"
       />
     </svg>
     <span class="min-w-0 flex-1">
-      <span class="text-platinum-100 block text-[14px] font-semibold sm:text-[13px]">მიწოდება</span>
-      <span class="text-platinum-70 sm:text-platinum-50 block text-[13px] sm:text-[12px]">{{ startingPrice }}-დან</span>
+      <span class="block text-[14px] font-semibold sm:text-[13px]">მიწოდება</span>
+      <span class="block text-[13px] sm:text-[12px]">{{ startingPrice }}-დან</span>
     </span>
     <svg
       width="16"
@@ -82,7 +82,7 @@
       stroke-linecap="round"
       stroke-linejoin="round"
       aria-hidden="true"
-      class="text-platinum-40 shrink-0"
+      class="shrink-0"
     >
       <path d="M9 6L15 12L9 18" />
     </svg>

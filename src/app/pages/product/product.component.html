@@ -10,31 +10,33 @@
     @if (productResource.isLoading()) {
     <!-- ═══════════ LOADING SKELETON ═══════════ -->
     <div class="py-6 sm:py-10">
-      <div class="lg:grid lg:grid-cols-2 lg:gap-8 xl:gap-12">
-        <div class="flex gap-4">
+      <div class="lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-8 xl:gap-x-12">
+        <div class="mb-4 lg:col-start-2 lg:mb-0">
+          <div class="bg-platinum-10 h-6 w-5/6 animate-pulse rounded"></div>
+          <div class="bg-platinum-10 mt-2 h-6 w-3/5 animate-pulse rounded"></div>
+          <div class="bg-platinum-10 mt-3 h-4 w-2/5 animate-pulse rounded"></div>
+        </div>
+        <div class="flex gap-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <div class="hidden shrink-0 flex-col gap-3 sm:flex">
             @for (i of [1, 2, 3, 4]; track i) {
             <div class="bg-platinum-10 h-16 w-16 animate-pulse rounded-md"></div>
             }
           </div>
           <div
-            class="bg-platinum-10 aspect-[4/3] w-full animate-pulse rounded-xl sm:aspect-square"
+            class="bg-platinum-10 aspect-square w-full animate-pulse rounded-xl"
           ></div>
         </div>
-        <div class="mt-8 lg:mt-0">
-          <div class="bg-platinum-10 h-6 w-5/6 animate-pulse rounded"></div>
-          <div class="bg-platinum-10 mt-2 h-6 w-3/5 animate-pulse rounded"></div>
-          <div class="bg-platinum-10 mt-4 h-4 w-2/5 animate-pulse rounded"></div>
-          <div class="border-hairline my-6 border-t"></div>
-          <div class="bg-platinum-10 h-8 w-28 animate-pulse rounded"></div>
-          <div class="border-hairline my-6 border-t"></div>
-          <div class="bg-platinum-10 h-3 w-8 animate-pulse rounded"></div>
+        <div class="lg:col-start-2">
+          <div class="border-hairline my-5 border-t"></div>
+          <div class="bg-platinum-10 h-4 w-24 animate-pulse rounded"></div>
           <div class="mt-3 flex gap-2">
             @for (i of [1, 2, 3]; track i) {
-            <div class="bg-platinum-10 h-8 w-8 animate-pulse rounded-full"></div>
+            <div class="bg-platinum-10 h-30 w-24 animate-pulse rounded-xl"></div>
             }
           </div>
-          <div class="border-hairline my-6 border-t"></div>
+          <div class="border-hairline my-5 border-t"></div>
+          <div class="bg-platinum-10 h-8 w-28 animate-pulse rounded"></div>
+          <div class="border-hairline my-5 border-t"></div>
           <div class="flex gap-3">
             <div class="bg-platinum-10 h-12 w-28 animate-pulse rounded-full"></div>
             <div class="bg-platinum-10 h-12 flex-1 animate-pulse rounded-full"></div>
@@ -61,9 +63,42 @@
     } @else if (product(); as product) {
     <!-- ═══════════ PRODUCT CONTENT ═══════════ -->
     <div class="py-6 sm:py-10">
-      <div class="lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 xl:gap-12">
+      <div class="lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8 xl:gap-x-12">
+        <div class="lg:border-hairline mb-4 lg:col-start-2 lg:mb-0 lg:border-l lg:pl-8 xl:pl-12">
+          <!-- Title -->
+          <h1 class="text-platinum-100 text-[20px] leading-[1.35] font-semibold sm:text-[22px]">
+            {{ product.data.name }}
+          </h1>
+
+          <!-- SEO: visually hidden but indexable synonyms / alt names -->
+          @if (seoSearchTerms().length > 0) {
+          <p class="sr-only">
+            ცნობილია აგრეთვე როგორც: @for (term of seoSearchTerms(); track term; let isLast = $last)
+            {
+            <span>{{ term }}</span>
+            @if (!isLast) {
+            <span>,</span>
+            } }
+          </p>
+          }
+
+          <!-- SKU & Stock -->
+          <p class="text-platinum-40 mt-1.5 text-[15px] sm:text-[13px]">
+            SKU: {{ product.data.sku }}
+            <span class="mx-1.5">·</span>
+            <span
+              [ngClass]="{
+                'text-green-60': selectedImageQuantity() > 0,
+                'text-valencia-60': selectedImageQuantity() === 0
+              }"
+            >
+              {{ selectedImageQuantity() > 0 ? 'მარაგშია' : 'არ არის მარაგში' }}
+            </span>
+          </p>
+        </div>
+
         <!-- ── IMAGE GALLERY ── -->
-        <div>
+        <div class="lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <div class="flex gap-4">
             <!-- Desktop thumbs -->
             <div class="hidden shrink-0 flex-col gap-2 sm:flex">
@@ -213,18 +248,18 @@
 
           <!-- Mobile thumbs -->
           @if (colorImages().length + productVideos().length > 1 || isAdmin()) {
-          <div class="mt-3 flex items-center gap-2 sm:hidden">
-          <div class="hide-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1">
+          <div class="mt-3 flex items-center gap-3 sm:hidden">
+          <div class="hide-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto p-0.5">
             @if (colorImages().length + productVideos().length > 1) {
-            @for (image of colorImages(); track image.image_uuid) {
+            @for (image of colorImages().slice(0, 2); track image.image_uuid; let isFirst = $first) {
+            @let hiddenCount = isFirst || colorImages().length < 3 ? 0 : colorImages().length - 1;
+            @let isActive = selectedVideo() === null && (isFirst ? currentImageIndex() === 0 : currentImageIndex() > 0);
             <button
               type="button"
-              (click)="selectImage(image.image_uuid)"
-              class="h-14 w-14 shrink-0 overflow-hidden rounded-md border transition-all duration-200"
-              [ngClass]="{
-                'border-green-60 shadow-[0_0_0_1px_var(--color-green-60)]': selectedVideo() === null && selectedImageId() === image.image_uuid,
-                'border-hairline': selectedVideo() !== null || selectedImageId() !== image.image_uuid
-              }"
+              (click)="hiddenCount > 0 ? openGallery(image.image_uuid) : selectImage(image.image_uuid)"
+              [attr.aria-label]="hiddenCount > 0 ? 'ყველა სურათის ნახვა' : null"
+              class="relative h-14 w-14 shrink-0 overflow-hidden rounded-md border transition-all duration-200"
+              [ngClass]="isActive ? 'border-green-60 shadow-[0_0_0_1px_var(--color-green-60)]' : 'border-hairline'"
             >
               <app-image
                 [src]="getImageSrc(image.image_uuid)"
@@ -234,6 +269,11 @@
                 loading="lazy"
                 class="h-full w-full object-cover"
               />
+              @if (hiddenCount > 0) {
+              <span class="absolute inset-0 flex items-center justify-center bg-black/50 text-base font-semibold text-white">
+                +{{ hiddenCount }}
+              </span>
+              }
             </button>
             }
             @for (video of productVideos(); track video.index) {
@@ -277,37 +317,45 @@
         </div>
 
         <!-- ── PRODUCT INFO ── -->
-        <div class="lg:border-hairline mt-8 lg:mt-0 lg:border-l lg:pl-8 xl:pl-12">
-          <!-- Title -->
-          <h1 class="text-platinum-100 text-[20px] leading-[1.35] font-semibold sm:text-[22px]">
-            {{ product.data.name }}
-          </h1>
-
-          <!-- SEO: visually hidden but indexable synonyms / alt names -->
-          @if (seoSearchTerms().length > 0) {
-          <p class="sr-only">
-            ცნობილია აგრეთვე როგორც: @for (term of seoSearchTerms(); track term; let isLast = $last)
-            {
-            <span>{{ term }}</span>
-            @if (!isLast) {
-            <span>,</span>
-            } }
-          </p>
-          }
-
-          <!-- SKU & Stock -->
-          <p class="text-platinum-40 mt-1.5 text-[15px] sm:text-[13px]">
-            SKU: {{ product.data.sku }}
-            <span class="mx-1.5">·</span>
-            <span
-              [ngClass]="{
-                'text-green-60': selectedImageQuantity() > 0,
-                'text-valencia-60': selectedImageQuantity() === 0
-              }"
+        <div class="lg:border-hairline lg:col-start-2 lg:border-l lg:pl-8 xl:pl-12">
+          <!-- ─── Color ─── -->
+          @if (colorOptions().length > 0) {
+          <div class="border-hairline mt-5 border-t pt-5">
+            <p class="text-platinum-60 text-sm">
+              ფერი:
+              <span class="text-platinum-100 font-semibold">{{ selectedColorLabel() }}</span>
+            </p>
+            <div
+              role="group"
+              aria-label="ფერი"
+              class="hide-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-0.5 sm:mx-0 sm:flex-wrap sm:px-0"
             >
-              {{ selectedImageQuantity() > 0 ? 'მარაგშია' : 'არ არის მარაგში' }}
-            </span>
-          </p>
+              @for (option of colorOptions(); track option.color) {
+              <button
+                type="button"
+                (click)="selectColor(option.color)"
+                [attr.aria-pressed]="selectedColor() === option.color"
+                class="flex w-24 shrink-0 flex-col gap-1.5 rounded-xl border bg-white p-2 text-left transition-colors"
+                [ngClass]="
+                  selectedColor() === option.color
+                    ? 'border-green-60 ring-1 ring-green-60'
+                    : 'border-hairline-strong hover:border-platinum-40'
+                "
+              >
+                <app-image
+                  [src]="getImageSrc(option.imageId)"
+                  alt=""
+                  [width]="80"
+                  [height]="80"
+                  loading="lazy"
+                  class="aspect-square w-full rounded-md object-contain"
+                />
+                <span class="text-platinum-100 w-full text-xs font-semibold break-words">{{ option.label }}</span>
+              </button>
+              }
+            </div>
+          </div>
+          }
 
           <!-- ─── Price (non-cable only) ─── -->
           @if (!isCable()) {
@@ -337,8 +385,24 @@
               </p>
             </div>
             }
+            <ng-container [ngTemplateOutlet]="promoCode" />
           </div>
           }
+
+          <ng-template #promoCode>
+            @if (referralEnabled()) {
+            <app-referral-code
+              class="mt-4"
+              [code]="referralCode()"
+              [quote]="appliedReferral()"
+              [price]="referralPrice()"
+              [loading]="referralQuote.isLoading()"
+              [error]="referralError()"
+              (applied)="applyReferralCode($event)"
+              (removed)="removeReferralCode()"
+            />
+            }
+          </ng-template>
 
           @if (partnerPricing(); as pricing) {
           <div class="bg-green-10 mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl px-4 py-3">
@@ -349,30 +413,6 @@
             <p class="text-green-70 text-xl font-bold tabular-nums">{{ pricing.price | number: '1.2-2' }}₾</p>
           </div>
           }
-
-          <!-- ─── Color ─── -->
-          <div class="border-hairline mt-5 border-t pt-5">
-            <p
-              class="text-platinum-90 text-[17px] font-semibold tracking-wide uppercase sm:text-[13px]"
-            >
-              ფერი
-            </p>
-            <div class="mt-3 flex flex-wrap gap-2">
-              @for (color of availableColors(); track color) {
-              <button
-                type="button"
-                (click)="selectColor(color)"
-                class="h-10 w-10 rounded-full transition-all duration-200 sm:h-8 sm:w-8"
-                [class]="
-                  selectedColor() === color
-                    ? 'ring-[2.5px] ring-green-60 ring-offset-2 scale-105'
-                    : 'ring-1 ring-platinum-20 hover:ring-platinum-40 hover:scale-105'
-                "
-                [style.background-color]="color"
-              ></button>
-              }
-            </div>
-          </div>
 
           <!-- ─── Cable configurator ─── -->
           @if (isCable()) {
@@ -490,6 +530,7 @@
               </button>
               }
             </div>
+            <ng-container [ngTemplateOutlet]="promoCode" />
           </div>
           }
 
@@ -592,23 +633,6 @@
             >
               განვადებით ყიდვა
             </a>
-            }
-            @if (referralEnabled()) {
-            <app-referral-code
-              class="mt-5"
-              [code]="referralCode()"
-              [quote]="appliedReferral()"
-              [loading]="referralQuote.isLoading()"
-              [error]="referralError()"
-              (applied)="applyReferralCode($event)"
-              (removed)="removeReferralCode()"
-            />
-            @if (referralPrice(); as price) {
-            <p class="text-platinum-80 mt-2 flex items-baseline justify-between gap-4 text-sm">
-              ფასი პრომო კოდით
-              <span class="text-green-70 text-xl font-bold tabular-nums">{{ price | number: '1.2-2' }}₾</span>
-            </p>
-            }
             }
           </div>
 
