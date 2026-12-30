@@ -61,7 +61,7 @@
         (click)="goToPage(pageNum)"
         [attr.aria-current]="currentPage() === pageNum ? 'page' : null"
         [attr.aria-label]="'გვერდი ' + pageNum"
-        class="text-platinum-70 hover:text-platinum-100 aria-[current=page]:bg-dolly-20 aria-[current=page]:text-platinum-100 aria-[current=page]:border-dolly-50 focus-visible:ring-green-60/30 inline-flex h-10 min-w-10 items-center justify-center rounded-lg border border-transparent px-2 text-sm font-medium tabular-nums outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-3 aria-[current=page]:hover:bg-dolly-20"
+        class="text-platinum-70 hover:text-platinum-100 aria-[current=page]:bg-green-60 aria-[current=page]:text-white aria-[current=page]:border-green-60 focus-visible:ring-green-60/30 inline-flex h-10 min-w-10 items-center justify-center rounded-lg border border-transparent px-2 text-sm font-medium tabular-nums outline-none transition-colors hover:bg-neutral-100 focus-visible:ring-3 aria-[current=page]:hover:bg-green-60"
       >
         {{ pageNum }}
       </button>
