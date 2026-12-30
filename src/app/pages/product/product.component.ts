@@ -533,7 +533,12 @@ export class ProductComponent {
       imageId: images.find((img) => img.color === color)?.image_uuid ?? '',
     }));
   });
-  readonly selectedColorLabel = computed(() => getColorLabel(this.selectedColor() ?? ''));
+  readonly selectedColorOption = computed(() => {
+    const options = this.colorOptions();
+    return options.find((option) => option.color === this.selectedColor()) ?? options[0] ?? null;
+  });
+  readonly colorsOpen = signal(false);
+  private readonly colorTrigger = viewChild<ElementRef<HTMLButtonElement>>('colorTrigger');
 
   readonly finalPrice = computed(() => {
     const product = this.product();
@@ -704,6 +709,7 @@ export class ProductComponent {
     effect(() => {
       this.product_id();
       this.comboExcluded.set({});
+      this.colorsOpen.set(false);
     });
 
     effect(() => {
@@ -778,6 +784,13 @@ export class ProductComponent {
       this.selectedImageId.set(primaryImage.image_uuid);
       this.selectedColor.set(primaryImage.color);
     }
+  }
+
+  pickColor(color: string): void {
+    this.selectColor(color);
+    if (!this.colorsOpen()) return;
+    this.colorsOpen.set(false);
+    this.colorTrigger()?.nativeElement.focus({ preventScroll: true });
   }
 
   selectColor(color: string): void {
@@ -893,11 +906,6 @@ export class ProductComponent {
 
   openLightbox(): void {
     this.lightboxOpen.set(true);
-  }
-
-  openGallery(imageId: string): void {
-    this.selectImage(imageId);
-    this.openLightbox();
   }
 
   closeLightbox(): void {
