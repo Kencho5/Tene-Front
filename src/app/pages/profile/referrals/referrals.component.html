@@ -2,11 +2,7 @@
   <div class="mb-6">
     <h1 class="text-platinum-100 text-xl font-semibold">პრომო კოდი</h1>
     <p class="text-platinum-50 mt-0.5 text-sm">
-      @if (profile(); as p) {
-      საიტზე შენი პრომო კოდის შეყვანის შემთხვევაში შენი აუდიტორია ყველა შეკვეთაზე მიიღებს {{ toNumber(p.discount_percent) }}% ფასდაკლებას, შენ კი თითოეული შეკვეთის {{ toNumber(p.reward_percent) }}%-ს.
-      } @else {
-      გააზიარე კოდი ან ბმული და მიიღე თანხა შეკვეთებიდან.
-      }
+      საიტზე შენი პრომო კოდის შეყვანის შემთხვევაში შენი აუდიტორია მიიღებს ფასდაკლებას, შენ კი პროცენტს თითოეული შეკვეთიდან.
     </p>
   </div>
 
@@ -46,20 +42,6 @@
           class="bg-green-60 hover:bg-green-70 h-11 shrink-0 rounded-full px-5 text-sm font-medium text-white transition-colors sm:w-44"
         >
           კოდის კოპირება
-        </button>
-      </div>
-
-      <h2 class="text-platinum-100 mt-5 text-base font-semibold">შენი ბმული</h2>
-      <div class="mt-3 flex flex-col gap-2 sm:flex-row">
-        <p class="border-hairline-strong bg-surface-10 text-platinum-100 flex min-h-11 min-w-0 flex-1 items-center rounded-xl border px-3.5 py-2 text-sm break-all">
-          {{ link() }}
-        </p>
-        <button
-          type="button"
-          (click)="copy(link(), 'ბმული დაკოპირებულია')"
-          class="bg-green-60 hover:bg-green-70 h-11 shrink-0 rounded-full px-5 text-sm font-medium text-white transition-colors sm:w-44"
-        >
-          ბმულის კოპირება
         </button>
       </div>
     </section>
@@ -206,7 +188,7 @@
     <div class="max-w-sm">
       <h2 class="text-platinum-100 text-base font-semibold">შექმენი შენი კოდი</h2>
       <p class="text-platinum-50 mt-1 text-sm">
-        გააზიარე შენი კოდი ან ბმული. როცა მისით გაფორმებული შეკვეთა ჩაბარდება, თანხა შენს ბალანსზე აისახება და საბანკო ანგარიშზე ჩაგერიცხება.
+        გააზიარე შენი კოდი. როცა მისით გაფორმებული შეკვეთა ჩაბარდება, თანხა შენს ბალანსზე აისახება და საბანკო ანგარიშზე ჩაგერიცხება.
       </p>
     </div>
     <button

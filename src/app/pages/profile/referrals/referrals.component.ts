@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DOCUMENT, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { form, required, validate } from '@angular/forms/signals';
 import { of } from 'rxjs';
@@ -23,12 +23,10 @@ import { REFERRAL_STATE_DOTS, REFERRAL_STATE_LABELS } from '@utils/referrals';
 export class ReferralsComponent {
   private readonly referralService = inject(ReferralService);
   private readonly toastService = inject(ToastService);
-  private readonly origin = inject(DOCUMENT).location?.origin ?? '';
 
   readonly formatTetri = formatTetri;
   readonly formatDateTime = formatDateTime;
   readonly formatIban = formatIban;
-  readonly toNumber = Number;
   readonly stateLabels = REFERRAL_STATE_LABELS;
   readonly stateDots = REFERRAL_STATE_DOTS;
 
@@ -38,7 +36,6 @@ export class ReferralsComponent {
   );
   readonly account = computed(() => this.profile()?.account ?? null);
   private readonly code = computed(() => this.account()?.code);
-  readonly link = computed(() => `${this.origin}/?ref=${this.code() ?? ''}`);
 
   readonly ordersResource = rxResource({
     params: () => this.code(),
@@ -82,7 +79,7 @@ export class ReferralsComponent {
       },
       error: (error) => {
         this.creating.set(false);
-        this.toastService.add('შეცდომა', errorMessage(error, 'ბმული ვერ შეიქმნა'), 5000, 'error');
+        this.toastService.add('შეცდომა', errorMessage(error, 'კოდი ვერ შეიქმნა'), 5000, 'error');
       },
     });
   }

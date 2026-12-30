@@ -102,7 +102,7 @@ export const PARTNER_NAV_SECTIONS: AdminNavSection[] = [
     title: 'ფინანსები',
     items: [
       { label: 'ანგარიშსწორება', route: '/partner/payouts', icon: 'invoices' },
-      { label: 'პრომო კოდი', route: '/profile/referrals', icon: 'referrals' },
+      { label: 'Affiliate', route: '/partner/affiliate', icon: 'referrals' },
     ],
   },
   {
