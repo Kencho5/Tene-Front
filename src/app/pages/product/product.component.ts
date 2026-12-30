@@ -5,6 +5,7 @@ import {
   computed,
   input,
   effect,
+  linkedSignal,
   ChangeDetectionStrategy,
   PLATFORM_ID,
   viewChild,
@@ -362,6 +363,7 @@ export class ProductComponent {
     const lines = this.buildComboLines(view.offer, productIds, main);
     if (!lines) return;
     this.cartService.addCombo(lines);
+    this.passReferralToCheckout();
     this.quantity.set(1);
     this.router.navigate(['/cart']);
   }
@@ -560,7 +562,10 @@ export class ProductComponent {
       this.referralProgram.hasValue() &&
       this.referralProgram.value().is_enabled,
   );
-  readonly referralCode = signal(this.referralCodeService.read());
+  readonly referralCode = linkedSignal({
+    source: () => this.product_id(),
+    computation: () => this.referralCodeService.readFromUrl(),
+  });
 
   readonly referralQuote = rxResource({
     params: (): ReferralQuoteRequest | undefined => {
@@ -612,7 +617,12 @@ export class ProductComponent {
       return;
     }
     this.referralCode.set(code);
-    this.referralCodeService.store(code);
+  }
+
+  private passReferralToCheckout(): void {
+    if (this.referralEnabled() && !this.referralError()) {
+      this.referralCodeService.setForCheckout(this.referralCode());
+    }
   }
 
   removeReferralCode(): void {
@@ -957,6 +967,7 @@ export class ProductComponent {
     if (!mainItem) return;
 
     this.cartService.addItem(mainItem);
+    this.passReferralToCheckout();
 
     this.quantity.set(1);
     this.router.navigate(['/cart']);

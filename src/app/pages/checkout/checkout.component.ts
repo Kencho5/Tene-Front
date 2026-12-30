@@ -209,7 +209,7 @@ export class CheckoutComponent {
     () => this.referralProgram.hasValue() && this.referralProgram.value().is_enabled,
   );
 
-  readonly referralCode = signal(this.referralCodeService.read());
+  readonly referralCode = signal(this.referralCodeService.readForCheckout());
   private readonly pastContactStep = computed(() => this.currentStepIndex() > 0);
 
   readonly referralQuote = rxResource({
@@ -243,7 +243,7 @@ export class CheckoutComponent {
       return;
     }
     this.referralCode.set(code);
-    this.referralCodeService.store(code);
+    this.referralCodeService.setForCheckout(code);
   }
 
   removeReferralCode(): void {
@@ -801,6 +801,7 @@ export class CheckoutComponent {
       )
       .subscribe((response) => {
         this.emit('purchase', { order_id: response.order_id });
+        this.referralCodeService.clear();
         if (typeof localStorage !== 'undefined') {
           localStorage.removeItem(CHECKOUT_STORAGE_KEY);
           localStorage.removeItem(CHECKOUT_SESSION_KEY);
