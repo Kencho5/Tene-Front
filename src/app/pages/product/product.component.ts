@@ -43,6 +43,14 @@ import {
 import { CableType, CableVariant } from '@core/interfaces/admin/cable-types.interface';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ProductPoliciesComponent } from './product-policies/product-policies.component';
+import { ReferralQuoteRequest } from '@core/interfaces/referral.interface';
+import { ReferralService } from '@core/services/referral/referral.service';
+import {
+  normalizeReferralCode,
+  ReferralCodeService,
+} from '@core/services/referral/referral-code.service';
+import { ReferralCodeComponent } from '@shared/components/referral-code/referral-code.component';
+import { errorMessage } from '@utils/companies';
 
 type TabName = 'specifications' | 'description';
 
@@ -57,6 +65,7 @@ type TabName = 'specifications' | 'description';
     DragScrollDirective,
     LightboxComponent,
     ProductPoliciesComponent,
+    ReferralCodeComponent,
   ],
   templateUrl: './product.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,6 +79,8 @@ export class ProductComponent {
   private readonly router = inject(Router);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly partnerService = inject(PartnerService);
+  private readonly referralService = inject(ReferralService);
+  private readonly referralCodeService = inject(ReferralCodeService);
 
   readonly isAdmin = this.authService.isAdmin;
   readonly isPartner = this.authService.isPartner;
@@ -522,6 +533,69 @@ export class ProductComponent {
 
     return calculateDiscount(product.data);
   });
+
+  private readonly referralProgram = rxResource({
+    stream: () => this.referralService.getProgram(),
+  });
+  readonly referralEnabled = computed(
+    () =>
+      !this.isPartner() &&
+      this.selectedImageQuantity() > 0 &&
+      this.referralProgram.hasValue() &&
+      this.referralProgram.value().is_enabled,
+  );
+  readonly referralCode = signal(this.referralCodeService.read());
+
+  readonly referralQuote = rxResource({
+    params: (): ReferralQuoteRequest | undefined => {
+      const code = this.referralCode();
+      const product = this.product();
+      const color = this.displayImage()?.color;
+      const variant = this.priceVariant();
+      if (!code || !product || !color || !this.referralEnabled()) return undefined;
+      if (this.isCable() && !variant) return undefined;
+      return {
+        code,
+        items: [
+          {
+            product_id: product.data.id,
+            quantity: 1,
+            color,
+            ...(variant
+              ? { cable_config: { watts: variant.watts, length_cm: variant.length_cm } }
+              : {}),
+          },
+        ],
+      };
+    },
+    stream: ({ params }) => this.referralService.quote(params),
+  });
+  readonly appliedReferral = computed(() =>
+    this.referralQuote.hasValue() ? this.referralQuote.value() : null,
+  );
+  readonly referralPrice = computed(() => {
+    const quote = this.appliedReferral();
+    return quote ? this.finalPrice() - Number(quote.discount) : null;
+  });
+  readonly referralError = computed(() => {
+    const error = this.referralQuote.error();
+    return error ? errorMessage(error, 'კოდის შემოწმება ვერ მოხერხდა') : '';
+  });
+
+  applyReferralCode(value: string): void {
+    const code = normalizeReferralCode(value);
+    if (code === this.referralCode()) {
+      this.referralQuote.reload();
+      return;
+    }
+    this.referralCode.set(code);
+    this.referralCodeService.store(code);
+  }
+
+  removeReferralCode(): void {
+    this.referralCode.set('');
+    this.referralCodeService.clear();
+  }
 
   readonly displayWarranty = computed(() => {
     const variant = this.priceVariant();

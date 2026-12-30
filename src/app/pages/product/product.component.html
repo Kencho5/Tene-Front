@@ -593,6 +593,23 @@
               განვადებით ყიდვა
             </a>
             }
+            @if (referralEnabled()) {
+            <app-referral-code
+              class="mt-5"
+              [code]="referralCode()"
+              [quote]="appliedReferral()"
+              [loading]="referralQuote.isLoading()"
+              [error]="referralError()"
+              (applied)="applyReferralCode($event)"
+              (removed)="removeReferralCode()"
+            />
+            @if (referralPrice(); as price) {
+            <p class="text-platinum-80 mt-2 flex items-baseline justify-between gap-4 text-sm">
+              ფასი პრომო კოდით
+              <span class="text-green-70 text-xl font-bold tabular-nums">{{ price | number: '1.2-2' }}₾</span>
+            </p>
+            }
+            }
           </div>
 
           @for (view of comboViews(); track view.offer.id) {

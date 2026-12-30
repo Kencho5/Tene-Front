@@ -45,7 +45,7 @@ export interface ReferralUserPayout {
 
 export interface ReferralQuoteRequest {
   code: string;
-  phone_number: string;
+  phone_number?: string;
   phone_verification_token?: string;
   items: CheckoutRequest['items'];
 }

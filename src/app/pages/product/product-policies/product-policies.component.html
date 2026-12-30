@@ -1,9 +1,9 @@
-<div class="grid grid-cols-2 gap-2">
+<div class="grid gap-2 sm:grid-cols-2">
   <button
     type="button"
     aria-haspopup="dialog"
     (click)="warrantyDialog.open()"
-    class="border-hairline-strong hover:bg-platinum-10 flex min-w-0 items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition-colors"
+    class="border-green-30 bg-green-20 active:bg-green-30 sm:border-hairline-strong sm:hover:bg-platinum-10 flex min-w-0 items-center gap-2.5 rounded-2xl border px-4 py-3 text-left transition-colors sm:bg-transparent sm:px-3 sm:py-2.5"
   >
     <svg
       width="22"
@@ -26,7 +26,7 @@
     </svg>
     <span class="min-w-0 flex-1">
       <span class="text-platinum-100 block text-[14px] font-semibold sm:text-[13px]">გარანტია</span>
-      <span class="text-platinum-50 block text-[13px] sm:text-[12px]">
+      <span class="text-platinum-70 sm:text-platinum-50 block text-[13px] sm:text-[12px]">
         {{ warranty() || 'პირობები' }}
       </span>
     </span>
@@ -50,7 +50,7 @@
     type="button"
     aria-haspopup="dialog"
     (click)="deliveryDialog.open()"
-    class="border-hairline-strong hover:bg-platinum-10 flex min-w-0 items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition-colors"
+    class="border-green-30 bg-green-20 active:bg-green-30 sm:border-hairline-strong sm:hover:bg-platinum-10 flex min-w-0 items-center gap-2.5 rounded-2xl border px-4 py-3 text-left transition-colors sm:bg-transparent sm:px-3 sm:py-2.5"
   >
     <svg
       width="22"
@@ -70,7 +70,7 @@
     </svg>
     <span class="min-w-0 flex-1">
       <span class="text-platinum-100 block text-[14px] font-semibold sm:text-[13px]">მიწოდება</span>
-      <span class="text-platinum-50 block text-[13px] sm:text-[12px]">{{ startingPrice }}-დან</span>
+      <span class="text-platinum-70 sm:text-platinum-50 block text-[13px] sm:text-[12px]">{{ startingPrice }}-დან</span>
     </span>
     <svg
       width="16"
