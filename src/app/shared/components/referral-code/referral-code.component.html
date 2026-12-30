@@ -65,12 +65,12 @@
         autocapitalize="characters"
         maxlength="16"
         aria-label="პრომო კოდი"
-        placeholder="გაქვს პრომო კოდი?"
+        placeholder="გაქვს პრომო კოდი? მიიღე ფასდაკლება"
         [value]="draft()"
         (input)="draft.set($any($event.target).value)"
         [attr.aria-invalid]="error() ? 'true' : null"
         [attr.aria-describedby]="error() ? 'referral-code-error' : null"
-        class="text-platinum-100 placeholder:text-platinum-50 h-full min-w-0 flex-1 bg-transparent font-medium uppercase placeholder:text-sm placeholder:font-normal placeholder:normal-case focus:outline-hidden"
+        class="text-platinum-100 placeholder:text-platinum-50 h-full min-w-0 flex-1 bg-transparent font-medium text-ellipsis uppercase placeholder:text-xs sm:placeholder:text-smplaceholder:font-normal placeholder:normal-case focus:outline-hidden"
       />
     </label>
     @if (draft().trim()) {

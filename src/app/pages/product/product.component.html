@@ -256,37 +256,37 @@
             (click)="colorsOpen.set(!colorsOpen())"
             [attr.aria-expanded]="colorOptions().length > 1 ? colorsOpen() : null"
             [attr.aria-controls]="colorsOpen() ? 'mobile-colors' : null"
-            class="border-hairline-strong enabled:active:bg-platinum-10 flex h-14 max-w-40 shrink-0 items-center gap-2 rounded-xl border bg-white pr-2.5 pl-1.5 text-left transition-colors"
+            class="border-hairline-strong enabled:active:bg-platinum-10 flex h-18 max-w-40 shrink-0 items-center gap-2 rounded-xl border bg-white pr-2.5 pl-1.5 text-left transition-colors"
           >
             <app-image
               [src]="getImageSrc(selected.imageId)"
               alt=""
-              [width]="44"
-              [height]="44"
+              [width]="56"
+              [height]="56"
               loading="lazy"
-              class="size-11 shrink-0 rounded-md object-contain"
+              class="size-14 shrink-0 rounded-md object-contain"
             />
-            <span class="min-w-0">
-              <span class="text-platinum-50 block text-xs">ფერი</span>
-              <span class="text-platinum-100 block truncate text-sm font-semibold">{{ selected.label }}</span>
+            <span class="flex min-w-0 flex-col items-center">
+              <span class="text-platinum-50 text-xs">ფერი</span>
+              <span class="text-platinum-100 max-w-full truncate text-sm font-semibold">{{ selected.label }}</span>
+              @if (colorOptions().length > 1) {
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                class="text-platinum-60 shrink-0 transition-transform duration-200"
+                [class.rotate-180]="colorsOpen()"
+              >
+                <path d="M6 9L12 15L18 9" />
+              </svg>
+              }
             </span>
-            @if (colorOptions().length > 1) {
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-              class="text-platinum-60 shrink-0 transition-transform duration-200"
-              [class.rotate-180]="colorsOpen()"
-            >
-              <path d="M6 9L12 15L18 9" />
-            </svg>
-            }
           </button>
           }
           <div class="hide-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto p-0.5">
@@ -295,7 +295,7 @@
             <button
               type="button"
               (click)="selectImage(image.image_uuid)"
-              class="h-14 w-14 shrink-0 overflow-hidden rounded-md border transition-all duration-200"
+              class="size-18 shrink-0 overflow-hidden rounded-md border transition-all duration-200"
               [ngClass]="
                 selectedVideo() === null && selectedImageId() === image.image_uuid
                   ? 'border-green-60 shadow-[0_0_0_1px_var(--color-green-60)]'
@@ -305,8 +305,8 @@
               <app-image
                 [src]="getImageSrc(image.image_uuid)"
                 [alt]="product.data.name + ' - ' + image.color"
-                [width]="56"
-                [height]="56"
+                [width]="72"
+                [height]="72"
                 loading="lazy"
                 class="h-full w-full object-cover"
               />
@@ -316,7 +316,7 @@
             <button
               type="button"
               (click)="selectVideo(video.index)"
-              class="bg-platinum-10 relative h-14 w-14 shrink-0 overflow-hidden rounded-md border transition-all duration-200"
+              class="bg-platinum-10 relative size-18 shrink-0 overflow-hidden rounded-md border transition-all duration-200"
               [ngClass]="{
                 'border-green-60 shadow-[0_0_0_1px_var(--color-green-60)]': selectedVideoIndex() === video.index,
                 'border-hairline': selectedVideoIndex() !== video.index
@@ -339,7 +339,7 @@
           @if (isAdmin()) {
           <a
             [routerLink]="['/admin/products', product.data.id, 'edit']"
-            class="border-hairline text-platinum-80 hover:bg-platinum-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-md border transition-colors"
+            class="border-hairline text-platinum-80 hover:bg-platinum-10 flex size-18 shrink-0 items-center justify-center rounded-md border transition-colors"
             aria-label="რედაქტირება"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
@@ -391,7 +391,7 @@
           <div class="border-hairline mt-5 hidden border-t pt-5 sm:block">
             <p class="text-platinum-60 mb-3 text-sm">
               ფერი:
-              <span class="text-platinum-100 font-semibold">{{ selectedColorOption()?.label }}</span>
+              <span class="text-platinum-100 font-semibold">{{ selectedColorOption().label }}</span>
             </p>
             <ng-container [ngTemplateOutlet]="colorCards" />
           </div>
