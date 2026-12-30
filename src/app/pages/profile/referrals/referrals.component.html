@@ -3,7 +3,7 @@
     <h1 class="text-platinum-100 text-xl font-semibold">პრომო კოდი</h1>
     <p class="text-platinum-50 mt-0.5 text-sm">
       @if (profile(); as p) {
-      საიტზე შენი პრომო კოდის შეყვანის შემთხვევაში შენი აუდიტორია პირველ შეკვეთაზე მიიღებს {{ toNumber(p.discount_percent) }}% ფასდაკლებას, შენ კი შეკვეთის {{ toNumber(p.reward_percent) }}%-ს.
+      საიტზე შენი პრომო კოდის შეყვანის შემთხვევაში შენი აუდიტორია ყველა შეკვეთაზე მიიღებს {{ toNumber(p.discount_percent) }}% ფასდაკლებას, შენ კი თითოეული შეკვეთის {{ toNumber(p.reward_percent) }}%-ს.
       } @else {
       გააზიარე კოდი ან ბმული და მიიღე თანხა შეკვეთებიდან.
       }
