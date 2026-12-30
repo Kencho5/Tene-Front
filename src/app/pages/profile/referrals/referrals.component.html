@@ -1,11 +1,11 @@
 <div class="flex w-full min-w-0 flex-1 flex-col">
   <div class="mb-6">
-    <h1 class="text-platinum-100 text-xl font-semibold">რეფერალური კოდი</h1>
+    <h1 class="text-platinum-100 text-xl font-semibold">პრომო კოდი</h1>
     <p class="text-platinum-50 mt-0.5 text-sm">
       @if (profile(); as p) {
-      მეგობარი პირველ შეკვეთაზე იღებს {{ toNumber(p.discount_percent) }}% ფასდაკლებას, შენ კი მისი შეკვეთის {{ toNumber(p.reward_percent) }}%-ს.
+      საიტზე შენი პრომო კოდის შეყვანის შემთხვევაში შენი აუდიტორია პირველ შეკვეთაზე მიიღებს {{ toNumber(p.discount_percent) }}% ფასდაკლებას, შენ კი შეკვეთის {{ toNumber(p.reward_percent) }}%-ს.
       } @else {
-      გაუზიარე ბმული და მიიღე თანხა მეგობრის შეკვეთიდან.
+      გააზიარე კოდი ან ბმული და მიიღე თანხა შეკვეთებიდან.
       }
     </p>
   </div>
@@ -29,14 +29,13 @@
   <div class="flex flex-col gap-4">
     @if (!profile()?.is_enabled || !a.is_active) {
     <p class="border-cream-30/40 bg-cream-10 text-cream-80 rounded-xl border px-4 py-3 text-sm">
-      {{ a.is_active ? 'რეფერალური პროგრამა დროებით შეჩერებულია.' : 'შენი რეფერალური ბმული შეჩერებულია.' }}
+      {{ a.is_active ? 'პრომო კოდების პროგრამა დროებით შეჩერებულია.' : 'შენი პრომო კოდი შეჩერებულია.' }}
       ახალ შეკვეთებზე კოდი არ იმოქმედებს, დაგროვილი თანხა კი შენარჩუნებულია.
     </p>
     }
 
     <section class="border-hairline rounded-xl border bg-white p-5">
-      <h2 class="text-platinum-100 text-base font-semibold">შენი კოდი</h2>
-      <p class="text-platinum-50 mt-0.5 text-sm">მეგობარს შეუძლია კოდის მითითება შეკვეთის გაფორმებისას.</p>
+      <h2 class="text-platinum-100 text-base font-semibold">შენი პრომო კოდი</h2>
       <div class="mt-3 flex flex-col gap-2 sm:flex-row">
         <p class="border-hairline-strong bg-surface-10 text-platinum-100 flex min-h-11 min-w-0 flex-1 items-center rounded-xl border px-3.5 py-2 text-sm font-semibold tracking-wide break-all">
           {{ a.code }}
@@ -154,7 +153,7 @@
     </section>
 
     <section class="border-hairline overflow-hidden rounded-xl border bg-white">
-      <h2 class="text-platinum-100 border-hairline border-b px-5 py-4 text-base font-semibold">მოწვეული მეგობრების შეკვეთები</h2>
+      <h2 class="text-platinum-100 border-hairline border-b px-5 py-4 text-base font-semibold">შენი კოდით გაფორმებული შეკვეთები</h2>
       @if (ordersResource.isLoading()) {
       <div class="px-5 py-4"><div class="bg-platinum-20 h-4 w-40 animate-pulse rounded-sm"></div></div>
       } @else if (ordersResource.error()) {
@@ -205,9 +204,9 @@
   <div class="border-hairline flex flex-1 flex-col items-center justify-center gap-5 rounded-xl border bg-white px-4 py-16 text-center">
     @if (profile()?.is_enabled) {
     <div class="max-w-sm">
-      <h2 class="text-platinum-100 text-base font-semibold">შექმენი შენი ბმული</h2>
+      <h2 class="text-platinum-100 text-base font-semibold">შექმენი შენი კოდი</h2>
       <p class="text-platinum-50 mt-1 text-sm">
-        გაუგზავნე მეგობარს. როცა მისი შეკვეთა ჩაბარდება, თანხა შენს ბალანსზე აისახება და საბანკო ანგარიშზე ჩაგერიცხება.
+        გააზიარე შენი კოდი ან ბმული. როცა მისით გაფორმებული შეკვეთა ჩაბარდება, თანხა შენს ბალანსზე აისახება და საბანკო ანგარიშზე ჩაგერიცხება.
       </p>
     </div>
     <button
@@ -216,10 +215,10 @@
       [disabled]="creating()"
       class="bg-green-60 hover:bg-green-70 h-11 rounded-full px-5 text-sm font-medium text-white transition-colors disabled:opacity-50"
     >
-      {{ creating() ? 'იქმნება...' : 'ბმულის შექმნა' }}
+      {{ creating() ? 'იქმნება...' : 'კოდის შექმნა' }}
     </button>
     } @else {
-    <p class="text-platinum-50 text-sm">რეფერალური პროგრამა ამჟამად შეჩერებულია.</p>
+    <p class="text-platinum-50 text-sm">პრომო კოდების პროგრამა ამჟამად შეჩერებულია.</p>
     }
   </div>
   }

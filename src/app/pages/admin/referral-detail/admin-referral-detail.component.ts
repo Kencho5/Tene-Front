@@ -160,7 +160,7 @@ export class AdminReferralDetailComponent {
           this.isSaving.set(false);
           this.editDialogOpen.set(false);
           this.referralResource.set(referral);
-          this.toastService.add('წარმატება', 'რეფერალი განახლდა', 3000, 'success');
+          this.toastService.add('წარმატება', 'პრომო კოდი განახლდა', 3000, 'success');
         },
         error: (error) => {
           this.isSaving.set(false);

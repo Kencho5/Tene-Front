@@ -5,7 +5,7 @@
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
-        რეფერალები
+        პრომო კოდები
       </a>
       <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
@@ -44,7 +44,7 @@
     </dl>
 
     <div class="border-border -mx-4 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0">
-      <div class="flex gap-1" role="tablist" aria-label="რეფერალის სექციები">
+      <div class="flex gap-1" role="tablist" aria-label="პრომო კოდის სექციები">
         @for (item of tabs; track item.id) {
           <button
             type="button"
@@ -199,7 +199,7 @@
 
   <app-admin-dialog
     [open]="editDialogOpen()"
-    title="რეფერალის რედაქტირება"
+    title="პრომო კოდის რედაქტირება"
     [busy]="isSaving()"
     (closed)="editDialogOpen.set(false)"
     (submitted)="saveTerms()"
@@ -277,10 +277,10 @@
   <app-referral-delete-dialog [referral]="deleteTarget()" (closed)="deleteTarget.set(null)" (deleted)="onDeleted()" />
 } @else if (referralResource.error()) {
   <div class="flex flex-col items-center py-16 text-center">
-    <p class="text-platinum-90 text-sm font-medium">რეფერალი ვერ ჩაიტვირთა</p>
+    <p class="text-platinum-90 text-sm font-medium">პრომო კოდი ვერ ჩაიტვირთა</p>
     <div class="mt-4 flex gap-2">
       <button hlmBtn variant="outline" type="button" (click)="referralResource.reload()">თავიდან ცდა</button>
-      <a hlmBtn variant="ghost" routerLink="/admin/referrals">რეფერალების სია</a>
+      <a hlmBtn variant="ghost" routerLink="/admin/referrals">პრომო კოდების სია</a>
     </div>
   </div>
 } @else {

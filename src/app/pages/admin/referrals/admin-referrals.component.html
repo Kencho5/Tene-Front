@@ -2,7 +2,7 @@
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
       <h1 class="text-platinum-100 text-xl font-semibold tracking-tight sm:text-2xl">
-        რეფერალები
+        პრომო კოდები
       </h1>
       @if (settings(); as s) {
         <p class="text-platinum-50 mt-1 text-sm">
@@ -21,7 +21,7 @@
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M8 3.33v9.34M3.33 8h9.34" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
         </svg>
-        ახალი რეფერალი
+        ახალი პრომო კოდი
       </button>
     </div>
   </div>
@@ -60,7 +60,7 @@
 
   <div class="grid gap-3 *:min-w-0 sm:flex sm:items-center">
     <div class="relative w-full sm:max-w-sm sm:flex-1">
-      <label for="referral-search" class="sr-only">რეფერალის ძიება</label>
+      <label for="referral-search" class="sr-only">პრომო კოდის ძიება</label>
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="text-muted-foreground pointer-events-none absolute top-1/2 left-4 -translate-y-1/2" aria-hidden="true">
         <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.4" />
         <path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
@@ -104,14 +104,14 @@
           } @else if (referralsResource.error()) {
             <tr hlmTableRow class="hover:bg-transparent">
               <td hlmTableCell colspan="7" class="px-4 py-16 text-center whitespace-normal">
-                <p class="text-platinum-90 text-sm font-medium">რეფერალების ჩატვირთვა ვერ მოხერხდა</p>
+                <p class="text-platinum-90 text-sm font-medium">პრომო კოდების ჩატვირთვა ვერ მოხერხდა</p>
                 <button hlmBtn variant="outline" type="button" (click)="referralsResource.reload()" class="mt-4">თავიდან ცდა</button>
               </td>
             </tr>
           } @else if (referrals().length === 0) {
             <tr hlmTableRow class="hover:bg-transparent">
               <td hlmTableCell colspan="7" class="px-4 py-16 text-center whitespace-normal">
-                <p class="text-platinum-90 text-sm font-medium">რეფერალები ვერ მოიძებნა</p>
+                <p class="text-platinum-90 text-sm font-medium">პრომო კოდები ვერ მოიძებნა</p>
                 @if (hasFilters()) {
                   <button hlmBtn variant="outline" type="button" (click)="clearFilters()" class="mt-4">ფილტრის გასუფთავება</button>
                 }
@@ -160,7 +160,7 @@
                       size="icon-sm"
                       type="button"
                       (click)="deleteTarget.set(referral)"
-                      [attr.aria-label]="'რეფერალის წაშლა: ' + referral.name"
+                      [attr.aria-label]="'პრომო კოდის წაშლა: ' + referral.name"
                       hlmTooltip="წაშლა"
                       class="text-platinum-40 hover:bg-destructive/10 hover:text-destructive"
                     >
@@ -197,7 +197,7 @@
 
 <app-admin-dialog
   [open]="settingsDialogOpen()"
-  title="რეფერალური პროგრამა"
+  title="პრომო კოდების პროგრამა"
   [busy]="isSavingSettings()"
   (closed)="settingsDialogOpen.set(false)"
   (submitted)="saveSettings()"
@@ -253,7 +253,7 @@
 
 <app-admin-dialog
   [open]="addDialogOpen()"
-  title="ახალი რეფერალი"
+  title="ახალი პრომო კოდი"
   submitText="დამატება"
   [busy]="isAdding()"
   (closed)="addDialogOpen.set(false)"

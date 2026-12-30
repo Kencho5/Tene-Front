@@ -359,7 +359,7 @@ export class AdminOrdersComponent {
       chips.push({
         key: 'referrer_id',
         value: referrerId,
-        label: `რეფერალი: ${referrer?.name ?? referrerId}`,
+        label: `პრომო კოდი: ${referrer?.name ?? referrerId}`,
       });
     }
 

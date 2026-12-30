@@ -75,7 +75,7 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
     title: 'დროფშიპინგი',
     items: [
       { label: 'პარტნიორები', route: '/admin/partners', icon: 'partners' },
-      { label: 'რეფერალები', route: '/admin/referrals', icon: 'referrals' },
+      { label: 'პრომო კოდები', route: '/admin/referrals', icon: 'referrals' },
     ],
   },
   {
@@ -102,7 +102,7 @@ export const PARTNER_NAV_SECTIONS: AdminNavSection[] = [
     title: 'ფინანსები',
     items: [
       { label: 'ანგარიშსწორება', route: '/partner/payouts', icon: 'invoices' },
-      { label: 'რეფერალური კოდი', route: '/profile/referrals', icon: 'referrals' },
+      { label: 'პრომო კოდი', route: '/profile/referrals', icon: 'referrals' },
     ],
   },
   {

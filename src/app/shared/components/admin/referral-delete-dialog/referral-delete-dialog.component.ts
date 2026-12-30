@@ -12,7 +12,7 @@ import { formatTetri } from '@utils/partners';
   template: `
     <app-admin-dialog
       [open]="referral() !== null"
-      title="რეფერალის წაშლა"
+      title="პრომო კოდის წაშლა"
       [description]="description()"
       submitText="წაშლა"
       [danger]="true"
@@ -36,7 +36,7 @@ export class ReferralDeleteDialogComponent {
     const referral = this.referral();
     if (!referral) return '';
     const unpaid = referral.balance > 0 ? ` გასაცემი ${formatTetri(referral.balance)} დაიკარგება.` : '';
-    return `${referral.name}: წაიშლება რეფერალური კოდი, ბალანსი და გადახდების ისტორია.${unpaid} მომხმარებელი და შეკვეთები დარჩება.`;
+    return `${referral.name}: წაიშლება პრომო კოდი, ბალანსი და გადახდების ისტორია.${unpaid} მომხმარებელი და შეკვეთები დარჩება.`;
   });
 
   close(): void {
@@ -51,7 +51,7 @@ export class ReferralDeleteDialogComponent {
     this.referralsService.deleteReferral(referral.user_id).subscribe({
       next: () => {
         this.isDeleting.set(false);
-        this.toastService.add('წარმატება', 'რეფერალი წაიშალა', 3000, 'success');
+        this.toastService.add('წარმატება', 'პრომო კოდი წაიშალა', 3000, 'success');
         this.deleted.emit();
       },
       error: (error) => {
