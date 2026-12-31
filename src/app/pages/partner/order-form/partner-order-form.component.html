@@ -222,7 +222,7 @@
               class="bg-muted grid w-full auto-cols-fr grid-flow-col rounded-xl p-1 sm:max-w-sm"
             >
               <button hlmToggleGroupItem value="next_day" class="text-muted-foreground w-full rounded-lg px-2 hover:bg-transparent">მეორე დღეს</button>
-              <button hlmToggleGroupItem value="same_day" class="text-muted-foreground w-full rounded-lg px-2 hover:bg-transparent">იმავე დღეს</button>
+              <button hlmToggleGroupItem value="same_day" [disabled]="sameDayPaused" class="text-muted-foreground w-full rounded-lg px-2 hover:bg-transparent">იმავე დღეს</button>
             </hlm-toggle-group>
           </div>
         }

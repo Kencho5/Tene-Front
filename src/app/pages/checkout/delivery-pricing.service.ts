@@ -6,6 +6,7 @@ import {
   HIGH_MOUNTAIN_CITIES,
   SAME_DAY_CUTOFF,
   formatGel,
+  isSameDayPaused,
   tbilisiExpressPrice,
 } from './checkout.config';
 
@@ -30,7 +31,8 @@ export class DeliveryPricingService {
     return now.getHours() < hour || (now.getHours() === hour && now.getMinutes() < minute);
   }
 
-  readonly timeAllowsSameDay = this.isWithinSameDayCutoff();
+  readonly sameDayPaused = isSameDayPaused();
+  readonly timeAllowsSameDay = !this.sameDayPaused && this.isWithinSameDayCutoff();
   readonly isFriday = new Date().getDay() === 5;
 
   create(inputs: DeliveryPricingInputs) {
@@ -43,6 +45,7 @@ export class DeliveryPricingService {
     const sameDayUnavailableReason = computed(() => {
       const city = inputs.city();
       if (city && city !== 'tbilisi') return CHECKOUT_STRINGS.sameDayOutsideTbilisi;
+      if (this.sameDayPaused) return CHECKOUT_STRINGS.sameDayPaused;
       if (!this.timeAllowsSameDay) return CHECKOUT_STRINGS.sameDayPastCutoff;
       return '';
     });
@@ -99,9 +102,10 @@ export class DeliveryPricingService {
       if (!outsideTbilisi) {
         const available = sameDayAvailable();
         const sameDayBase = `${CHECKOUT_STRINGS.sameDayLabelPrefix} - ${formatGel(sameDayPrice())}`;
-        const sameDayLabel = available
-          ? sameDayBase
-          : `${sameDayBase} ${CHECKOUT_STRINGS.sameDayUnavailableSuffix}`;
+        const unavailableSuffix = this.sameDayPaused
+          ? CHECKOUT_STRINGS.sameDayPausedSuffix
+          : CHECKOUT_STRINGS.sameDayUnavailableSuffix;
+        const sameDayLabel = available ? sameDayBase : `${sameDayBase} ${unavailableSuffix}`;
         options.push({ value: 'same_day', label: sameDayLabel, disabled: !available });
       }
 

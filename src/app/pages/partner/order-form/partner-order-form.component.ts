@@ -14,7 +14,7 @@ import { PartnerDraftService } from '@core/services/partner/partner-draft.servic
 import { PartnerService } from '@core/services/partner/partner.service';
 import { ToastService } from '@core/services/toast.service';
 import { georgianCities } from '@shared/components/address-form-modal/georgian-cities';
-import { TBILISI_REGIONS } from '@pages/checkout/checkout.config';
+import { TBILISI_REGIONS, isSameDayPaused } from '@pages/checkout/checkout.config';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
@@ -91,6 +91,7 @@ export class PartnerOrderFormComponent {
   readonly formatMoney = formatMoney;
   readonly cityOptions = georgianCities;
   readonly regionOptions = TBILISI_REGIONS;
+  readonly sameDayPaused = isSameDayPaused();
   readonly organizationTypes = organizationTypes;
   readonly customerTypes: ComboboxItems[] = [
     { value: 'individual', label: 'ფიზიკური პირი' },

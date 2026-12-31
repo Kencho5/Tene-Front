@@ -38,6 +38,12 @@ export function tbilisiExpressPrice(region: string): number {
 
 export const SAME_DAY_CUTOFF = { hour: 17, minute: 30 } as const;
 
+export const SAME_DAY_RESUMES_AT = new Date('2027-01-04T00:00:00+04:00');
+
+export function isSameDayPaused(now: Date = new Date()): boolean {
+  return now < SAME_DAY_RESUMES_AT;
+}
+
 export const HIGH_MOUNTAIN_CITIES: ReadonlySet<string> = new Set([
   'mestia',
   'oni',
@@ -48,6 +54,8 @@ export const HIGH_MOUNTAIN_CITIES: ReadonlySet<string> = new Set([
 
 export const CHECKOUT_STRINGS = {
   sameDayUnavailableSuffix: '(შესაძლებელია 17:30-მდე გაფორმებულ შეკვეთებზე)',
+  sameDayPausedSuffix: '(ხელმისაწვდომი იქნება 4 იანვრიდან)',
+  sameDayPaused: 'ხელმისაწვდომი იქნება 4 იანვრიდან',
   sameDayOutsideTbilisi: 'ხელმისაწვდომია მხოლოდ თბილისში',
   sameDayPastCutoff: 'ხელმისაწვდომია 17:30-მდე',
   sameDayLabelPrefix: '1 საათში მიწოდება',
